@@ -1,6 +1,9 @@
+import { useState } from "react";
 import styles from "./to-do-form.module.css";
 import type { Todo } from "../../contexts/types";
 import { usePro } from "../../hooks/usePro";
+import { Select } from "../Select";
+import type { Recurrence } from "../../contexts/types";
 
 type ToDoFormProps = {
     onSubmit: (formData: FormData) => void;
@@ -10,11 +13,13 @@ type ToDoFormProps = {
 
 export function ToDoForm({ onSubmit, defaultValue, todo }: ToDoFormProps) {
     const { isPro } = usePro();
+    const [recurrence, setRecurrence] = useState<Recurrence | "">(todo?.recurrence ?? "");
     return (
         <form
             className={styles.todo}
             action={(formData) => {
                 onSubmit(formData);
+                setRecurrence("");
             }}
         >
             <span className={styles.emoji} aria-hidden="true">{defaultValue ? "✏️" : "🍅"}</span>
@@ -43,15 +48,18 @@ export function ToDoForm({ onSubmit, defaultValue, todo }: ToDoFormProps) {
                         Pomodoros estimados
                         <input type="number" name="estimatedPomodoros" inputMode="numeric" min={1} max={20} defaultValue={todo?.estimatedPomodoros ?? ""} />
                     </label>
-                    <label>
-                        Repetir
-                        <select name="recurrence" defaultValue={todo?.recurrence ?? ""}>
-                            <option value="">Não repete</option>
-                            <option value="daily">Todo dia</option>
-                            <option value="weekdays">Dias úteis</option>
-                            <option value="weekly">Toda semana</option>
-                        </select>
-                    </label>
+                    <Select<Recurrence | "">
+                        label="Repetir"
+                        name="recurrence"
+                        value={recurrence}
+                        onChange={setRecurrence}
+                        options={[
+                            { value: "", label: "Não repete" },
+                            { value: "daily", label: "Todo dia" },
+                            { value: "weekdays", label: "Dias úteis" },
+                            { value: "weekly", label: "Toda semana" },
+                        ]}
+                    />
                     <label>
                         Data
                         <input type="date" name="dueDate" defaultValue={todo?.dueDate ?? ""} />

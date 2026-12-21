@@ -17,7 +17,13 @@ export type ProState = {
     willRenew: boolean;
 };
 
-let state: ProState = { ready: false, isPro: false, packages: [], activeProductId: null, expiresAt: null, willRenew: false };
+// Só no servidor de desenvolvimento (npm run dev): o Pro começa ligado para testar os recursos.
+// Para testar como usuário grátis: localStorage.setItem("dev:pro", "off") no console e recarregar. Fora do dev (builds de produção) este bloco não existe.
+const DEV_KEY = "dev:pro";
+const DEV = import.meta.env.DEV;
+const devPro = () => localStorage.getItem(DEV_KEY) !== "off";
+
+let state: ProState = { ready: false, isPro: DEV && devPro(), packages: [], activeProductId: null, expiresAt: null, willRenew: false };
 const listeners = new Set<() => void>();
 const setState = (patch: Partial<ProState>) => {
     state = { ...state, ...patch };
@@ -33,6 +39,7 @@ export const purchasesStore = {
 };
 
 function applyCustomerInfo(info: CustomerInfo) {
+    if (DEV) return; // em dev o estado do Pro é simulado
     const ent = info.entitlements.active[PRO_ENTITLEMENT];
     const isPro = !!ent;
     setState({

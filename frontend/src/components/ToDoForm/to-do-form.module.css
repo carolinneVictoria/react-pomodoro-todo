@@ -76,6 +76,15 @@
     text-align: left;
 }
 
+.proFields {
+    --select-pad: 10px 14px;
+}
+
+.proFields > div {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
 .proFields label {
     display: flex;
     flex-direction: column;
@@ -85,8 +94,7 @@
     color: var(--color-text-muted);
 }
 
-.proFields input,
-.proFields select {
+.proFields input {
     width: 100%;
     padding: 10px 14px;
     font-size: 16px;

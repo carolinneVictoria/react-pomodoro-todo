@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./settings.module.css";
 import { useSettings } from "../../hooks/useSettings";
 import { useAuth } from "../../hooks/useAuth";
 import { useSync } from "../../hooks/useSync";
 import { usePro } from "../../hooks/usePro";
 import type { ThemeId } from "../../data";
+import { Select } from "../Select";
+import { setThemePreview, useThemePreview } from "../../lib/themePreview";
 import { POMODORO_MODES, type Durations, type PomodoroMode } from "../Timer/Timer";
 
 const THEMES: [ThemeId, string][] = [
@@ -97,6 +99,14 @@ export const AccountSettings = ({ userName, onSave }: AccountProps) => {
 export const Preferences = () => {
     const { cyclesUntilLong, autoStart, sound, vibration, theme, update } = useSettings();
     const { isPro, openPaywall } = usePro();
+    const preview = useThemePreview();
+    // quem assina enquanto vê a prévia fica com o tema escolhido
+    useEffect(() => {
+        if (isPro && preview) {
+            update({ theme: preview });
+            setThemePreview(null);
+        }
+    }, [isPro, preview, update]);
     // texto livre enquanto digita; só valida e salva ao sair do campo
     const [cyclesDraft, setCyclesDraft] = useState<string | null>(null);
     const commitCycles = () => {
@@ -143,19 +153,23 @@ export const Preferences = () => {
                 </label>
             ))}
 
-            <label>
-                Tema {!isPro && "🔒 Pro"}
-                <select
-                    value={isPro ? theme : "classic"}
-                    onChange={(e) => {
-                        if (isPro) update({ theme: e.target.value as ThemeId });
-                        else openPaywall();
-                    }}
-                    onClick={() => { if (!isPro) openPaywall(); }}
-                >
-                    {THEMES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-                </select>
-            </label>
+            <Select
+                label="Tema"
+                value={preview ?? (isPro ? theme : "classic")}
+                options={THEMES.map(([id, name]) => ({ value: id, label: name, locked: !isPro && id !== "classic" }))}
+                onChange={(id) => {
+                    if (isPro) update({ theme: id });
+                    else setThemePreview(id === "classic" ? null : id); // prévia: não salva
+                }}
+            />
+            {!isPro && preview && (
+                <>
+                    <p className={styles.hint}>
+                        👀 Prévia do tema {THEMES.find(([id]) => id === preview)?.[1]}. Ela não é salva: ao sair desta tela, volta ao Clássico.
+                    </p>
+                    <button type="button" onClick={openPaywall}>⭐ Salvar com o Tomatinho Pro</button>
+                </>
+            )}
         </div>
     );
 };

@@ -10,6 +10,7 @@ import { PetScreen } from "./components/PetScreen";
 import { EvolutionDialog } from "./components/EvolutionDialog";
 import { ProScreen } from "./components/ProScreen";
 import { usePro } from "./hooks/usePro";
+import { setThemePreview, useThemePreview } from "./lib/themePreview";
 import { Privacy } from "./components/Privacy";
 import { Onboarding } from "./components/Onboarding";
 import { useSettings } from "./hooks/useSettings";
@@ -39,10 +40,14 @@ function App() {
   const timer = useTimer();
   const { isPro } = usePro();
 
-  // sem Pro, volta ao tema clássico sem apagar a escolha
+  // sem Pro, volta ao tema clássico sem apagar a escolha; a prévia vale só enquanto se escolhe o tema
+  const preview = useThemePreview();
   useEffect(() => {
-    document.documentElement.dataset.theme = isPro ? theme : "classic";
-  }, [isPro, theme]);
+    document.documentElement.dataset.theme = preview ?? (isPro ? theme : "classic");
+  }, [isPro, theme, preview]);
+  useEffect(() => {
+    if (view !== "prefs") setThemePreview(null);
+  }, [view]);
   useAds(onboarded && ageGroup !== "under13" && !isPro, ageGroup, view === "timer" && timer.isRunning);
 
   const { addTodo, showDialog, openFormTodoDialog, closeFormTodoDialog, selectedTodo, editTodo } = context;

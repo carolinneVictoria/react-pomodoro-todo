@@ -1,0 +1,103 @@
+.field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.field .trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: var(--select-pad, 12px 18px);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-primary);
+    background: var(--color-bg-card);
+    border: 2px solid var(--color-control-border);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    box-shadow: none; /* anula o estilo de botão cheio do modal de tarefa */
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field .trigger:active {
+    transform: none;
+    box-shadow: none;
+}
+
+.field .trigger:focus-visible,
+.field .triggerOpen {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 4px rgba(251, 213, 223, 0.45);
+}
+
+.chevron {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    transition: transform 0.2s ease;
+}
+
+.field .triggerOpen .chevron {
+    transform: rotate(180deg);
+}
+
+.list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    margin-top: 6px;
+    padding: 6px;
+    max-height: 240px;
+    overflow-y: auto;
+    list-style: none;
+    background: var(--color-bg-card);
+    border: 2px solid var(--color-border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lift);
+    animation: selectIn 0.15s ease-out;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+.active {
+    background: var(--color-bg-soft);
+}
+
+.selected {
+    font-weight: 800;
+}
+
+.selected::after {
+    content: "✓";
+    color: var(--leaf);
+}
+
+.locked {
+    color: var(--color-text-muted);
+}
+
+@keyframes selectIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+}
