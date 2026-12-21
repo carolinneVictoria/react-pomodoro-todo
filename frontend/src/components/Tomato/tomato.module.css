@@ -83,3 +83,56 @@
     color: #fff;
     background: var(--mode-color);
 }
+
+/* carinho */
+.petButton {
+    position: absolute;
+    inset: 17%;
+    border-radius: 50%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.petButton:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 4px;
+}
+
+/* o tempo e a etiqueta não bloqueiam o toque no bichinho */
+.span,
+.label {
+    pointer-events: none;
+}
+
+.petted {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: petted 0.7s ease-out;
+}
+
+@keyframes petted {
+    0%   { transform: scale(1, 1) rotate(0); }
+    20%  { transform: scale(1.08, 0.9) rotate(-2deg); }
+    45%  { transform: scale(0.96, 1.07) rotate(2deg); }
+    70%  { transform: scale(1.03, 0.98) rotate(-1deg); }
+    100% { transform: scale(1, 1) rotate(0); }
+}
+
+.heart {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    margin-left: -0.5em;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--rose-500);
+    opacity: 0;
+    pointer-events: none;
+    animation: heartUp 1.2s ease-out forwards;
+}
+
+@keyframes heartUp {
+    0%   { opacity: 0; transform: translate(var(--hx), 20px) scale(0.5); }
+    20%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(var(--hx) * 1.4), -70px) scale(1.2); }
+}
