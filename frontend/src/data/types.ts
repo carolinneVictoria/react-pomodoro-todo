@@ -1,0 +1,44 @@
+import type { Todo } from "../contexts/types";
+import type { Durations, PomodoroMode } from "../components/Timer/Timer";
+
+export type AgeGroup = "under13" | "teen" | "adult";
+
+export type Settings = {
+    durations: Durations;
+    userName: string;
+    cyclesUntilLong: number;
+    autoStart: boolean;
+    sound: boolean;
+    vibration: boolean;
+    onboarded: boolean;
+    acceptedTermsAt: string | null;
+    // só a faixa etária é guardada (nunca a data de nascimento); fica apenas neste aparelho
+    ageGroup: AgeGroup | null;
+    updatedAt: string;
+};
+
+export type FocusSession = {
+    id: string;
+    mode: PomodoroMode;
+    startedAt: string;
+    durationS: number;
+};
+
+// Contratos assíncronos: a implementação local (hoje localStorage, depois
+// Capacitor Preferences) e a remota (Supabase) são intercambiáveis.
+export interface TodoRepository {
+    list(): Promise<Todo[]>;
+    save(todos: Todo[]): Promise<void>;
+}
+
+export interface SettingsRepository {
+    load(): Promise<Settings>;
+    save(settings: Settings): Promise<void>;
+}
+
+export interface SessionRepository {
+    list(): Promise<FocusSession[]>;
+    add(session: FocusSession): Promise<void>;
+    saveAll(sessions: FocusSession[]): Promise<void>;
+    clear(): Promise<void>;
+}

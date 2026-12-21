@@ -1,0 +1,174 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { TimerContext } from "../../contexts/TimerContext";
+import { useSettings } from "../../hooks/useSettings";
+import { POMODORO_MODES, formatTime, type PomodoroMode } from "../Timer/Timer";
+import { sessionRepository } from "../../data";
+import { cancelTimerEnd, hapticDone, hapticTap, scheduleTimerEnd } from "../../lib/native";
+import playSound from "../../sounds/play.wav";
+import pauseSound from "../../sounds/pause.mp3";
+
+const TICK_MS = 250;
+
+// O estado guarda o instante final (endsAt) em vez de decrementar segundos:
+// se a aba/tela ficar suspensa, o tempo restante é recalculado pelo relógio.
+const TimerProvider = ({ children }: { children: ReactNode }) => {
+    const { durations, cyclesUntilLong, autoStart, sound, vibration } = useSettings();
+
+    const modes = useMemo(() => ({
+        pomodoro: { ...POMODORO_MODES.pomodoro, minutes: durations.pomodoro },
+        short: { ...POMODORO_MODES.short, minutes: durations.short },
+        long: { ...POMODORO_MODES.long, minutes: durations.long },
+    }), [durations.pomodoro, durations.short, durations.long]);
+
+    const [mode, setMode] = useState<PomodoroMode>("pomodoro");
+    const [cycle, setCycle] = useState(0);
+    const totalSeconds = modes[mode].minutes * 60;
+
+    const [endsAt, setEndsAt] = useState<number | null>(null);
+    const [remainingMs, setRemainingMs] = useState(totalSeconds * 1000);
+    const [now, setNow] = useState(() => Date.now());
+
+    // duração do modo atual mudou nas configurações: reinicia
+    // (trocar de modo não conta: quem troca já define o tempo restante)
+    const [prev, setPrev] = useState({ mode, totalSeconds });
+    if (prev.mode !== mode) {
+        setPrev({ mode, totalSeconds });
+    } else if (prev.totalSeconds !== totalSeconds) {
+        setPrev({ mode, totalSeconds });
+        void cancelTimerEnd();
+        setEndsAt(null);
+        setRemainingMs(totalSeconds * 1000);
+    }
+
+    const playAudio = useRef<HTMLAudioElement | null>(null);
+    const pauseAudio = useRef<HTMLAudioElement | null>(null);
+    useEffect(() => {
+        playAudio.current = new Audio(playSound);
+        pauseAudio.current = new Audio(pauseSound);
+        playAudio.current.volume = 0.3;
+        pauseAudio.current.volume = 0.3;
+    }, []);
+
+    const play = useCallback((audio: HTMLAudioElement | null) => {
+        if (!audio || !sound) return;
+        audio.currentTime = 0;
+        void audio.play().catch(() => { /* autoplay bloqueado */ });
+    }, [sound]);
+
+    const tapHaptic = useCallback(() => { if (vibration) hapticTap(); }, [vibration]);
+    const doneHaptic = useCallback(() => { if (vibration) hapticDone(); }, [vibration]);
+
+    const isRunning = endsAt !== null;
+
+    // tick + retomada ao voltar para o app
+    useEffect(() => {
+        if (endsAt === null) return;
+
+        const tick = () => {
+            const current = Date.now();
+            setNow(current);
+            if (current < endsAt) return;
+
+            // fim da fase: registra o foco e avança o ciclo (4 pomodoros → descanso longo)
+            let nextMode: PomodoroMode = "pomodoro";
+            let nextCycle = cycle;
+            if (mode === "pomodoro") {
+                nextCycle = cycle + 1;
+                nextMode = nextCycle >= cyclesUntilLong ? "long" : "short";
+                void sessionRepository.add({
+                    id: crypto.randomUUID(),
+                    mode,
+                    startedAt: new Date(endsAt - totalSeconds * 1000).toISOString(),
+                    durationS: totalSeconds,
+                });
+            } else if (mode === "long") {
+                nextCycle = 0;
+            }
+
+            const nextMs = modes[nextMode].minutes * 60 * 1000;
+            setCycle(nextCycle);
+            setMode(nextMode);
+            if (autoStart) {
+                const nextEnd = endsAt + nextMs;
+                setEndsAt(nextEnd);
+                if (nextEnd > current) {
+                    void scheduleTimerEnd(
+                        nextEnd,
+                        `${modes[nextMode].label} concluído!`,
+                        nextMode === "pomodoro" ? "Hora de descansar." : "Hora de voltar ao foco."
+                    );
+                }
+            } else {
+                setEndsAt(null);
+                setRemainingMs(nextMs);
+            }
+            play(pauseAudio.current);
+            doneHaptic();
+        };
+
+        tick();
+        const id = setInterval(tick, TICK_MS);
+        document.addEventListener("visibilitychange", tick);
+        return () => {
+            clearInterval(id);
+            document.removeEventListener("visibilitychange", tick);
+        };
+    }, [endsAt, mode, cycle, cyclesUntilLong, autoStart, modes, totalSeconds, play, doneHaptic]);
+
+    const secondsLeft = isRunning
+        ? Math.max(0, Math.ceil((endsAt - now) / 1000))
+        : Math.ceil(remainingMs / 1000);
+
+    const changeMode = useCallback((newMode: PomodoroMode) => {
+        void cancelTimerEnd();
+        setEndsAt(null);
+        setMode(newMode);
+        setRemainingMs(modes[newMode].minutes * 60 * 1000);
+    }, [modes]);
+
+    const toggle = useCallback(() => {
+        if (endsAt !== null) {
+            setRemainingMs(Math.max(0, endsAt - Date.now()));
+            setEndsAt(null);
+            play(pauseAudio.current);
+            tapHaptic();
+            void cancelTimerEnd();
+        } else if (remainingMs > 0) {
+            const current = Date.now();
+            setNow(current);
+            setEndsAt(current + remainingMs);
+            play(playAudio.current);
+            tapHaptic();
+            void scheduleTimerEnd(
+                current + remainingMs,
+                `${modes[mode].label} concluído!`,
+                mode === "pomodoro" ? "Hora de descansar." : "Hora de voltar ao foco."
+            );
+        }
+    }, [endsAt, remainingMs, modes, mode, play, tapHaptic]);
+
+    const reset = useCallback(() => {
+        void cancelTimerEnd();
+        setEndsAt(null);
+        setRemainingMs(totalSeconds * 1000);
+    }, [totalSeconds]);
+
+    const value = {
+        mode,
+        modes,
+        isRunning,
+        secondsLeft,
+        totalSeconds,
+        formattedTime: formatTime(secondsLeft),
+        progress: totalSeconds > 0 ? 1 - secondsLeft / totalSeconds : 0,
+        changeMode,
+        toggle,
+        reset,
+        cycle,
+        cyclesUntilLong,
+    };
+
+    return <TimerContext.Provider value={value}>{children}</TimerContext.Provider>;
+};
+
+export default TimerProvider;
