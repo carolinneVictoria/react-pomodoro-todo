@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone monocromático da barra de status: silhueta de tomate com olhinhos vazados -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M4,14a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z M8.3,13a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0z M13.8,13a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,6.6C10.2,4.2 7.4,4.4 6.7,5.7C8.3,6.9 10.4,7.1 12,6.6z M12,6.6C13.8,4.2 16.6,4.4 17.3,5.7C15.7,6.9 13.6,7.1 12,6.6z M11,3h2v3.8h-2z" />
+</vector>

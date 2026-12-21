@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
     theme: "classic",
     dailyGoalMinutes: 0,
     petName: "",
+    reminders: true,
     onboarded: false,
     acceptedTermsAt: null,
     ageGroup: null,

@@ -6,6 +6,8 @@ import { useSync } from "../../hooks/useSync";
 import { usePro } from "../../hooks/usePro";
 import type { ThemeId } from "../../data";
 import { Select } from "../Select";
+import { isNative } from "../../lib/native";
+import { requestNotificationPermission, useNotificationPermission } from "../../lib/notificationPermission";
 import { setThemePreview, useThemePreview } from "../../lib/themePreview";
 import { POMODORO_MODES, type Durations, type PomodoroMode } from "../Timer/Timer";
 
@@ -96,8 +98,34 @@ export const AccountSettings = ({ userName, onSave }: AccountProps) => {
     );
 };
 
+const NotificationsStatus = () => {
+    const { status } = useNotificationPermission();
+
+    if (status === "granted") {
+        return <p className={styles.ok}>🔔 Notificações ativadas. Você será avisado quando o tempo acabar.</p>;
+    }
+    if (status === "denied") {
+        return (
+            <div className={styles.warn} role="status">
+                <strong>🔕 Notificações bloqueadas</strong>
+                <p>
+                    Sem elas, você não será avisado quando o tempo acabar com o app fechado. Para ativar: Configurações do
+                    Android → Apps → Tomatinho → Notificações.
+                </p>
+            </div>
+        );
+    }
+    return (
+        <div className={styles.warn} role="status">
+            <strong>🔕 Notificações desativadas</strong>
+            <p>Sem notificações, você não será avisado quando o tempo acabar com o app fechado.</p>
+            <button type="button" onClick={() => void requestNotificationPermission()}>Ativar notificações</button>
+        </div>
+    );
+};
+
 export const Preferences = () => {
-    const { cyclesUntilLong, autoStart, sound, vibration, theme, update } = useSettings();
+    const { cyclesUntilLong, autoStart, sound, vibration, reminders, theme, update } = useSettings();
     const { isPro, openPaywall } = usePro();
     const preview = useThemePreview();
     // quem assina enquanto vê a prévia fica com o tema escolhido
@@ -120,6 +148,8 @@ export const Preferences = () => {
         <div className={styles.form}>
             <h2>🎛️ Preferências</h2>
 
+            {(isNative || import.meta.env.DEV) && <NotificationsStatus />}
+
             <label>
                 Pomodoros até o descanso longo
                 <input
@@ -139,6 +169,7 @@ export const Preferences = () => {
 
             {([
                 ["autoStart", "Iniciar a próxima fase automaticamente", autoStart],
+                ["reminders", "Lembrete para iniciar um novo pomodoro", reminders],
                 ["sound", "Sons", sound],
                 ["vibration", "Vibração", vibration],
             ] as const).map(([key, label, value]) => (

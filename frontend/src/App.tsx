@@ -8,6 +8,7 @@ import { AccountSettings, CloudAccount, Preferences, TimeSettings } from "./comp
 import { Stats } from "./components/Stats";
 import { PetScreen } from "./components/PetScreen";
 import { EvolutionDialog } from "./components/EvolutionDialog";
+import { NotificationPrompt } from "./components/NotificationPrompt";
 import { ProScreen } from "./components/ProScreen";
 import { usePro } from "./hooks/usePro";
 import { setThemePreview, useThemePreview } from "./lib/themePreview";
@@ -162,6 +163,7 @@ function App() {
         </section>
       </main>
       <EvolutionDialog />
+      <NotificationPrompt />
       {!onboarded && (
         <Onboarding
           blocked={ageGroup === "under13"}

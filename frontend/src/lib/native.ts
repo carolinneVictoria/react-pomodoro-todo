@@ -3,48 +3,116 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { StatusBar, Style } from "@capacitor/status-bar";
 import { SplashScreen } from "@capacitor/splash-screen";
+import type { PomodoroMode } from "../components/Timer/Timer";
 
 export const isNative = Capacitor.isNativePlatform();
 
 const TIMER_NOTIFICATION_ID = 1;
+const INVITE_NOTIFICATION_ID = 2;
+const TIMER_CHANNEL = "timer";
+const INVITE_CHANNEL = "invite";
+const ACTIONS_AFTER_FOCUS = "AFTER_FOCUS";
+const ACTIONS_AFTER_BREAK = "AFTER_BREAK";
 
 export async function initNative() {
     if (!isNative) return;
     await StatusBar.setStyle({ style: Style.Light }).catch(() => {});
     await StatusBar.setBackgroundColor({ color: "#fffafb" }).catch(() => {});
     await SplashScreen.hide().catch(() => {});
+    // Android 8+: importância e som são definidos por canal
+    // botões da notificação: abrem o app e entregam a ação (ver onNotificationAction)
+    await LocalNotifications.registerActionTypes({
+        types: [
+            {
+                id: ACTIONS_AFTER_FOCUS,
+                actions: [
+                    { id: "start_break", title: "Iniciar descanso" },
+                    { id: "skip_break", title: "Pular descanso" },
+                ],
+            },
+            { id: ACTIONS_AFTER_BREAK, actions: [{ id: "start_focus", title: "Iniciar pomodoro" }] },
+        ],
+    }).catch(() => {});
+    await LocalNotifications.createChannel({
+        id: TIMER_CHANNEL, name: "Fim do ciclo", description: "Avisa quando o tempo acaba",
+        importance: 4, visibility: 1, vibration: true,
+    }).catch(() => {});
+    await LocalNotifications.createChannel({
+        id: INVITE_CHANNEL, name: "Lembretes", description: "Convite para iniciar um novo pomodoro",
+        importance: 3, visibility: 1, vibration: false,
+    }).catch(() => {});
 }
 
-// Pede permissão só quando o usuário inicia o primeiro timer (não na abertura do app).
-async function ensureNotificationPermission(): Promise<boolean> {
+// A permissão é pedida em lib/notificationPermission.ts (com explicação ao usuário); aqui só se verifica.
+async function hasNotificationPermission(): Promise<boolean> {
     const current = await LocalNotifications.checkPermissions();
-    if (current.display === "granted") return true;
-    if (current.display === "denied") return false;
-    const asked = await LocalNotifications.requestPermissions();
-    return asked.display === "granted";
+    return current.display === "granted";
 }
 
-export async function scheduleTimerEnd(endsAt: number, title: string, body: string) {
+type Notice = { title: string; body: string };
+
+type ScheduleOptions = {
+    endsAt: number;
+    endingMode: PomodoroMode; // fase que termina: define os botões da notificação
+    end: Notice;
+    invite?: Notice & { at: number };
+    stage: number; // estágio do bichinho: define a imagem grande
+};
+
+// Agenda o aviso de fim de fase e, opcionalmente, um convite para continuar caso nada seja iniciado.
+export async function scheduleTimerEnd({ endsAt, endingMode, end, invite, stage }: ScheduleOptions) {
     if (!isNative) return;
     try {
-        if (!(await ensureNotificationPermission())) return;
-        await LocalNotifications.cancel({ notifications: [{ id: TIMER_NOTIFICATION_ID }] });
+        if (!(await hasNotificationPermission())) return;
+        const common = {
+            actionTypeId: endingMode === "pomodoro" ? ACTIONS_AFTER_FOCUS : ACTIONS_AFTER_BREAK,
+            smallIcon: "ic_stat_notification",
+            largeIcon: `ic_pet_${stage}`,
+            iconColor: "#cc4552",
+        };
+        await LocalNotifications.cancel({ notifications: [{ id: TIMER_NOTIFICATION_ID }, { id: INVITE_NOTIFICATION_ID }] });
         await LocalNotifications.schedule({
-            notifications: [{
-                id: TIMER_NOTIFICATION_ID,
-                title,
-                body,
-                schedule: { at: new Date(endsAt), allowWhileIdle: true },
-            }],
+            notifications: [
+                {
+                    id: TIMER_NOTIFICATION_ID,
+                    ...end,
+                    ...common,
+                    channelId: TIMER_CHANNEL,
+                    schedule: { at: new Date(endsAt), allowWhileIdle: true },
+                },
+                ...(invite ? [{
+                    id: INVITE_NOTIFICATION_ID,
+                    title: invite.title,
+                    body: invite.body,
+                    ...common,
+                    channelId: INVITE_CHANNEL,
+                    schedule: { at: new Date(invite.at), allowWhileIdle: true },
+                }] : []),
+            ],
         });
     } catch {
         /* notificação é um extra: falhar não deve quebrar o timer */
     }
 }
 
+// Toque num botão da notificação (inclusive o que abriu o app: o evento fica retido até haver ouvinte)
+export function onNotificationAction(callback: (actionId: string) => void) {
+    if (!isNative) return () => {};
+    const handle = LocalNotifications.addListener("localNotificationActionPerformed", (e) => callback(e.actionId));
+    return () => void handle.then((h) => h.remove());
+}
+
 export async function cancelTimerEnd() {
     if (!isNative) return;
-    await LocalNotifications.cancel({ notifications: [{ id: TIMER_NOTIFICATION_ID }] }).catch(() => {});
+    await LocalNotifications.cancel({
+        notifications: [{ id: TIMER_NOTIFICATION_ID }, { id: INVITE_NOTIFICATION_ID }],
+    }).catch(() => {});
+}
+
+// Cancela só o convite (ex.: o usuário voltou ao app)
+export async function cancelInvite() {
+    if (!isNative) return;
+    await LocalNotifications.cancel({ notifications: [{ id: INVITE_NOTIFICATION_ID }] }).catch(() => {});
 }
 
 export function hapticTap() {

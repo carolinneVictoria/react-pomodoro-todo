@@ -7,7 +7,9 @@ import { loadTimerState, saveTimerState } from "../../lib/timerState";
 import { stageIndex } from "../../lib/pet";
 import { usePro } from "../../hooks/usePro";
 import { useTodo } from "../../hooks/useTodo";
-import { cancelTimerEnd, hapticDone, hapticTap, scheduleTimerEnd } from "../../lib/native";
+import { cancelInvite, cancelTimerEnd, hapticDone, hapticTap, onNotificationAction, scheduleTimerEnd } from "../../lib/native";
+import { explainNotificationsIfNeeded, initNotificationPermission, useNotificationPermission } from "../../lib/notificationPermission";
+import { INVITE_DELAY_MS, endMessage, inviteMessage } from "../../lib/notifications";
 import playSound from "../../sounds/play.wav";
 import pauseSound from "../../sounds/pause.mp3";
 
@@ -16,11 +18,13 @@ const TICK_MS = 250;
 // O estado guarda o instante final (endsAt) em vez de decrementar segundos:
 // se a aba/tela ficar suspensa, o tempo restante é recalculado pelo relógio.
 const TimerProvider = ({ children }: { children: ReactNode }) => {
-    const { durations, cyclesUntilLong, autoStart, sound, vibration } = useSettings();
+    const { durations, cyclesUntilLong, autoStart, sound, vibration, petName, reminders } = useSettings();
 
     const [saved] = useState(loadTimerState);
     const { isPro } = usePro();
     const { todos } = useTodo();
+    const { status: notifStatus } = useNotificationPermission();
+    useEffect(() => { initNotificationPermission(); }, []);
     const [activeId, setActiveTodoId] = useState<string | null>(saved?.todoId ?? null);
     const [pomodorosByTodo, setPomodorosByTodo] = useState<Record<string, number>>({});
     // a tarefa em foco só vale para Pro e enquanto estiver pendente
@@ -141,11 +145,13 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
                 const nextEnd = endsAt + nextMs;
                 setEndsAt(nextEnd);
                 if (nextEnd > current) {
-                    void scheduleTimerEnd(
-                        nextEnd,
-                        `${modes[nextMode].label} concluído!`,
-                        nextMode === "pomodoro" ? "Hora de descansar." : "Hora de voltar ao foco."
-                    );
+                    void scheduleTimerEnd({
+                        endsAt: nextEnd,
+                        endingMode: nextMode,
+                        end: endMessage(nextMode, petName),
+                        invite: reminders ? { at: nextEnd + INVITE_DELAY_MS, ...inviteMessage(nextMode, petName) } : undefined,
+                        stage: stageIndex(totalRef.current),
+                    });
                 }
             } else {
                 setEndsAt(null);
@@ -162,7 +168,7 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
             clearInterval(id);
             document.removeEventListener("visibilitychange", tick);
         };
-    }, [endsAt, countsReady, mode, cycle, cyclesUntilLong, autoStart, modes, totalSeconds, play, doneHaptic]);
+    }, [endsAt, countsReady, mode, cycle, cyclesUntilLong, autoStart, modes, totalSeconds, play, doneHaptic, petName, reminders]);
 
     const secondsLeft = isRunning
         ? Math.max(0, Math.ceil((endsAt - now) / 1000))
@@ -188,13 +194,67 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
             setEndsAt(current + remainingMs);
             play(playAudio.current);
             tapHaptic();
-            void scheduleTimerEnd(
-                current + remainingMs,
-                `${modes[mode].label} concluído!`,
-                mode === "pomodoro" ? "Hora de descansar." : "Hora de voltar ao foco."
-            );
+            explainNotificationsIfNeeded();
+            const end = current + remainingMs;
+            void scheduleTimerEnd({
+                endsAt: end,
+                endingMode: mode,
+                end: endMessage(mode, petName),
+                invite: reminders ? { at: end + INVITE_DELAY_MS, ...inviteMessage(mode, petName) } : undefined,
+                stage: stageIndex(totalRef.current),
+            });
         }
-    }, [endsAt, remainingMs, modes, mode, play, tapHaptic]);
+    }, [endsAt, remainingMs, mode, play, tapHaptic, petName, reminders]);
+
+    // permissão concedida com o cronômetro já rodando: agenda o aviso desta fase
+    const prevNotif = useRef(notifStatus);
+    useEffect(() => {
+        const was = prevNotif.current;
+        prevNotif.current = notifStatus;
+        if (was === "granted" || notifStatus !== "granted" || endsAt === null || endsAt <= Date.now()) return;
+        void scheduleTimerEnd({
+            endsAt,
+            endingMode: mode,
+            end: endMessage(mode, petName),
+            invite: reminders ? { at: endsAt + INVITE_DELAY_MS, ...inviteMessage(mode, petName) } : undefined,
+            stage: stageIndex(totalRef.current),
+        });
+    }, [notifStatus, endsAt, mode, petName, reminders]);
+
+    // botões da notificação ("Iniciar descanso", "Pular descanso", "Iniciar pomodoro")
+    const pendingAction = useRef<"start" | "skip_break" | null>(null);
+    const [actionTick, setActionTick] = useState(0); // acorda o efeito abaixo quando chega uma ação
+    useEffect(() => onNotificationAction((id) => {
+        if (id === "skip_break") pendingAction.current = "skip_break";
+        else if (id === "start_break" || id === "start_focus") pendingAction.current = "start";
+        else return;
+        setActionTick((t) => t + 1);
+    }), []);
+
+    useEffect(() => {
+        const action = pendingAction.current;
+        if (!action || !countsReady) return;
+        if (endsAt !== null) {
+            // ainda processando uma fase que terminou com o app fechado: espera; já rodando de verdade: descarta
+            if (endsAt > Date.now()) pendingAction.current = null;
+            return;
+        }
+        if (action === "skip_break" && mode !== "pomodoro") {
+            changeMode("pomodoro");
+            return;
+        }
+        pendingAction.current = null;
+        toggle();
+    }, [actionTick, countsReady, endsAt, mode, changeMode, toggle]);
+
+    // voltou ao app sem iniciar nada: o convite já cumpriu seu papel
+    useEffect(() => {
+        const onVisible = () => {
+            if (document.visibilityState === "visible" && endsAt === null) void cancelInvite();
+        };
+        document.addEventListener("visibilitychange", onVisible);
+        return () => document.removeEventListener("visibilitychange", onVisible);
+    }, [endsAt]);
 
     const reset = useCallback(() => {
         void cancelTimerEnd();

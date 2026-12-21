@@ -18,6 +18,8 @@ export type Settings = {
     dailyGoalMinutes: number;
     // nome do bichinho (vazio = "Tomatinho")
     petName: string;
+    // convite para iniciar um novo pomodoro depois do fim de uma fase
+    reminders: boolean;
     onboarded: boolean;
     acceptedTermsAt: string | null;
     // só a faixa etária é guardada (nunca a data de nascimento); fica apenas neste aparelho
