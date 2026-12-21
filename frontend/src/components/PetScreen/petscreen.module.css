@@ -1,0 +1,10 @@
+.screen { align-items: stretch; }
+.portrait { display: flex; justify-content: center; }
+.name { text-align: center; font-family: var(--font-display); font-size: 1.5rem !important; color: var(--color-title) !important; }
+.screen > p { text-align: center; }
+.small { font-size: 0.75rem; color: var(--color-text-muted); }
+.bar { height: 12px; background: var(--color-bg-soft); border: 1px solid var(--color-border); border-radius: var(--radius-pill); overflow: hidden; }
+.bar div { height: 100%; background: var(--leaf); transition: width 0.3s ease; }
+.stages { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; }
+.stages li { display: flex; justify-content: space-between; gap: 12px; color: var(--color-text-muted); }
+.stages li.reached { color: var(--color-primary); font-weight: 700; }

@@ -16,6 +16,8 @@ export type Settings = {
     theme: ThemeId;
     // meta diária de foco em minutos (Pro); 0 = sem meta
     dailyGoalMinutes: number;
+    // nome do bichinho (vazio = "Tomatinho")
+    petName: string;
     onboarded: boolean;
     acceptedTermsAt: string | null;
     // só a faixa etária é guardada (nunca a data de nascimento); fica apenas neste aparelho

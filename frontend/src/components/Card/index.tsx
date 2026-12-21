@@ -8,6 +8,7 @@ import { useTimer } from "../../hooks/useTimer";
 import AddTask from "../AddTask";
 import ToDoGroup from "../ToDoGroup";
 import { useTodo } from "../../hooks/useTodo";
+import { stageIndex } from "../../lib/pet";
 import { usePro } from "../../hooks/usePro";
 
 // import ToDoForm from "../ToDoForm"; // importe quando existir
@@ -82,6 +83,7 @@ export const CardPomodoro = () => {
                     secondsLeft={timer.secondsLeft}
                     totalSeconds={timer.totalSeconds}
                     isRunning={timer.isRunning}
+                    stage={stageIndex(timer.totalPomodoros)}
                 />
             </div>
 

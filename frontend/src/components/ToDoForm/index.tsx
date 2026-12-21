@@ -9,7 +9,7 @@ type ToDoFormProps = {
 };
 
 export function ToDoForm({ onSubmit, defaultValue, todo }: ToDoFormProps) {
-    const { isPro, openPaywall } = usePro();
+    const { isPro } = usePro();
     return (
         <form
             className={styles.todo}
@@ -57,15 +57,17 @@ export function ToDoForm({ onSubmit, defaultValue, todo }: ToDoFormProps) {
                         <input type="date" name="dueDate" defaultValue={todo?.dueDate ?? ""} />
                     </label>
                 </div>
-            ) : (
-                <button type="button" className={styles.proTeaser} onClick={openPaywall}>
-                    🔒 Tarefas Pro: tags, estimativa, data e repetição
-                </button>
-            )}
+            ) : null}
 
             <button type="submit">
                 Salvar Tarefa
             </button>
+
+            {!isPro && (
+                <p className={styles.proNote}>
+                    🔒 Tags, estimativa, data e repetição são do Tomatinho Pro
+                </p>
+            )}
         </form>
     );
 }

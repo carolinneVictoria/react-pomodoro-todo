@@ -3,6 +3,8 @@ import { TimerContext } from "../../contexts/TimerContext";
 import { useSettings } from "../../hooks/useSettings";
 import { POMODORO_MODES, formatTime, type PomodoroMode } from "../Timer/Timer";
 import { sessionRepository } from "../../data";
+import { loadTimerState, saveTimerState } from "../../lib/timerState";
+import { stageIndex } from "../../lib/pet";
 import { usePro } from "../../hooks/usePro";
 import { useTodo } from "../../hooks/useTodo";
 import { cancelTimerEnd, hapticDone, hapticTap, scheduleTimerEnd } from "../../lib/native";
@@ -16,12 +18,18 @@ const TICK_MS = 250;
 const TimerProvider = ({ children }: { children: ReactNode }) => {
     const { durations, cyclesUntilLong, autoStart, sound, vibration } = useSettings();
 
+    const [saved] = useState(loadTimerState);
     const { isPro } = usePro();
     const { todos } = useTodo();
-    const [activeId, setActiveTodoId] = useState<string | null>(null);
+    const [activeId, setActiveTodoId] = useState<string | null>(saved?.todoId ?? null);
     const [pomodorosByTodo, setPomodorosByTodo] = useState<Record<string, number>>({});
     // a tarefa em foco só vale para Pro e enquanto estiver pendente
     const activeTodoId = isPro && todos.some((t) => t.id === activeId && !t.completed) ? activeId : null;
+    const [totalPomodoros, setTotalPomodoros] = useState(0);
+    const [evolvedTo, setEvolvedTo] = useState<number | null>(null);
+    // o fim de fase só é processado depois de carregar o histórico, para a contagem não se perder
+    const [countsReady, setCountsReady] = useState(false);
+    const totalRef = useRef(0);
     const activeRef = useRef<string | null>(null);
     useEffect(() => { activeRef.current = activeTodoId; }, [activeTodoId]);
 
@@ -30,8 +38,12 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
         sessionRepository.list().then((list) => {
             if (!alive) return;
             const counts: Record<string, number> = {};
+            const total = list.filter((s) => s.mode === "pomodoro").length;
+            totalRef.current = total;
+            setTotalPomodoros(total);
             for (const s of list) if (s.todoId && s.mode === "pomodoro") counts[s.todoId] = (counts[s.todoId] ?? 0) + 1;
             setPomodorosByTodo(counts);
+            setCountsReady(true);
         });
         return () => { alive = false; };
     }, []);
@@ -42,12 +54,20 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
         long: { ...POMODORO_MODES.long, minutes: durations.long },
     }), [durations.pomodoro, durations.short, durations.long]);
 
-    const [mode, setMode] = useState<PomodoroMode>("pomodoro");
-    const [cycle, setCycle] = useState(0);
+    const [mode, setMode] = useState<PomodoroMode>(saved?.mode ?? "pomodoro");
+    const [cycle, setCycle] = useState(saved && saved.cycle < cyclesUntilLong ? saved.cycle : 0);
     const totalSeconds = modes[mode].minutes * 60;
 
-    const [endsAt, setEndsAt] = useState<number | null>(null);
-    const [remainingMs, setRemainingMs] = useState(totalSeconds * 1000);
+    // se o app foi fechado com o timer rodando, retoma; se o tempo já passou, o tick abaixo
+    // registra o foco concluído e avança a fase assim que o histórico carregar
+    const [endsAt, setEndsAt] = useState<number | null>(saved?.endsAt ?? null);
+    const [remainingMs, setRemainingMs] = useState(
+        saved && saved.remainingMs > 0 ? Math.min(saved.remainingMs, totalSeconds * 1000) : totalSeconds * 1000
+    );
+
+    useEffect(() => {
+        saveTimerState({ mode, cycle, endsAt, remainingMs, todoId: activeId });
+    }, [mode, cycle, endsAt, remainingMs, activeId]);
     const [now, setNow] = useState(() => Date.now());
 
     // duração do modo atual mudou nas configurações: reinicia
@@ -84,7 +104,7 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
 
     // tick + retomada ao voltar para o app
     useEffect(() => {
-        if (endsAt === null) return;
+        if (endsAt === null || !countsReady) return;
 
         const tick = () => {
             const current = Date.now();
@@ -97,6 +117,10 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
             if (mode === "pomodoro") {
                 nextCycle = cycle + 1;
                 nextMode = nextCycle >= cyclesUntilLong ? "long" : "short";
+                const before = totalRef.current;
+                totalRef.current = before + 1;
+                setTotalPomodoros(before + 1);
+                if (stageIndex(before + 1) > stageIndex(before)) setEvolvedTo(stageIndex(before + 1));
                 const todoId = activeRef.current ?? undefined;
                 void sessionRepository.add({
                     id: crypto.randomUUID(),
@@ -138,7 +162,7 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
             clearInterval(id);
             document.removeEventListener("visibilitychange", tick);
         };
-    }, [endsAt, mode, cycle, cyclesUntilLong, autoStart, modes, totalSeconds, play, doneHaptic]);
+    }, [endsAt, countsReady, mode, cycle, cyclesUntilLong, autoStart, modes, totalSeconds, play, doneHaptic]);
 
     const secondsLeft = isRunning
         ? Math.max(0, Math.ceil((endsAt - now) / 1000))
@@ -191,6 +215,9 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
         reset,
         cycle,
         cyclesUntilLong,
+        totalPomodoros,
+        evolvedTo,
+        dismissEvolution: () => setEvolvedTo(null),
         activeTodoId,
         setActiveTodoId,
         pomodorosByTodo,

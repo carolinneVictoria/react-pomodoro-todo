@@ -86,7 +86,7 @@ export async function syncTodos(
 }
 
 // Campos sincronizados; onboarded/acceptedTermsAt são decisões deste aparelho.
-const SYNCED_KEYS = ["durations", "userName", "cyclesUntilLong", "autoStart", "sound", "vibration", "theme", "dailyGoalMinutes"] as const;
+const SYNCED_KEYS = ["durations", "userName", "cyclesUntilLong", "autoStart", "sound", "vibration", "theme", "dailyGoalMinutes", "petName"] as const;
 
 export async function syncSettings(
     db: SupabaseClient,

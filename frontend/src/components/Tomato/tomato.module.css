@@ -1,7 +1,7 @@
 .tomatoWrapper {
     --mode-color: var(--mode-pomodoro);
     position: relative;
-    width: min(300px, 78vw);
+    width: min(310px, 80vw);
     aspect-ratio: 1;
 }
 
@@ -11,6 +11,7 @@
 .tomatoWrapper svg {
     width: 100%;
     height: 100%;
+    display: block; /* inline deixava o wrapper 6px mais alto que largo */
     overflow: visible;
 }
 
@@ -28,23 +29,12 @@
     transition: stroke-dasharray 0.4s linear, stroke-dashoffset 0.4s linear, stroke 0.3s ease;
 }
 
-.fruit {
-    fill: var(--mode-color);
-    filter: drop-shadow(0 14px 18px rgba(189, 77, 118, 0.25));
-    transition: fill 0.3s ease;
-}
-
 .body {
-    transform-origin: 140px 150px;
+    transform-origin: 140px 140px;
 }
 
 .running .body {
     animation: breathe 3s ease-in-out infinite;
-}
-
-.eyes {
-    transform-origin: 140px 116px;
-    animation: blink 5s infinite;
 }
 
 @keyframes breathe {
@@ -52,16 +42,11 @@
     50% { transform: scale(1.03); }
 }
 
-@keyframes blink {
-    0%, 94%, 100% { transform: scaleY(1); }
-    97% { transform: scaleY(0.1); }
-}
-
 /* contagem: branco só em 24px+ sobre o corpo do tomatinho */
 .span {
     position: absolute;
     left: 50%;
-    top: 63%;
+    top: 52%;
     transform: translate(-50%, -50%);
     font-family: var(--font-display);
     font-size: clamp(2.25rem, 17vw, 3.375rem);
@@ -75,7 +60,7 @@
 .label {
     position: absolute;
     left: 50%;
-    top: 79%;
+    top: 62%;
     transform: translateX(-50%);
     padding: 4px 12px;
     font-size: 0.8125rem;
@@ -84,4 +69,17 @@
     color: var(--wine-700);
     background: #fff;
     border-radius: var(--radius-pill);
+}
+
+/* bichinho pequeno: o tempo passa a ser escuro com contorno claro para ler sobre o corpo e o fundo */
+.small .span {
+    top: 71%;
+    color: var(--wine-900);
+    text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 0 2px #fff;
+}
+
+.small .label {
+    top: 81%;
+    color: #fff;
+    background: var(--mode-color);
 }

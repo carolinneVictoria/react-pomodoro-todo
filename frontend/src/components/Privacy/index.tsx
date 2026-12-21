@@ -5,6 +5,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { usePro } from "../../hooks/usePro";
 import { useAdsState } from "../../hooks/useAds";
 import { openPrivacyOptions } from "../../lib/ads";
+import { clearTimerState } from "../../lib/timerState";
 import { exportUserData } from "../../lib/exportData";
 import { CONTACT_EMAIL, PRIVACY_URL, TERMS_URL } from "../../lib/legal";
 
@@ -31,6 +32,7 @@ export const Privacy = () => {
             sessionRepository.clear(),
             settingsRepository.save(DEFAULT_SETTINGS),
         ]);
+        clearTimerState();
         window.location.reload();
     };
 

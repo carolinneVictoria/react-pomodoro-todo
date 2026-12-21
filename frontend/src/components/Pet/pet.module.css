@@ -1,0 +1,21 @@
+.fruit {
+    filter: drop-shadow(0 14px 18px rgba(189, 77, 118, 0.25));
+    transition: fill 0.3s ease;
+}
+
+.eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 5s infinite;
+}
+
+@keyframes blink {
+    0%, 94%, 100% { transform: scaleY(1); }
+    97% { transform: scaleY(0.1); }
+}
+
+.portrait {
+    --mode-color: var(--mode-pomodoro);
+    display: block;
+    overflow: visible;
+}

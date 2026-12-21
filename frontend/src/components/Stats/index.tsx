@@ -25,6 +25,7 @@ export const Stats = ({ active }: { active: boolean }) => {
     const [sessions, setSessions] = useState<FocusSession[]>([]);
     const [period, setPeriod] = useState<Period>(7);
     const [message, setMessage] = useState("");
+    const [goalDraft, setGoalDraft] = useState<string | null>(null);
 
     useEffect(() => {
         if (!active) return;
@@ -129,8 +130,13 @@ export const Stats = ({ active }: { active: boolean }) => {
                             inputMode="numeric"
                             min={0}
                             max={720}
-                            value={goal}
-                            onChange={(e) => update({ dailyGoalMinutes: Math.min(720, Math.max(0, Math.round(Number(e.target.value)) || 0)) })}
+                            value={goalDraft ?? String(goal)}
+                            onChange={(e) => setGoalDraft(e.target.value)}
+                            onBlur={() => {
+                                if (goalDraft === null) return;
+                                update({ dailyGoalMinutes: Math.min(720, Math.max(0, Math.round(Number(goalDraft)) || 0)) });
+                                setGoalDraft(null);
+                            }}
                         />
                     </label>
                     {goal > 0 && (

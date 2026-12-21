@@ -97,6 +97,14 @@ export const AccountSettings = ({ userName, onSave }: AccountProps) => {
 export const Preferences = () => {
     const { cyclesUntilLong, autoStart, sound, vibration, theme, update } = useSettings();
     const { isPro, openPaywall } = usePro();
+    // texto livre enquanto digita; só valida e salva ao sair do campo
+    const [cyclesDraft, setCyclesDraft] = useState<string | null>(null);
+    const commitCycles = () => {
+        if (cyclesDraft === null) return;
+        const n = Math.min(8, Math.max(2, Math.round(Number(cyclesDraft)) || cyclesUntilLong));
+        update({ cyclesUntilLong: n });
+        setCyclesDraft(null);
+    };
 
     return (
         <div className={styles.form}>
@@ -109,11 +117,13 @@ export const Preferences = () => {
                     inputMode="numeric"
                     min={2}
                     max={8}
-                    value={cyclesUntilLong}
+                    value={cyclesDraft ?? String(cyclesUntilLong)}
                     onChange={(e) => {
-                        const n = Math.min(8, Math.max(2, Math.round(Number(e.target.value)) || 4));
-                        update({ cyclesUntilLong: n });
+                        setCyclesDraft(e.target.value);
+                        const n = Math.round(Number(e.target.value));
+                        if (e.target.value !== "" && n >= 2 && n <= 8) update({ cyclesUntilLong: n });
                     }}
+                    onBlur={commitCycles}
                 />
             </label>
 

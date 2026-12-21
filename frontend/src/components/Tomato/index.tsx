@@ -1,5 +1,6 @@
 import styles from './tomato.module.css'
 import type { PomodoroMode } from '../Timer/Timer';
+import { PetBody } from '../Pet';
 
 type TomatoProps = {
     time: string;
@@ -7,9 +8,11 @@ type TomatoProps = {
     secondsLeft: number;
     totalSeconds: number;
     isRunning?: boolean;
+    stage?: number;
 };
 
-const RADIUS = 126;
+// anel maior que o corpo (r≈96) para o cabo e as folhas não ficarem colados nele
+const RADIUS = 134;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const MODE_LABEL: Record<PomodoroMode, string> = {
@@ -20,17 +23,17 @@ const MODE_LABEL: Record<PomodoroMode, string> = {
 
 // Tomatinho: corpo na cor do modo, anel que encolhe no sentido horário a partir do topo,
 // folhinhas, rostinho e etiqueta do modo.
-export const Tomato = ({ time, mode, secondsLeft, totalSeconds, isRunning = false }: TomatoProps) => {
+export const Tomato = ({ time, mode, secondsLeft, totalSeconds, isRunning = false, stage = 5 }: TomatoProps) => {
     const remaining = totalSeconds > 0 ? Math.min(1, secondsLeft / totalSeconds) : 0;
     const arc = CIRCUMFERENCE * remaining;
 
     return (
         <div
-            className={`${styles.tomatoWrapper} ${styles[mode]} ${isRunning ? styles.running : ''}`}
+            className={`${styles.tomatoWrapper} ${styles[mode]} ${isRunning ? styles.running : ''} ${stage <= 2 ? styles.small : ''}`}
             role="timer"
             aria-label={`${MODE_LABEL[mode]}: ${time}`}
         >
-            <svg viewBox="0 0 280 280" aria-hidden="true">
+            <svg viewBox="-10 -10 300 300" aria-hidden="true">
                 <circle className={styles.track} cx="140" cy="140" r={RADIUS} />
                 <circle
                     className={styles.ring}
@@ -42,20 +45,13 @@ export const Tomato = ({ time, mode, secondsLeft, totalSeconds, isRunning = fals
                     transform="rotate(-90 140 140)"
                 />
                 <g className={styles.body}>
-                    <circle className={styles.fruit} cx="140" cy="150" r="100" />
-                    <ellipse cx="104" cy="112" rx="16" ry="24" fill="#fff" opacity="0.22" transform="rotate(-20 104 112)" />
-                    {/* folhinhas */}
-                    <path d="M140 54 C124 38 100 40 94 50 C108 60 126 62 140 54z" fill="#a9e3b8" />
-                    <path d="M140 54 C156 38 180 40 186 50 C172 60 154 62 140 54z" fill="#a9e3b8" />
-                    <path d="M140 56 C140 44 140 38 140 32" stroke="#4aa564" strokeWidth="7" strokeLinecap="round" fill="none" />
-                    {/* rostinho */}
-                    <g className={styles.eyes}>
-                        <circle cx="112" cy="116" r="5" fill="#6b2a45" />
-                        <circle cx="168" cy="116" r="5" fill="#6b2a45" />
+                  {/* leva o centro do fruto (140,150) para o centro do anel (140,140) */}
+                  <g transform="translate(140 140) scale(0.96) translate(-140 -150)">
+                    {/* bichinhos pequenos sobem para o tempo ficar embaixo, sem cobrir o rosto */}
+                    <g transform={stage <= 2 ? "translate(0 -34)" : undefined}>
+                        <PetBody stage={stage} />
                     </g>
-                    <ellipse cx="98" cy="132" rx="11" ry="7" fill="#fbd5df" />
-                    <ellipse cx="182" cy="132" rx="11" ry="7" fill="#fbd5df" />
-                    <path d="M132 128 Q140 136 148 128" stroke="#6b2a45" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+                  </g>
                 </g>
             </svg>
             <span className={styles.span}>{time}</span>

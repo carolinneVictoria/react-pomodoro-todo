@@ -6,6 +6,8 @@ import ToDoForm from "./components/ToDoForm";
 import { MobileMenu, type View } from "./components/MobileMenu";
 import { AccountSettings, CloudAccount, Preferences, TimeSettings } from "./components/Settings";
 import { Stats } from "./components/Stats";
+import { PetScreen } from "./components/PetScreen";
+import { EvolutionDialog } from "./components/EvolutionDialog";
 import { ProScreen } from "./components/ProScreen";
 import { usePro } from "./hooks/usePro";
 import { Privacy } from "./components/Privacy";
@@ -95,6 +97,12 @@ function App() {
           </Card>
           </div>
 
+          <div className={`view viewSettings ${view === "pet" ? "viewActive" : ""}`}>
+            <Card>
+              <PetScreen />
+            </Card>
+          </div>
+
           <div className={`view viewSettings ${view === "stats" ? "viewActive" : ""}`}>
             <Card>
               <Stats active={view === "stats"} />
@@ -138,6 +146,7 @@ function App() {
           </div>
         </section>
       </main>
+      <EvolutionDialog />
       {!onboarded && (
         <Onboarding
           blocked={ageGroup === "under13"}

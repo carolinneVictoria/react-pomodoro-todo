@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
     vibration: true,
     theme: "classic",
     dailyGoalMinutes: 0,
+    petName: "",
     onboarded: false,
     acceptedTermsAt: null,
     ageGroup: null,
