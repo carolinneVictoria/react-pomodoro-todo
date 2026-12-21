@@ -43,12 +43,54 @@ export const PetBody = ({ stage, happy = false }: { stage: number; happy?: boole
     const s = STAGES[stage];
     const fill = s.color ?? "var(--mode-color)";
 
-    if (s.r === 0) {
+    const LEAF = "#a9e3b8";
+    const STEM = "#4aa564";
+    const leaf = (d: string) => <path d={d} fill={LEAF} />;
+
+    if (s.kind === "seed") {
         return (
             <>
                 <ellipse cx="140" cy="202" rx="62" ry="15" fill="#b98a5e" />
                 <ellipse className={styles.fruit} cx="140" cy="156" rx="40" ry="52" fill={fill} />
                 <Face cx={140} cy={162} k={0.55} happy={happy} />
+            </>
+        );
+    }
+
+    // Broto: a semente (com carinha) já aberta, com um caule e duas folhinhas saindo da terra
+    if (s.kind === "sprout") {
+        return (
+            <>
+                <ellipse cx="140" cy="206" rx="62" ry="15" fill="#b98a5e" />
+                <path d="M140 134 L140 92" stroke={STEM} strokeWidth="7" strokeLinecap="round" fill="none" />
+                {leaf("M140 96 C120 72 90 80 92 98 C110 108 130 106 140 96z")}
+                {leaf("M140 96 C160 72 190 80 188 98 C170 108 150 106 140 96z")}
+                <ellipse className={styles.fruit} cx="140" cy="172" rx="38" ry="44" fill={fill} />
+                <Face cx={140} cy={178} k={0.52} happy={happy} />
+                <path d="M84 208 Q140 180 196 208 Z" fill="#b98a5e" />
+            </>
+        );
+    }
+
+    // Mudinha: plantinha em um vasinho de barro com carinha, e um tomatinho verde brotando
+    if (s.kind === "potted") {
+        return (
+            <>
+                <path d="M140 160 C140 136 138 118 140 98" stroke={STEM} strokeWidth="7" strokeLinecap="round" fill="none" />
+                {leaf("M140 138 C116 126 92 132 90 146 C110 156 130 152 140 138z")}
+                {leaf("M140 138 C164 126 188 132 190 146 C170 156 150 152 140 138z")}
+                {leaf("M140 114 C122 98 100 100 96 112 C112 122 130 122 140 114z")}
+                {leaf("M140 114 C158 98 180 100 184 112 C168 122 150 122 140 114z")}
+                <circle cx="140" cy="88" r="13" fill="#9bd66a" />
+                <path d="M140 80 C132 74 126 76 124 80 C130 84 136 84 140 80z M140 80 C148 74 154 76 156 80 C150 84 144 84 140 80z" fill={STEM} />
+                <path
+                    className={styles.fruit}
+                    d="M94 168 L186 168 L178 226 Q177 234 169 234 L111 234 Q103 234 102 226 Z"
+                    fill="#e2926b"
+                />
+                <rect x="84" y="156" width="112" height="20" rx="10" fill="#ee9f7a" />
+                <ellipse cx="112" cy="196" rx="6" ry="14" fill="#fff" opacity="0.22" />
+                <Face cx={140} cy={218} k={0.5} happy={happy} />
             </>
         );
     }

@@ -4,7 +4,7 @@ import type { PomodoroMode } from '../Timer/Timer';
 import { PetBody } from '../Pet';
 import { useSettings } from '../../hooks/useSettings';
 import { hapticTap } from '../../lib/native';
-import { petDisplayName } from '../../lib/pet';
+import { STAGES, petDisplayName } from '../../lib/pet';
 
 type TomatoProps = {
     time: string;
@@ -72,7 +72,7 @@ export const Tomato = ({ time, mode, secondsLeft, totalSeconds, isRunning = fals
                   {/* leva o centro do fruto (140,150) para o centro do anel (140,140) */}
                   <g transform="translate(140 140) scale(0.96) translate(-140 -150)">
                     {/* bichinhos pequenos sobem para o tempo ficar embaixo, sem cobrir o rosto */}
-                    <g transform={stage <= 2 ? "translate(0 -34)" : undefined}>
+                    <g transform={STAGES[stage].lift ? `translate(0 -${STAGES[stage].lift})` : undefined}>
                         <g key={pets} className={pets > 0 ? styles.petted : undefined}>
                             <PetBody stage={stage} happy={happy} />
                         </g>
