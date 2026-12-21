@@ -1,16 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import styles from "./card.module.css";
-import lua from "./../../public/lua.png";
-import cafe from "./../../public/xicara-de-cafe.png";
-import livro from "./../../public/abra-o-livro.png";
-import reiniciar from "./../../public/reiniciar.png";
-import play from "./../../public/botao-play.png";
-import pause from "./../../public/pause.png";
-import pauseSound from "../../sounds/pause.mp3";
 
 import { Tomato } from "../Tomato";
-import { useTimer, type PomodoroMode } from "../Timer/Timer";
+import { IconBook, IconCup, IconMoon, IconPause, IconPlay, IconReset } from "../Icons";
+import type { PomodoroMode } from "../Timer/Timer";
+import { useTimer } from "../../hooks/useTimer";
 import AddTask from "../AddTask";
 import ToDoGroup from "../ToDoGroup";
 import { useTodo } from "../../hooks/useTodo";
@@ -33,64 +28,79 @@ const Card = ({ children }: CardProps) => {
     );
 };
 
-const MODE_OPTIONS: { key: PomodoroMode; icon: string; alt: string }[] = [
-    { key: "pomodoro", icon: livro, alt: "Pomodoro" },
-    { key: "short", icon: cafe, alt: "Descanso Curto" },
-    { key: "long", icon: lua, alt: "Descanso Longo" },
+const MODE_OPTIONS: { key: PomodoroMode; icon: ReactNode }[] = [
+    { key: "pomodoro", icon: <IconBook /> },
+    { key: "short", icon: <IconCup /> },
+    { key: "long", icon: <IconMoon /> },
 ];
 
+// mensagens carinhosas, curtas e sem cobrança
+function cheer(mode: PomodoroMode, running: boolean, started: boolean) {
+    if (mode === "short") return running ? "Hora de respirar" : "Respire fundinho, você merece";
+    if (mode === "long") return running ? "Soneca boa, tomatinho" : "Descanso longo: vá com calma";
+    if (running) return "Você está indo muito bem!";
+    return started ? "Sem pressa, a gente continua" : "Vamos focar juntinhos";
+}
+
 export const CardPomodoro = () => {
-    const pauseAudio = useRef(new Audio(pauseSound));
-
-    useEffect(() => {
-        pauseAudio.current.volume = 0.3;
-    }, []);
-
-    const timer = useTimer({
-        onFinish: () => {
-            pauseAudio.current.currentTime = 0;
-            pauseAudio.current.play();
-        },
-    });
+    const timer = useTimer();
+    const started = timer.secondsLeft < timer.totalSeconds;
+    const actionLabel = timer.isRunning ? "Pausar" : started ? "Continuar" : "Iniciar";
 
     return (
         <>
-            <div className={styles.buttonGroup}>
-                {MODE_OPTIONS.map(({ key, icon, alt }) => (
+            <div className={styles.tabs} role="tablist" aria-label="Modo do cronômetro">
+                {MODE_OPTIONS.map(({ key, icon }) => (
                     <button
                         key={key}
-                        className={`${styles.btnoption} ${timer.mode === key ? styles.ativo : ""
-                            }`}
+                        role="tab"
+                        aria-selected={timer.mode === key}
+                        className={`${styles.btnoption} ${timer.mode === key ? styles.ativo : ""}`}
                         onClick={() => timer.changeMode(key)}
                     >
-                        <img src={icon} alt={alt} />
+                        {icon}
                         <span>{timer.modes[key].label}</span>
                     </button>
                 ))}
             </div>
 
-            <div className={styles.tomatoContainer}>
-                <Tomato time={timer.formattedTime} isRunning={timer.isRunning} />
+            <div
+                className={styles.cycleDots}
+                aria-label={`${timer.cycle} de ${timer.cyclesUntilLong} tomatinhos no ciclo`}
+            >
+                {Array.from({ length: timer.cyclesUntilLong }, (_, i) => (
+                    <span key={i} className={i < timer.cycle ? styles.dotOn : styles.dot} />
+                ))}
             </div>
 
+            <div className={styles.tomatoContainer}>
+                <Tomato
+                    time={timer.formattedTime}
+                    mode={timer.mode}
+                    secondsLeft={timer.secondsLeft}
+                    totalSeconds={timer.totalSeconds}
+                    isRunning={timer.isRunning}
+                />
+            </div>
+
+            <p className={styles.message} aria-live="polite">
+                {cheer(timer.mode, timer.isRunning, started)}
+            </p>
+
             <div className={styles.buttonGroup}>
-                <button
-                    className={styles.btniniciar}
-                    onClick={timer.toggle}
-                >
-                    <img
-                        src={timer.isRunning ? pause : play}
-                        alt={timer.isRunning ? "Pausar" : "Iniciar"}
-                    />
-                    <span>{timer.isRunning ? "Pausar" : "Iniciar"}</span>
+                <button className={styles.btniniciar} onClick={timer.toggle}>
+                    {timer.isRunning ? <IconPause /> : <IconPlay />}
+                    <span>{actionLabel}</span>
                 </button>
 
-                <button
-                    className={styles.btnreiniciar}
-                    onClick={timer.reset}
-                >
-                    <img src={reiniciar} alt="Reiniciar" />
+                <button className={styles.btnreiniciar} onClick={timer.reset} aria-label="Reiniciar">
+                    <IconReset />
                 </button>
+            </div>
+
+            <div className={styles.chips}>
+                <span className={styles.chip}>⏱️ {timer.modes[timer.mode].minutes} min</span>
+                <span className={styles.chip}>🍅 {timer.cycle} de {timer.cyclesUntilLong} tomatinhos</span>
             </div>
         </>
     );
@@ -100,7 +110,7 @@ export const CardAddTask = ({ children }: CardTodoProps) => {
     return (
         <>
             <div className={styles.text}>
-                <h2>📝 Minhas Tarefas</h2>
+                <h2>📝 Tarefinhas do dia</h2>
                 <AddTask>
                     {children}
                 </AddTask>
@@ -133,14 +143,14 @@ export const CardTodo = () => {
                     onClick={() => setFilter("pending")}
                     className={filter === "pending" ? styles.active : ""}
                 >
-                    A fazer ({pendingTodos.length})
+                    Pra fazer ({pendingTodos.length})
                 </button>
 
                 <button
                     onClick={() => setFilter("completed")}
                     className={filter === "completed" ? styles.active : ""}
                 >
-                    Concluídas ({completedTodos.length})
+                    Prontinhas ({completedTodos.length})
                 </button>
             </div>
 
@@ -152,7 +162,7 @@ export const CardTodo = () => {
 
             <div className={styles.progressoContainer}>
                 <h4>
-                    {completedCount} de {totalTodos} concluídas!
+                    {completedCount} de {totalTodos} prontinhas!
                 </h4>
 
                 <div className={styles.progressoInfo}>

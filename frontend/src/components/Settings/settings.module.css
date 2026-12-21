@@ -1,0 +1,127 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.form h2 {
+    font-size: 1.25rem;
+    color: var(--color-primary);
+}
+
+.hint {
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+}
+
+.form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.form input {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 16px;
+    color: var(--color-primary);
+    background: var(--color-bg-card);
+    border: 2px solid var(--color-control-border);
+    border-radius: var(--radius-pill);
+}
+
+.form input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 4px rgba(251, 213, 223, 0.45);
+}
+
+.form button {
+    min-height: 44px;
+    padding: 12px 28px;
+    color: var(--color-on-fill);
+    background: var(--color-fill);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    text-align: center;
+    cursor: pointer;
+}
+
+.ok {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .form {
+        gap: 12px;
+    }
+
+    .form h2 {
+        font-size: 1.0625rem;
+    }
+
+    .form input {
+        padding: 11px 16px;
+    }
+
+    .form button {
+        min-height: 42px;
+        padding: 10px 24px;
+    }
+}
+
+.danger {
+    background: transparent !important;
+    color: var(--color-accent) !important;
+    border: 2px solid var(--color-accent);
+}
+
+.form a {
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.form .switchRow {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+}
+
+.form .switchRow input {
+    appearance: none;
+    flex-shrink: 0;
+    width: 48px;
+    height: 28px;
+    padding: 0;
+    border-radius: 999px;
+    border: none;
+    background: var(--color-border);
+    position: relative;
+    transition: background-color 0.2s ease;
+}
+
+.form .switchRow input::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s ease;
+}
+
+.form .switchRow input:checked {
+    background: var(--color-fill);
+}
+
+.form .switchRow input:checked::after {
+    transform: translateX(20px);
+}

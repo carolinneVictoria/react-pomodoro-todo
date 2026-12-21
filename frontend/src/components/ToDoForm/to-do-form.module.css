@@ -12,9 +12,9 @@
     max-width: 300px;
     padding: 18px 20px;
     border-radius: var(--radius-pill);
-    border: 2px solid var(--color-border);
+    border: 2px solid var(--color-control-border);
     text-align: center;
-    font-size: 14px;
+    font-size: 16px;
     color: var(--color-primary);
     background-color: var(--color-bg-card);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -23,12 +23,12 @@
 .todo input:focus {
     outline: none;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 4px rgba(247, 177, 189, 0.45);
+    box-shadow: 0 0 0 4px rgba(251, 213, 223, 0.45);
 }
 
 .todo button {
-    background-color: var(--color-primary);
-    color: white;
+    background-color: var(--color-fill);
+    color: var(--color-on-fill);
     padding: 14px 28px;
     border: none;
     border-radius: var(--radius-md);
@@ -38,7 +38,7 @@
 }
 
 .todo button:hover {
-    background-color: #6b0f2a;
+    background-color: var(--color-fill-hover);
     transform: translateY(-2px);
     box-shadow: var(--shadow-soft);
 }
@@ -51,10 +51,12 @@
     .todo input {
         max-width: 100%;
         padding: 16px 18px;
-        font-size: 13px;
+        font-size: 16px;
     }
 
     .todo button {
         max-width: 300px;
+        width: 100%;
+        min-height: 44px;
     }
 }

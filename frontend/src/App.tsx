@@ -1,9 +1,16 @@
-import { use } from "react";
+import { use, useState } from "react";
 import Card from "./components/Card"
 import { TitleHeader } from "./components/TitleHeader"
-import { Footer } from "./components/Footer"
 import Dialog from "./components/Dialog";
 import ToDoForm from "./components/ToDoForm";
+import { MobileMenu, type View } from "./components/MobileMenu";
+import { AccountSettings, CloudAccount, Preferences, TimeSettings } from "./components/Settings";
+import { Stats } from "./components/Stats";
+import { Privacy } from "./components/Privacy";
+import { Onboarding } from "./components/Onboarding";
+import { useSettings } from "./hooks/useSettings";
+import { useAds } from "./hooks/useAds";
+import { useTimer } from "./hooks/useTimer";
 import TodoContext from "./components/TodoProvider/TodoContext";
 
 function App() {
@@ -12,6 +19,13 @@ function App() {
   if (!context) {
     throw new Error("TodoContext deve ser usado dentro de um TodoProvider");
   }
+
+  const [view, setView] = useState<View>("timer");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { durations, userName, onboarded, ageGroup, update } = useSettings();
+
+  const timer = useTimer();
+  useAds(onboarded && ageGroup !== "under13", ageGroup, view === "timer" && timer.isRunning);
 
   const { addTodo, showDialog, openFormTodoDialog, closeFormTodoDialog, selectedTodo, editTodo } = context;
 
@@ -26,14 +40,33 @@ function App() {
 
   return (
     <>
+      <div className="floaties" aria-hidden="true">
+        {[["8%", "12%"], ["88%", "20%"], ["14%", "64%"], ["82%", "72%"], ["50%", "88%"]].map(([left, top], i) => (
+          <span key={i} style={{ left, top, animationDelay: `${i * 1.3}s` }}>🍅</span>
+        ))}
+      </div>
+      <MobileMenu
+        open={menuOpen}
+        view={view}
+        userName={userName}
+        onOpen={() => setMenuOpen(true)}
+        onClose={() => setMenuOpen(false)}
+        onSelect={(v) => {
+          setView(v);
+          setMenuOpen(false);
+        }}
+      />
       <main className="appContainer">
         <TitleHeader />
 
         <section className="principal-app">
-          <Card>
-            <Card.Pomodoro />
-          </Card>
+          <div className={`view ${view === "timer" ? "viewActive" : ""}`}>
+            <Card>
+              <Card.Pomodoro />
+            </Card>
+          </div>
 
+          <div className={`view ${view === "todo" ? "viewActive" : ""}`}>
           <Card>
             <Card.Add>
               <Dialog isOpen={showDialog} onClose={closeFormTodoDialog}>
@@ -52,9 +85,54 @@ function App() {
 
             <Card.Todo/>
           </Card>
+          </div>
+
+          <div className={`view viewSettings ${view === "stats" ? "viewActive" : ""}`}>
+            <Card>
+              <Stats active={view === "stats"} />
+            </Card>
+          </div>
+
+          <div className={`view viewSettings ${view === "time" ? "viewActive" : ""}`}>
+            <Card>
+              <TimeSettings
+                key={JSON.stringify(durations)}
+                durations={durations}
+                onSave={(d) => update({ durations: d })}
+              />
+            </Card>
+          </div>
+
+          <div className={`view viewSettings ${view === "prefs" ? "viewActive" : ""}`}>
+            <Card>
+              <Preferences />
+            </Card>
+          </div>
+
+          <div className={`view viewSettings ${view === "account" ? "viewActive" : ""}`}>
+            <Card>
+              <AccountSettings userName={userName} onSave={(n) => update({ userName: n })} />
+              <hr className="sectionDivider" />
+              <CloudAccount />
+            </Card>
+          </div>
+
+          <div className={`view viewSettings ${view === "privacy" ? "viewActive" : ""}`}>
+            <Card>
+              <Privacy />
+            </Card>
+          </div>
         </section>
       </main>
-      <Footer />
+      {!onboarded && (
+        <Onboarding
+          blocked={ageGroup === "under13"}
+          onUnderAge={() => update({ ageGroup: "under13" })}
+          onFinish={(group) =>
+            update({ onboarded: true, ageGroup: group, acceptedTermsAt: new Date().toISOString() })
+          }
+        />
+      )}
     </>
   )
 

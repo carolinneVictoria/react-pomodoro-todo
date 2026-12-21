@@ -1,6 +1,6 @@
 .tarefas{
-    background-color: #ffffff;
-    color:#881337;
+    background-color: var(--color-bg-card);
+    color: var(--color-primary);
     font-size: 1.125rem;
     font-weight: 600;
     display: flex;

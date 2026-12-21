@@ -11,7 +11,7 @@
     text-align: center;
     color: var(--color-text-muted);
     font-size: 1rem;
-    background-color: rgba(255, 255, 255, 0.6);
+    background-color: var(--color-veil);
     border: 2px dashed var(--color-border);
     border-radius: 16px;
 }
