@@ -1,0 +1,213 @@
+import { useState } from "react";
+import styles from "./settings.module.css";
+import { useSettings } from "../../hooks/useSettings";
+import { useAuth } from "../../hooks/useAuth";
+import { useSync } from "../../hooks/useSync";
+import { POMODORO_MODES, type Durations, type PomodoroMode } from "../Timer/Timer";
+
+const clamp = (n: number) => Math.min(180, Math.max(1, Math.round(n) || 1));
+
+type TimeProps = { durations: Durations; onSave: (d: Durations) => void };
+
+export const TimeSettings = ({ durations, onSave }: TimeProps) => {
+    const [draft, setDraft] = useState<Record<PomodoroMode, string>>({
+        pomodoro: String(durations.pomodoro),
+        short: String(durations.short),
+        long: String(durations.long),
+    });
+    const [saved, setSaved] = useState(false);
+
+    const submit = (e: React.FormEvent) => {
+        e.preventDefault();
+        onSave({
+            pomodoro: clamp(Number(draft.pomodoro)),
+            short: clamp(Number(draft.short)),
+            long: clamp(Number(draft.long)),
+        });
+        setSaved(true);
+    };
+
+    return (
+        <form className={styles.form} onSubmit={submit}>
+            <h2>⚙️ Configurações de tempo</h2>
+            <p className={styles.hint}>Duração em minutos (1 a 180).</p>
+            {(Object.keys(POMODORO_MODES) as PomodoroMode[]).map((key) => (
+                <label key={key}>
+                    {POMODORO_MODES[key].label}
+                    <input
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={180}
+                        value={draft[key]}
+                        onChange={(e) => {
+                            setSaved(false);
+                            setDraft({ ...draft, [key]: e.target.value });
+                        }}
+                    />
+                </label>
+            ))}
+            <button type="submit">Salvar</button>
+            {saved && <p className={styles.ok}>Salvo!</p>}
+        </form>
+    );
+};
+
+type AccountProps = { userName: string; onSave: (name: string) => void };
+
+export const AccountSettings = ({ userName, onSave }: AccountProps) => {
+    const [name, setName] = useState(userName);
+    const [saved, setSaved] = useState(false);
+
+    return (
+        <form
+            className={styles.form}
+            onSubmit={(e) => {
+                e.preventDefault();
+                onSave(name.trim());
+                setSaved(true);
+            }}
+        >
+            <h2>👤 Configurações de conta</h2>
+            <p className={styles.hint}>Os dados ficam salvos apenas neste dispositivo.</p>
+            <label>
+                Nome de exibição
+                <input
+                    type="text"
+                    maxLength={40}
+                    value={name}
+                    onChange={(e) => {
+                        setSaved(false);
+                        setName(e.target.value);
+                    }}
+                />
+            </label>
+            <button type="submit">Salvar</button>
+            {saved && <p className={styles.ok}>Salvo!</p>}
+        </form>
+    );
+};
+
+export const Preferences = () => {
+    const { cyclesUntilLong, autoStart, sound, vibration, update } = useSettings();
+
+    return (
+        <div className={styles.form}>
+            <h2>🎛️ Preferências</h2>
+
+            <label>
+                Pomodoros até o descanso longo
+                <input
+                    type="number"
+                    inputMode="numeric"
+                    min={2}
+                    max={8}
+                    value={cyclesUntilLong}
+                    onChange={(e) => {
+                        const n = Math.min(8, Math.max(2, Math.round(Number(e.target.value)) || 4));
+                        update({ cyclesUntilLong: n });
+                    }}
+                />
+            </label>
+
+            {([
+                ["autoStart", "Iniciar a próxima fase automaticamente", autoStart],
+                ["sound", "Sons", sound],
+                ["vibration", "Vibração", vibration],
+            ] as const).map(([key, label, value]) => (
+                <label key={key} className={styles.switchRow}>
+                    <span>{label}</span>
+                    <input
+                        type="checkbox"
+                        role="switch"
+                        checked={value}
+                        onChange={(e) => update({ [key]: e.target.checked })}
+                    />
+                </label>
+            ))}
+        </div>
+    );
+};
+
+const SYNC_LABEL = {
+    idle: "Aguardando",
+    syncing: "Sincronizando…",
+    ok: "Sincronizado",
+    error: "Falha ao sincronizar. Tente novamente.",
+} as const;
+
+export const CloudAccount = () => {
+    const { available, loading, user, signInWithEmail, signInWithGoogle, signOut } = useAuth();
+    const { status, lastSyncAt, syncNow } = useSync();
+    const [email, setEmail] = useState("");
+    const [message, setMessage] = useState("");
+
+    if (!available) {
+        return (
+            <div className={styles.form}>
+                <h2>☁️ Sincronização</h2>
+                <p className={styles.hint}>Indisponível nesta versão. Seus dados ficam neste aparelho.</p>
+            </div>
+        );
+    }
+
+    if (loading) return null;
+
+    if (user) {
+        return (
+            <div className={styles.form}>
+                <h2>☁️ Sincronização</h2>
+                <p className={styles.hint}>Conectado como {user.email}</p>
+                <p className={styles.ok} role="status">
+                    {SYNC_LABEL[status]}
+                    {lastSyncAt && status === "ok" ? ` às ${new Date(lastSyncAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}
+                </p>
+                <button type="button" onClick={syncNow}>Sincronizar agora</button>
+                <button type="button" className={styles.danger} onClick={() => void signOut()}>
+                    Sair (os dados continuam neste aparelho)
+                </button>
+            </div>
+        );
+    }
+
+    const run = async (fn: () => Promise<void>, ok = "") => {
+        setMessage("");
+        try {
+            await fn();
+            setMessage(ok);
+        } catch {
+            setMessage("Não foi possível entrar. Tente novamente.");
+        }
+    };
+
+    return (
+        <form
+            className={styles.form}
+            onSubmit={(e) => {
+                e.preventDefault();
+                void run(() => signInWithEmail(email.trim()), "Enviamos um link de acesso para o seu e-mail.");
+            }}
+        >
+            <h2>☁️ Sincronização (opcional)</h2>
+            <p className={styles.hint}>
+                Entre para fazer backup e usar suas tarefas em outros aparelhos. Sem conta, tudo continua funcionando neste aparelho.
+            </p>
+            <label>
+                E-mail
+                <input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                />
+            </label>
+            <button type="submit">Enviar link de acesso</button>
+            <button type="button" className={styles.danger} onClick={() => void run(signInWithGoogle)}>
+                Continuar com Google
+            </button>
+            {message && <p className={styles.ok} role="status">{message}</p>}
+        </form>
+    );
+};

@@ -10,7 +10,7 @@
 }
 
 ::backdrop {
-    background-color: rgba(136, 19, 55, 0.45);
+    background-color: rgba(189, 77, 118, 0.45);
     backdrop-filter: blur(4px);
 }
 
@@ -18,12 +18,14 @@
     width: 500px;
     max-width: calc(100vw - 32px);
     padding: 50px;
-    border: 2px solid var(--color-primary);
-    border-radius: 32px;
-    background: linear-gradient(180deg, var(--color-bg-card) 0%, var(--color-bg-soft) 100%);
+    border: 3px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-card);
     box-shadow: var(--shadow-lift);
     animation: dialogIn 0.25s ease-out;
     margin: auto;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
 }
 
 .dialog .body {
@@ -44,5 +46,52 @@
         width: calc(100vw - 24px);
         padding: 28px 20px;
         border-radius: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .dialog {
+        width: calc(100vw - 24px);
+        padding: 20px 16px;
+    }
+}
+
+@keyframes sheetIn {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .dialog {
+        width: 100%;
+        max-width: 100%;
+        margin: auto 0 0;
+        padding: 12px 20px calc(28px + env(safe-area-inset-bottom));
+        border: none;
+        border-radius: 28px 28px 0 0;
+        animation: sheetIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        max-height: 90dvh;
+    }
+
+    /* alça do bottom sheet */
+    .dialog::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        margin: 0 auto 8px;
+        border-radius: 999px;
+        background: var(--color-border);
+    }
+}
+
+@media (max-width: 768px) {
+    .dialog {
+        padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+        border-radius: 22px 22px 0 0;
     }
 }

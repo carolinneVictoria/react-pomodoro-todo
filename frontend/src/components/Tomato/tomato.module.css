@@ -1,69 +1,87 @@
 .tomatoWrapper {
+    --mode-color: var(--mode-pomodoro);
     position: relative;
-    width: 300px;
-    height: 300px;
+    width: min(300px, 78vw);
+    aspect-ratio: 1;
 }
+
+.short { --mode-color: var(--mode-short); }
+.long { --mode-color: var(--mode-long); }
 
 .tomatoWrapper svg {
     width: 100%;
     height: 100%;
-    transform-origin: center;
+    overflow: visible;
 }
 
-.running svg {
-    animation: breathe 2.5s ease-in-out infinite;
+.track {
+    fill: none;
+    stroke: var(--blush-100);
+    stroke-width: 10;
+}
+
+.ring {
+    fill: none;
+    stroke: var(--mode-color);
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.4s linear, stroke-dashoffset 0.4s linear, stroke 0.3s ease;
+}
+
+.fruit {
+    fill: var(--mode-color);
+    filter: drop-shadow(0 14px 18px rgba(189, 77, 118, 0.25));
+    transition: fill 0.3s ease;
+}
+
+.body {
+    transform-origin: 140px 150px;
+}
+
+.running .body {
+    animation: breathe 3s ease-in-out infinite;
+}
+
+.eyes {
+    transform-origin: 140px 116px;
+    animation: blink 5s infinite;
 }
 
 @keyframes breathe {
-    0%, 100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.04);
-    }
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
 }
 
+@keyframes blink {
+    0%, 94%, 100% { transform: scaleY(1); }
+    97% { transform: scaleY(0.1); }
+}
+
+/* contagem: branco só em 24px+ sobre o corpo do tomatinho */
 .span {
     position: absolute;
-    top: 50%;
     left: 50%;
+    top: 63%;
     transform: translate(-50%, -50%);
-    font-size: 4rem;
-    font-weight: bold;
-    color: white;
-    text-shadow: 0 2px 8px rgba(136, 19, 55, 0.35);
-    letter-spacing: 0.02em;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 17vw, 3.375rem);
+    line-height: 1;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(138, 53, 86, 0.3);
+    font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 1024px) {
-    .tomatoWrapper {
-        width: 260px;
-        height: 260px;
-    }
-
-    .span {
-        font-size: 3.25rem;
-    }
-}
-
-@media (max-width: 768px) {
-    .tomatoWrapper {
-        width: 220px;
-        height: 220px;
-    }
-
-    .span {
-        font-size: 2.75rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .tomatoWrapper {
-        width: 180px;
-        height: 180px;
-    }
-
-    .span {
-        font-size: 2.25rem;
-    }
+.label {
+    position: absolute;
+    left: 50%;
+    top: 79%;
+    transform: translateX(-50%);
+    padding: 4px 12px;
+    font-size: 0.8125rem;
+    line-height: 1rem;
+    font-weight: 800;
+    color: var(--wine-700);
+    background: #fff;
+    border-radius: var(--radius-pill);
 }

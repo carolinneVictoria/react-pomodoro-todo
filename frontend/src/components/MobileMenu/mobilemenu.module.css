@@ -1,0 +1,169 @@
+.root {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .root {
+        display: block;
+    }
+
+    .appBar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        height: calc(52px + env(safe-area-inset-top));
+        padding: env(safe-area-inset-top) 12px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--color-glass);
+        -webkit-backdrop-filter: saturate(180%) blur(18px);
+        backdrop-filter: saturate(180%) blur(18px);
+        border-bottom: 1px solid rgba(251, 213, 223, 0.6);
+    }
+
+    .burger {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: var(--color-primary);
+        border-radius: 50%;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .burger:active {
+        background: var(--color-bg-soft);
+        transform: scale(0.92);
+    }
+
+    .barTitle {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+        min-width: 0;
+    }
+
+    .barTitle strong {
+        font-size: 1rem;
+        color: var(--color-primary);
+    }
+
+    .barTitle small {
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgba(189, 77, 118, 0.45);
+        backdrop-filter: blur(3px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .overlayOpen {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .drawer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+        width: min(240px, 72vw);
+        padding: calc(12px + env(safe-area-inset-top)) 10px 12px;
+        background: linear-gradient(180deg, var(--color-bg-card) 0%, var(--color-bg-soft) 100%);
+        border-right: 1px solid var(--color-border);
+        box-shadow: var(--shadow-lift);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.25s ease, visibility 0.25s;
+        overflow-y: auto;
+    }
+
+    .drawerOpen {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .drawerHeader {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 6px 12px;
+        font-size: 1.0625rem;
+        font-weight: 700;
+        color: var(--color-primary);
+    }
+
+    .drawerHeader button {
+        width: 36px;
+        height: 36px;
+        cursor: pointer;
+        font-size: 1rem;
+        text-align: center;
+        border-radius: 50%;
+        transition: background-color 0.15s ease;
+    }
+
+    .drawerHeader button:hover {
+        background: var(--color-bg-soft);
+    }
+
+    .drawer ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .drawer li button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        color: var(--color-primary);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background-color 0.15s ease, transform 0.15s ease, padding-left 0.15s ease;
+    }
+
+    .drawer li button:hover {
+        background: rgba(251, 213, 223, 0.3);
+        padding-left: 16px;
+    }
+
+    .drawer li button.current:hover {
+        background: var(--color-bg-card);
+        padding-left: 12px;
+    }
+
+    .drawer li button:active {
+        background: var(--color-bg-soft);
+    }
+
+    .drawer li button.current {
+        background: var(--color-bg-card);
+        border-color: var(--color-border);
+        box-shadow: 0 2px 8px rgba(189, 77, 118, 0.1);
+    }
+}
