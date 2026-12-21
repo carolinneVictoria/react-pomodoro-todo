@@ -110,7 +110,7 @@ export const CardAddTask = ({ children }: CardTodoProps) => {
     return (
         <>
             <div className={styles.text}>
-                <h2>📝 Tarefinhas do dia</h2>
+                <h2>📝 Tarefas do dia</h2>
                 <AddTask>
                     {children}
                 </AddTask>
