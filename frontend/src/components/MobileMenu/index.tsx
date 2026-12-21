@@ -1,4 +1,13 @@
+import { useSyncExternalStore } from "react";
 import styles from "./mobilemenu.module.css";
+
+const DESKTOP = "(min-width: 769px)";
+const subscribeDesktop = (cb: () => void) => {
+    const mq = window.matchMedia(DESKTOP);
+    mq.addEventListener("change", cb);
+    return () => mq.removeEventListener("change", cb);
+};
+const isDesktopNow = () => window.matchMedia(DESKTOP).matches;
 
 export type View = "timer" | "todo" | "stats" | "pet" | "time" | "prefs" | "account" | "privacy" | "pro";
 
@@ -21,9 +30,16 @@ type Props = {
     onClose: () => void;
     onSelect: (view: View) => void;
     userName?: string;
+    // só no desktop: barra lateral recolhida (somente ícones)
+    collapsed?: boolean;
+    onToggleCollapsed?: () => void;
 };
 
-export const MobileMenu = ({ open, view, onOpen, onClose, onSelect, userName }: Props) => (
+export const MobileMenu = ({ open, view, onOpen, onClose, onSelect, userName, collapsed = false, onToggleCollapsed }: Props) => {
+    // no desktop a barra lateral está sempre visível e utilizável
+    const desktop = useSyncExternalStore(subscribeDesktop, isDesktopNow, () => false);
+    const hidden = !open && !desktop;
+    return (
     <div className={styles.root}>
         <header className={styles.appBar}>
             <button
@@ -47,14 +63,23 @@ export const MobileMenu = ({ open, view, onOpen, onClose, onSelect, userName }: 
         />
 
         <nav
-            className={`${styles.drawer} ${open ? styles.drawerOpen : ""}`}
+            className={`${styles.drawer} ${open ? styles.drawerOpen : ""} ${collapsed ? styles.drawerCollapsed : ""}`}
             aria-label="Menu principal"
-            aria-hidden={!open}
-            inert={!open}
+            aria-hidden={hidden}
+            inert={hidden}
         >
             <div className={styles.drawerHeader}>
-                <span>🍅 Menu</span>
-                <button type="button" onClick={onClose} aria-label="Fechar menu">✕</button>
+                <span className={styles.menuTitle}>🍅 Menu</span>
+                <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Fechar menu">✕</button>
+                <button
+                    type="button"
+                    className={styles.collapseBtn}
+                    onClick={onToggleCollapsed}
+                    aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+                    aria-expanded={!collapsed}
+                >
+                    {collapsed ? "»" : "«"}
+                </button>
             </div>
             <ul>
                 {ITEMS.map((item) => (
@@ -63,13 +88,16 @@ export const MobileMenu = ({ open, view, onOpen, onClose, onSelect, userName }: 
                             type="button"
                             className={view === item.key ? styles.current : ""}
                             onClick={() => onSelect(item.key)}
+                            title={collapsed ? item.label : undefined}
+                            aria-label={collapsed ? item.label : undefined}
                         >
                             <span aria-hidden>{item.icon}</span>
-                            {item.label}
+                            <span className={styles.itemLabel}>{item.label}</span>
                         </button>
                     </li>
                 ))}
             </ul>
         </nav>
     </div>
-);
+    );
+};

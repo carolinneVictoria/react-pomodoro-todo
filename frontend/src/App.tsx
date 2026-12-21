@@ -26,6 +26,14 @@ function App() {
 
   const [view, setView] = useState<View>("timer");
   const [menuOpen, setMenuOpen] = useState(false);
+  // barra lateral do desktop: aberta por padrão, com opção de recolher (lembra a escolha)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("tomatinho:sidebar") === "collapsed");
+  const toggleSidebar = () => {
+    setSidebarCollapsed((c) => {
+      localStorage.setItem("tomatinho:sidebar", c ? "open" : "collapsed");
+      return !c;
+    });
+  };
   const { durations, userName, onboarded, ageGroup, theme, update } = useSettings();
 
   const timer = useTimer();
@@ -59,6 +67,8 @@ function App() {
         open={menuOpen}
         view={view}
         userName={userName}
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={toggleSidebar}
         onOpen={() => setMenuOpen(true)}
         onClose={() => setMenuOpen(false)}
         onSelect={(v) => {
@@ -66,10 +76,10 @@ function App() {
           setMenuOpen(false);
         }}
       />
-      <main className="appContainer">
+      <main className="appContainer" data-sidebar={sidebarCollapsed ? "collapsed" : "open"}>
         <TitleHeader />
 
-        <section className="principal-app">
+        <section className="principal-app" data-pane={view === "timer" || view === "todo" ? "main" : "settings"}>
           <div className={`view ${view === "timer" ? "viewActive" : ""}`}>
             <Card>
               <Card.Pomodoro />

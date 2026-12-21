@@ -234,7 +234,7 @@ main {
   }
 }
 
-/* Views: no desktop mostra cronômetro + tarefas lado a lado; configurações só no mobile */
+/* Views: no desktop o cronômetro e as tarefas ficam lado a lado; as demais telas abrem pelo menu lateral */
 .view {
   flex: 1;
   min-width: 0;
@@ -295,6 +295,37 @@ main {
     -webkit-user-select: none;
     user-select: none;
     touch-action: manipulation;
+  }
+}
+
+/* Desktop: barra lateral fixa + painel. Cronômetro e tarefas lado a lado; as demais telas ao centro */
+@media (min-width: 769px) {
+  main.appContainer {
+    max-width: none;
+    width: calc(100% - 232px);
+    margin: 0 0 0 232px;
+  }
+
+  main.appContainer[data-sidebar="collapsed"] {
+    width: calc(100% - 64px);
+    margin-left: 64px;
+  }
+
+  .principal-app {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .principal-app[data-pane="settings"] .view:not(.viewSettings) {
+    display: none;
+  }
+
+  .viewSettings.viewActive {
+    display: flex;
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    animation: viewIn 0.25s ease-out;
   }
 }
 
