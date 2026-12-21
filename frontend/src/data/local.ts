@@ -19,6 +19,8 @@ export const DEFAULT_SETTINGS: Settings = {
     autoStart: false,
     sound: true,
     vibration: true,
+    theme: "classic",
+    dailyGoalMinutes: 0,
     onboarded: false,
     acceptedTermsAt: null,
     ageGroup: null,

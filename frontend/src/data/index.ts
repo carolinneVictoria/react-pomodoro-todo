@@ -5,4 +5,4 @@ export {
     localSessionRepository as sessionRepository,
     DEFAULT_SETTINGS,
 } from "./local";
-export type { Settings, AgeGroup, FocusSession, TodoRepository, SettingsRepository, SessionRepository } from "./types";
+export type { ThemeId, Settings, AgeGroup, FocusSession, TodoRepository, SettingsRepository, SessionRepository } from "./types";

@@ -1,3 +1,5 @@
+export type Recurrence = "daily" | "weekdays" | "weekly";
+
 export type Todo = {
     id: string;
     description: string;
@@ -6,6 +8,13 @@ export type Todo = {
     updatedAt: string;
     // exclusão lógica: necessária para propagar a remoção na sincronização
     deletedAt?: string | null;
+    // Tarefas Pro (todos opcionais; os dados permanecem se o Pro expirar)
+    tag?: string | null;
+    estimatedPomodoros?: number | null;
+    recurrence?: Recurrence | null;
+    dueDate?: string | null; // AAAA-MM-DD
+    // já gerou a próxima ocorrência (evita duplicar ao desmarcar/marcar de novo)
+    recurrenceSpawned?: boolean;
 };
 
 export type TodoContextType = {

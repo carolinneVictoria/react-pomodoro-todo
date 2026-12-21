@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Todo } from "../contexts/types";
+import type { Recurrence, Todo } from "../contexts/types";
 import type { FocusSession, Settings } from "../data";
 
 type TodoRow = {
@@ -9,6 +9,11 @@ type TodoRow = {
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
+    tag: string | null;
+    estimated_pomodoros: number | null;
+    recurrence: Recurrence | null;
+    due_date: string | null;
+    recurrence_spawned: boolean | null;
 };
 
 const iso = (value: string) => new Date(value).toISOString();
@@ -21,6 +26,11 @@ const fromRow = (r: TodoRow): Todo => ({
     createdAt: iso(r.created_at),
     updatedAt: iso(r.updated_at),
     deletedAt: r.deleted_at ? iso(r.deleted_at) : null,
+    tag: r.tag,
+    estimatedPomodoros: r.estimated_pomodoros,
+    recurrence: r.recurrence,
+    dueDate: r.due_date,
+    recurrenceSpawned: r.recurrence_spawned ?? false,
 });
 
 const toRow = (t: Todo) => ({
@@ -30,6 +40,11 @@ const toRow = (t: Todo) => ({
     created_at: t.createdAt,
     updated_at: t.updatedAt,
     deleted_at: t.deletedAt ?? null,
+    tag: t.tag ?? null,
+    estimated_pomodoros: t.estimatedPomodoros ?? null,
+    recurrence: t.recurrence ?? null,
+    due_date: t.dueDate ?? null,
+    recurrence_spawned: t.recurrenceSpawned ?? false,
 });
 
 export type TodoSyncMode = "merge" | "cloud";
@@ -71,7 +86,7 @@ export async function syncTodos(
 }
 
 // Campos sincronizados; onboarded/acceptedTermsAt são decisões deste aparelho.
-const SYNCED_KEYS = ["durations", "userName", "cyclesUntilLong", "autoStart", "sound", "vibration"] as const;
+const SYNCED_KEYS = ["durations", "userName", "cyclesUntilLong", "autoStart", "sound", "vibration", "theme", "dailyGoalMinutes"] as const;
 
 export async function syncSettings(
     db: SupabaseClient,
@@ -95,19 +110,19 @@ export async function syncSettings(
     return null;
 }
 
-type SessionRow = { id: string; mode: FocusSession["mode"]; started_at: string; duration_s: number };
+type SessionRow = { id: string; mode: FocusSession["mode"]; started_at: string; duration_s: number; todo_id: string | null };
 
 // Sessões de foco só são acrescentadas: une as duas listas por id.
 export async function syncSessions(
     db: SupabaseClient,
     local: FocusSession[]
 ): Promise<{ sessions: FocusSession[]; changed: boolean }> {
-    const { data, error } = await db.from("focus_sessions").select("id, mode, started_at, duration_s");
+    const { data, error } = await db.from("focus_sessions").select("id, mode, started_at, duration_s, todo_id");
     if (error) throw error;
     const remote = new Map(
         (data as SessionRow[]).map((r) => [
             r.id,
-            { id: r.id, mode: r.mode, startedAt: iso(r.started_at), durationS: r.duration_s } as FocusSession,
+            { id: r.id, mode: r.mode, startedAt: iso(r.started_at), durationS: r.duration_s, ...(r.todo_id && { todoId: r.todo_id }) } as FocusSession,
         ])
     );
 
@@ -123,7 +138,7 @@ export async function syncSessions(
     const toPush = local.filter((s) => !remote.has(s.id));
     if (toPush.length) {
         const { error: insertError } = await db.from("focus_sessions").upsert(
-            toPush.map((s) => ({ id: s.id, mode: s.mode, started_at: s.startedAt, duration_s: s.durationS })),
+            toPush.map((s) => ({ id: s.id, mode: s.mode, started_at: s.startedAt, duration_s: s.durationS, todo_id: s.todoId ?? null })),
             { ignoreDuplicates: true }
         );
         if (insertError) throw insertError;

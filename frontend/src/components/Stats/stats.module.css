@@ -74,3 +74,142 @@
     font-size: 0.75rem;
     color: var(--color-text-muted);
 }
+
+.periods {
+    display: flex;
+    gap: 6px;
+}
+
+.periods button {
+    flex: 1;
+    min-height: 36px;
+    padding: 6px 4px;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--color-primary);
+    background: var(--color-bg-soft);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+}
+
+.periods button.periodActive {
+    color: var(--color-on-fill);
+    background: var(--color-fill);
+    border-color: var(--color-fill);
+}
+
+.goal {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.875rem;
+}
+
+.goal input {
+    width: 100%;
+    padding: 10px 16px;
+    font-size: 16px;
+    color: var(--color-primary);
+    background: var(--color-bg-card);
+    border: 2px solid var(--color-control-border);
+    border-radius: var(--radius-pill);
+}
+
+.progress {
+    height: 12px;
+    background: var(--color-bg-soft);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+}
+
+.progress div {
+    height: 100%;
+    background: var(--leaf);
+    transition: width 0.3s ease;
+}
+
+.hintSmall {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+}
+
+.heat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.heatRow {
+    display: grid;
+    grid-template-columns: 30px repeat(24, 1fr);
+    gap: 2px;
+    align-items: center;
+}
+
+.heatRow i {
+    aspect-ratio: 1;
+    background: var(--color-fill);
+    border-radius: 3px;
+}
+
+.heatLabel {
+    font-size: 0.625rem;
+    color: var(--color-text-muted);
+}
+
+.heatAxis {
+    display: flex;
+    justify-content: space-between;
+    margin-left: 32px;
+    font-size: 0.625rem;
+    color: var(--color-text-muted);
+}
+
+.action {
+    min-height: 44px;
+    padding: 10px 24px;
+    text-align: center;
+    color: var(--color-on-fill);
+    background: var(--color-fill);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+.teaser {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    background: var(--color-bg-soft);
+    border: 2px dashed var(--color-control-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+.teaser span {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.byTodo {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0;
+}
+
+.byTodo li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.875rem;
+}
+
+.byTodo span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

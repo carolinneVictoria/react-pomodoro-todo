@@ -2,6 +2,7 @@ import { useState } from "react";
 import styles from "../Settings/settings.module.css";
 import { DEFAULT_SETTINGS, sessionRepository, settingsRepository, todoRepository } from "../../data";
 import { useAuth } from "../../hooks/useAuth";
+import { usePro } from "../../hooks/usePro";
 import { useAdsState } from "../../hooks/useAds";
 import { openPrivacyOptions } from "../../lib/ads";
 import { exportUserData } from "../../lib/exportData";
@@ -9,7 +10,9 @@ import { CONTACT_EMAIL, PRIVACY_URL, TERMS_URL } from "../../lib/legal";
 
 export const Privacy = () => {
     const { user, deleteAccount } = useAuth();
-    const { privacyOptionsRequired } = useAdsState();
+    const { isPro } = usePro();
+    const { privacyOptionsRequired: adsPrivacy } = useAdsState();
+    const privacyOptionsRequired = adsPrivacy && !isPro;
     const [message, setMessage] = useState("");
 
     const handleExport = async () => {

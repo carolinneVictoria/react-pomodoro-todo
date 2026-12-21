@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, type ReactNode } from "react";
 import styles from "./card.module.css";
 
@@ -9,6 +8,7 @@ import { useTimer } from "../../hooks/useTimer";
 import AddTask from "../AddTask";
 import ToDoGroup from "../ToDoGroup";
 import { useTodo } from "../../hooks/useTodo";
+import { usePro } from "../../hooks/usePro";
 
 // import ToDoForm from "../ToDoForm"; // importe quando existir
 
@@ -45,6 +45,8 @@ function cheer(mode: PomodoroMode, running: boolean, started: boolean) {
 export const CardPomodoro = () => {
     const timer = useTimer();
     const started = timer.secondsLeft < timer.totalSeconds;
+    const { todos } = useTodo();
+    const focusTodo = todos.find((t) => t.id === timer.activeTodoId);
     const actionLabel = timer.isRunning ? "Pausar" : started ? "Continuar" : "Iniciar";
 
     return (
@@ -98,6 +100,14 @@ export const CardPomodoro = () => {
                 </button>
             </div>
 
+            {focusTodo && (
+                <div className={styles.chips}>
+                    <button type="button" className={styles.chip} onClick={() => timer.setActiveTodoId(null)} aria-label="Tirar a tarefa do foco">
+                        🎯 {focusTodo.description.slice(0, 40)} ✕
+                    </button>
+                </div>
+            )}
+
             <div className={styles.chips}>
                 <span className={styles.chip}>⏱️ {timer.modes[timer.mode].minutes} min</span>
                 <span className={styles.chip}>🍅 {timer.cycle} de {timer.cyclesUntilLong} tomatinhos</span>
@@ -124,8 +134,14 @@ export const CardTodo = () => {
 
     const [filter, setFilter] = useState<"pending" | "completed">("pending");
 
-    const pendingTodos = todos.filter((todo: { completed: any; }) => !todo.completed);
-    const completedTodos = todos.filter((todo: { completed: any; }) => todo.completed);
+    const { isPro } = usePro();
+    const [tagFilter, setTagFilter] = useState<string | null>(null);
+    const tags = [...new Set(todos.map((t) => t.tag).filter((t): t is string => !!t))];
+    const activeTag = isPro && tagFilter && tags.includes(tagFilter) ? tagFilter : null;
+    const byTag = activeTag ? todos.filter((t) => t.tag === activeTag) : todos;
+
+    const pendingTodos = byTag.filter((todo) => !todo.completed);
+    const completedTodos = byTag.filter((todo) => todo.completed);
 
     const visibleTodos =
         filter === "pending" ? pendingTodos : completedTodos;
@@ -153,6 +169,19 @@ export const CardTodo = () => {
                     Prontinhas ({completedTodos.length})
                 </button>
             </div>
+
+            {isPro && tags.length > 0 && (
+                <div className={styles.chips}>
+                    <button type="button" className={styles.chip} aria-pressed={!activeTag} onClick={() => setTagFilter(null)}>
+                        Todas
+                    </button>
+                    {tags.map((tag) => (
+                        <button key={tag} type="button" className={styles.chip} aria-pressed={activeTag === tag} onClick={() => setTagFilter(tag)}>
+                            #{tag}
+                        </button>
+                    ))}
+                </div>
+            )}
 
             <div className={styles.tarefaContainer}>
                 <ToDoGroup todos={visibleTodos} />

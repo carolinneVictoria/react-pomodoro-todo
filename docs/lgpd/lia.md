@@ -1,5 +1,7 @@
 # Avaliação de Legítimo Interesse (LIA) — RASCUNHO
 
+Observação: o tratamento ligado ao Tomatinho Pro (compras, RevenueCat, cópia do direito Pro) usa a base **execução de contrato (art. 7º, V)** e, para registros de compra, obrigação legal / exercício regular de direitos; não depende de legítimo interesse. A prevenção a fraude em compras é acessória ao contrato.
+
 Aplica-se a: anúncios **não personalizados** (inclui todos os usuários menores de 18), prevenção a fraude de anúncios, verificação de faixa etária e atendimento por e-mail.
 
 1. **Finalidade legítima:** manter o app gratuito com publicidade contextual; proteger contra tráfego inválido; responder dúvidas de usuários.

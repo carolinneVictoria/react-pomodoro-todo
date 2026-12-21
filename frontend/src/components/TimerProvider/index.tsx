@@ -3,6 +3,8 @@ import { TimerContext } from "../../contexts/TimerContext";
 import { useSettings } from "../../hooks/useSettings";
 import { POMODORO_MODES, formatTime, type PomodoroMode } from "../Timer/Timer";
 import { sessionRepository } from "../../data";
+import { usePro } from "../../hooks/usePro";
+import { useTodo } from "../../hooks/useTodo";
 import { cancelTimerEnd, hapticDone, hapticTap, scheduleTimerEnd } from "../../lib/native";
 import playSound from "../../sounds/play.wav";
 import pauseSound from "../../sounds/pause.mp3";
@@ -13,6 +15,26 @@ const TICK_MS = 250;
 // se a aba/tela ficar suspensa, o tempo restante é recalculado pelo relógio.
 const TimerProvider = ({ children }: { children: ReactNode }) => {
     const { durations, cyclesUntilLong, autoStart, sound, vibration } = useSettings();
+
+    const { isPro } = usePro();
+    const { todos } = useTodo();
+    const [activeId, setActiveTodoId] = useState<string | null>(null);
+    const [pomodorosByTodo, setPomodorosByTodo] = useState<Record<string, number>>({});
+    // a tarefa em foco só vale para Pro e enquanto estiver pendente
+    const activeTodoId = isPro && todos.some((t) => t.id === activeId && !t.completed) ? activeId : null;
+    const activeRef = useRef<string | null>(null);
+    useEffect(() => { activeRef.current = activeTodoId; }, [activeTodoId]);
+
+    useEffect(() => {
+        let alive = true;
+        sessionRepository.list().then((list) => {
+            if (!alive) return;
+            const counts: Record<string, number> = {};
+            for (const s of list) if (s.todoId && s.mode === "pomodoro") counts[s.todoId] = (counts[s.todoId] ?? 0) + 1;
+            setPomodorosByTodo(counts);
+        });
+        return () => { alive = false; };
+    }, []);
 
     const modes = useMemo(() => ({
         pomodoro: { ...POMODORO_MODES.pomodoro, minutes: durations.pomodoro },
@@ -75,12 +97,15 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
             if (mode === "pomodoro") {
                 nextCycle = cycle + 1;
                 nextMode = nextCycle >= cyclesUntilLong ? "long" : "short";
+                const todoId = activeRef.current ?? undefined;
                 void sessionRepository.add({
                     id: crypto.randomUUID(),
                     mode,
                     startedAt: new Date(endsAt - totalSeconds * 1000).toISOString(),
                     durationS: totalSeconds,
+                    ...(todoId && { todoId }),
                 });
+                if (todoId) setPomodorosByTodo((c) => ({ ...c, [todoId]: (c[todoId] ?? 0) + 1 }));
             } else if (mode === "long") {
                 nextCycle = 0;
             }
@@ -166,6 +191,9 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
         reset,
         cycle,
         cyclesUntilLong,
+        activeTodoId,
+        setActiveTodoId,
+        pomodorosByTodo,
     };
 
     return <TimerContext.Provider value={value}>{children}</TimerContext.Provider>;

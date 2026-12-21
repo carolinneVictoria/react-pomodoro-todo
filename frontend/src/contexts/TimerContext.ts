@@ -14,6 +14,10 @@ export type TimerContextType = {
     changeMode: (mode: PomodoroMode) => void;
     toggle: () => void;
     reset: () => void;
+    // tarefa em foco (Pro) e pomodoros concluídos por tarefa
+    activeTodoId: string | null;
+    setActiveTodoId: (id: string | null) => void;
+    pomodorosByTodo: Record<string, number>;
 };
 
 export const TimerContext = createContext<TimerContextType | null>(null);

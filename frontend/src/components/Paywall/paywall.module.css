@@ -1,0 +1,21 @@
+.paywall { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+.paywall h2 { font-size: 1.25rem; color: var(--color-primary); }
+.benefits { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; }
+.soon { color: var(--color-text-muted); font-size: 0.875rem; }
+.plans { display: flex; flex-direction: column; gap: 10px; }
+.plan {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    min-height: 56px; padding: 12px 18px; text-align: left;
+    color: var(--color-primary); background: var(--color-bg-card);
+    border: 2px solid var(--color-control-border); border-radius: var(--radius-md); cursor: pointer;
+}
+.plan:disabled { opacity: 0.6; }
+.best { border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(251, 213, 223, 0.6); }
+.plan small { display: block; color: var(--color-text-muted); font-weight: 400; }
+.price { font-weight: 700; white-space: nowrap; }
+.link {
+    min-height: 44px; background: transparent; color: var(--color-primary);
+    text-decoration: underline; cursor: pointer;
+}
+.legal { color: var(--color-text-muted); font-size: 0.75rem; line-height: 1.4; }
+.msg { color: var(--color-primary); font-weight: 600; }

@@ -1,4 +1,4 @@
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Card from "./components/Card"
 import { TitleHeader } from "./components/TitleHeader"
 import Dialog from "./components/Dialog";
@@ -6,6 +6,8 @@ import ToDoForm from "./components/ToDoForm";
 import { MobileMenu, type View } from "./components/MobileMenu";
 import { AccountSettings, CloudAccount, Preferences, TimeSettings } from "./components/Settings";
 import { Stats } from "./components/Stats";
+import { ProScreen } from "./components/ProScreen";
+import { usePro } from "./hooks/usePro";
 import { Privacy } from "./components/Privacy";
 import { Onboarding } from "./components/Onboarding";
 import { useSettings } from "./hooks/useSettings";
@@ -22,10 +24,16 @@ function App() {
 
   const [view, setView] = useState<View>("timer");
   const [menuOpen, setMenuOpen] = useState(false);
-  const { durations, userName, onboarded, ageGroup, update } = useSettings();
+  const { durations, userName, onboarded, ageGroup, theme, update } = useSettings();
 
   const timer = useTimer();
-  useAds(onboarded && ageGroup !== "under13", ageGroup, view === "timer" && timer.isRunning);
+  const { isPro } = usePro();
+
+  // sem Pro, volta ao tema clássico sem apagar a escolha
+  useEffect(() => {
+    document.documentElement.dataset.theme = isPro ? theme : "classic";
+  }, [isPro, theme]);
+  useAds(onboarded && ageGroup !== "under13" && !isPro, ageGroup, view === "timer" && timer.isRunning);
 
   const { addTodo, showDialog, openFormTodoDialog, closeFormTodoDialog, selectedTodo, editTodo } = context;
 
@@ -70,7 +78,7 @@ function App() {
           <Card>
             <Card.Add>
               <Dialog isOpen={showDialog} onClose={closeFormTodoDialog}>
-                <ToDoForm onSubmit={handleFormSubmit}
+                <ToDoForm key={selectedTodo?.id ?? "new"} onSubmit={handleFormSubmit} todo={selectedTodo}
                   defaultValue={selectedTodo?.description}
                 />
               </Dialog>
@@ -90,6 +98,12 @@ function App() {
           <div className={`view viewSettings ${view === "stats" ? "viewActive" : ""}`}>
             <Card>
               <Stats active={view === "stats"} />
+            </Card>
+          </div>
+
+          <div className={`view viewSettings ${view === "pro" ? "viewActive" : ""}`}>
+            <Card>
+              <ProScreen />
             </Card>
           </div>
 

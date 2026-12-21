@@ -1,7 +1,26 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Todo } from "../../contexts/types";
+import type { Recurrence, Todo } from "../../contexts/types";
 import TodoContext from "./TodoContext";
 import { todoRepository } from "../../data";
+import { nextDueDate } from "../../lib/recurrence";
+import { usePro } from "../../hooks/usePro";
+
+const RECURRENCES: Recurrence[] = ["daily", "weekdays", "weekly"];
+
+// só lê os campos Pro se o formulário os enviou (o form grátis não os renderiza)
+function proFields(formData: FormData): Partial<Todo> {
+    if (!formData.has("tag")) return {};
+    const tag = formData.get("tag")?.toString().trim().slice(0, 30) ?? "";
+    const est = Math.round(Number(formData.get("estimatedPomodoros")));
+    const rec = formData.get("recurrence")?.toString() as Recurrence;
+    const due = formData.get("dueDate")?.toString() ?? "";
+    return {
+        tag: tag || null,
+        estimatedPomodoros: est >= 1 && est <= 20 ? est : null,
+        recurrence: RECURRENCES.includes(rec) ? rec : null,
+        dueDate: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null,
+    };
+}
 
 type TodoProps = {
     children: ReactNode;
@@ -11,6 +30,7 @@ const TOMBSTONE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const TodoProvider = ({ children }: TodoProps) => {
     // allTodos inclui as exclusões lógicas (deletedAt); `todos` é o que a UI enxerga
+    const { isPro } = usePro();
     const [allTodos, setAllTodos] = useState<Todo[]>([]);
     const [loaded, setLoaded] = useState(false);
 
@@ -62,6 +82,7 @@ const TodoProvider = ({ children }: TodoProps) => {
                 completed: false,
                 createdAt: now,
                 updatedAt: now,
+                ...(isPro && proFields(formData)),
             }
             return [...prevState, todo]
         })
@@ -78,7 +99,7 @@ const TodoProvider = ({ children }: TodoProps) => {
 
     const editTodo = (formData: FormData) => {
         const description = formData.get("description")?.toString() ?? "";
-        if (selectedTodo) touch(selectedTodo.id, () => ({ description }));
+        if (selectedTodo) touch(selectedTodo.id, () => ({ description, ...(isPro && proFields(formData)) }));
     };
 
     const deleteTodo = (id: string) => {
@@ -86,7 +107,29 @@ const TodoProvider = ({ children }: TodoProps) => {
     };
 
     const toggleTodoCompleted = (id: string) => {
-        touch(id, (todo) => ({ completed: !todo.completed }));
+        const now = new Date().toISOString();
+        setAllTodos((prev) => {
+            const current = prev.find((t) => t.id === id);
+            if (!current) return prev;
+            const completed = !current.completed;
+            // tarefa recorrente (Pro): ao concluir, cria a próxima ocorrência uma única vez
+            const spawn = completed && isPro && current.recurrence && !current.recurrenceSpawned;
+            const next = prev.map((t) =>
+                t.id === id ? { ...t, completed, updatedAt: now, ...(spawn && { recurrenceSpawned: true }) } : t
+            );
+            if (!spawn) return next;
+            return [...next, {
+                id: crypto.randomUUID(),
+                description: current.description,
+                completed: false,
+                createdAt: now,
+                updatedAt: now,
+                tag: current.tag,
+                estimatedPomodoros: current.estimatedPomodoros,
+                recurrence: current.recurrence,
+                dueDate: nextDueDate(current.recurrence!, current.dueDate),
+            }];
+        });
     };
 
     const replaceAllTodos = useCallback((next: Todo[]) => setAllTodos(next), []);

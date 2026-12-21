@@ -3,7 +3,13 @@ import styles from "./settings.module.css";
 import { useSettings } from "../../hooks/useSettings";
 import { useAuth } from "../../hooks/useAuth";
 import { useSync } from "../../hooks/useSync";
+import { usePro } from "../../hooks/usePro";
+import type { ThemeId } from "../../data";
 import { POMODORO_MODES, type Durations, type PomodoroMode } from "../Timer/Timer";
+
+const THEMES: [ThemeId, string][] = [
+    ["classic", "Clássico"], ["dark", "Escuro"], ["matcha", "Matcha"], ["lavender", "Lavanda"], ["night", "Noite"],
+];
 
 const clamp = (n: number) => Math.min(180, Math.max(1, Math.round(n) || 1));
 
@@ -89,7 +95,8 @@ export const AccountSettings = ({ userName, onSave }: AccountProps) => {
 };
 
 export const Preferences = () => {
-    const { cyclesUntilLong, autoStart, sound, vibration, update } = useSettings();
+    const { cyclesUntilLong, autoStart, sound, vibration, theme, update } = useSettings();
+    const { isPro, openPaywall } = usePro();
 
     return (
         <div className={styles.form}>
@@ -125,6 +132,20 @@ export const Preferences = () => {
                     />
                 </label>
             ))}
+
+            <label>
+                Tema {!isPro && "🔒 Pro"}
+                <select
+                    value={isPro ? theme : "classic"}
+                    onChange={(e) => {
+                        if (isPro) update({ theme: e.target.value as ThemeId });
+                        else openPaywall();
+                    }}
+                    onClick={() => { if (!isPro) openPaywall(); }}
+                >
+                    {THEMES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                </select>
+            </label>
         </div>
     );
 };

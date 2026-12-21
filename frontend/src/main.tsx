@@ -9,6 +9,7 @@ import TodoProvider from './components/TodoProvider/index.tsx'
 import SettingsProvider from './components/SettingsProvider/index.tsx'
 import AuthProvider from './components/AuthProvider/index.tsx'
 import SyncProvider from './components/SyncProvider/index.tsx'
+import ProProvider from './components/ProProvider/index.tsx'
 import TimerProvider from './components/TimerProvider/index.tsx'
 import { DeleteAccountPage } from './components/DeleteAccountPage/index.tsx'
 
@@ -22,13 +23,15 @@ createRoot(document.getElementById('root')!).render(
         {isDeletePage ? (
           <DeleteAccountPage />
         ) : (
-          <TodoProvider>
-            <SyncProvider>
-              <TimerProvider>
-                <App />
-              </TimerProvider>
-            </SyncProvider>
-          </TodoProvider>
+          <ProProvider>
+            <TodoProvider>
+              <SyncProvider>
+                <TimerProvider>
+                  <App />
+                </TimerProvider>
+              </SyncProvider>
+            </TodoProvider>
+          </ProProvider>
         )}
       </AuthProvider>
     </SettingsProvider>

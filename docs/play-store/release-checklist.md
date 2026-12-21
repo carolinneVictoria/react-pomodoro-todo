@@ -11,11 +11,16 @@
 - [ ] Revisão jurídica específica sobre menores (LGPD art. 14, login por e-mail/Google para 13–17, autorização do responsável).
 - [ ] Decidir `android:allowBackup` (`false` recomendado para a LGPD).
 
+- [ ] Compras (Pro): `VITE_REVENUECAT_ANDROID_KEY` no `.env`; produtos e entitlement `pro` no RevenueCat; migrações `0002_pro.sql` e `0003_tasks_pro.sql` aplicadas; função `revenuecat-webhook` publicada com segredo.
+- [ ] Documentos atualizados para o Pro (termos, privacidade, ROPA, segurança dos dados, ficha, IARC com compras digitais) e revisados pelo advogado; aceitar o DPA do RevenueCat.
+- [ ] Decidir como apagar o cliente no RevenueCat ao excluir a conta (ver `docs/lgpd/ropa.md`, "Pendências conhecidas").
+
 ## 1. Contas e serviços
 - [ ] Supabase em sa-east-1: migração, função `delete-account`, redirect URLs, Google provider (`supabase/README.md`).
 - [ ] AdMob: app + bloco banner + mensagem de consentimento (Privacidade e mensagens).
 - [ ] Hospedagem (Vercel): `/privacidade/`, `/termos/`, `/excluir-conta` no ar (confirmar que a raiz do projeto é `frontend/`).
-- [ ] Conta Google Play Console (verificação de identidade).
+- [ ] Conta Google Play Console (verificação de identidade) e perfil de pagamentos (necessário para vender o Pro).
+- [ ] RevenueCat: projeto, app Android, service account da Play, offering `default`.
 
 ## 2. Build
 - [ ] JDK + Android Studio; `npm run android:run` em emulador API 35+ e em aparelho real.

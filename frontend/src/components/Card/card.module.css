@@ -346,3 +346,8 @@
         padding: 10px var(--space-4);
     }
 }
+
+.chip[aria-pressed="true"] {
+    color: var(--color-on-fill);
+    background: var(--color-fill);
+}

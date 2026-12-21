@@ -1,6 +1,8 @@
 import type { Todo } from "../contexts/types";
 import type { Durations, PomodoroMode } from "../components/Timer/Timer";
 
+export type ThemeId = "classic" | "dark" | "matcha" | "lavender" | "night";
+
 export type AgeGroup = "under13" | "teen" | "adult";
 
 export type Settings = {
@@ -10,6 +12,10 @@ export type Settings = {
     autoStart: boolean;
     sound: boolean;
     vibration: boolean;
+    // temas além do "classic" são Pro; sem Pro, a UI renderiza "classic" (a escolha é mantida)
+    theme: ThemeId;
+    // meta diária de foco em minutos (Pro); 0 = sem meta
+    dailyGoalMinutes: number;
     onboarded: boolean;
     acceptedTermsAt: string | null;
     // só a faixa etária é guardada (nunca a data de nascimento); fica apenas neste aparelho
@@ -22,6 +28,7 @@ export type FocusSession = {
     mode: PomodoroMode;
     startedAt: string;
     durationS: number;
+    todoId?: string;
 };
 
 // Contratos assíncronos: a implementação local (hoje localStorage, depois
