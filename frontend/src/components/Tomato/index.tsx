@@ -53,7 +53,7 @@ export const Tomato = ({ time, mode, secondsLeft, totalSeconds, isRunning = fals
 
     return (
         <div
-            className={`${styles.tomatoWrapper} ${styles[mode]} ${isRunning ? styles.running : ''} ${stage <= 2 ? styles.small : ''}`}
+            className={`${styles.tomatoWrapper} ${styles[mode]} ${isRunning ? styles.running : ''} ${stage <= 2 ? styles.small : ''} ${stage === 3 || stage === 4 ? styles.light : ''}`}
             role="timer"
             aria-label={`${MODE_LABEL[mode]}: ${time}`}
         >
