@@ -1,0 +1,81 @@
+package br.com.devlinne.pomodoro;
+
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import androidx.core.app.NotificationCompat;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+/**
+ * Notificação fixa com contagem regressiva ao vivo enquanto o cronômetro roda.
+ * O próprio Android atualiza o relógio (Chronometer), então continua contando com o app fechado.
+ */
+@CapacitorPlugin(name = "TimerNotification")
+public class TimerNotificationPlugin extends Plugin {
+
+    private static final String CHANNEL_ID = "timer_running";
+    private static final int NOTIFICATION_ID = 3;
+
+    @PluginMethod
+    public void show(PluginCall call) {
+        Long endsAt = call.getData().has("endsAt") ? call.getData().optLong("endsAt") : null;
+        if (endsAt == null || endsAt <= System.currentTimeMillis()) {
+            call.resolve();
+            return;
+        }
+        Context context = getContext();
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Cronômetro em andamento", NotificationManager.IMPORTANCE_LOW);
+            channel.setDescription("Mostra a contagem regressiva enquanto o cronômetro roda");
+            channel.setShowBadge(false);
+            manager.createNotificationChannel(channel);
+        }
+
+        Intent open = new Intent(context, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent contentIntent = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+
+        int color = 0xFFCC4552;
+        try {
+            color = Color.parseColor(call.getString("color", "#cc4552").trim());
+        } catch (IllegalArgumentException ignored) {
+            // cor inválida: mantém o vermelho padrão do tema
+        }
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_notification)
+            .setColor(color)
+            .setColorized(true)
+            .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.drawable.ic_app_icon))
+            .setContentTitle(call.getString("title", "Tomatinho"))
+            .setContentText(call.getString("body", ""))
+            .setContentIntent(contentIntent)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setShowWhen(true)
+            .setWhen(endsAt)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            // some sozinha ao zerar; o aviso de fim de fase assume
+            .setTimeoutAfter(endsAt - System.currentTimeMillis());
+        manager.notify(NOTIFICATION_ID, builder.build());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void hide(PluginCall call) {
+        NotificationManager manager = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+        manager.cancel(NOTIFICATION_ID);
+        call.resolve();
+    }
+}

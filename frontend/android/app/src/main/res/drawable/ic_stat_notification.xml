@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ícone monocromático da barra de status: silhueta de tomate com olhinhos vazados -->
+<!-- Ícone monocromático da barra de status: timer de tomate com folhas e marcador vazado -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -8,8 +8,8 @@
     <path
         android:fillColor="#FFFFFFFF"
         android:fillType="evenOdd"
-        android:pathData="M4,14a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z M8.3,13a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0z M13.8,13a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0z" />
+        android:pathData="M2.5,14.5C2.5,10.4 6.7,7.6 12,7.6C17.3,7.6 21.5,10.4 21.5,14.5C21.5,18.6 17.3,21 12,21C6.7,21 2.5,18.6 2.5,14.5z M10.2,11.2L13.8,11.2L12,14.2z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M12,6.6C10.2,4.2 7.4,4.4 6.7,5.7C8.3,6.9 10.4,7.1 12,6.6z M12,6.6C13.8,4.2 16.6,4.4 17.3,5.7C15.7,6.9 13.6,7.1 12,6.6z M11,3h2v3.8h-2z" />
+        android:pathData="M12,8C10.2,4.8 7,4.8 6,6.2C7.8,7.6 10.2,8.2 12,8z M12,8C13.8,4.8 17,4.8 18,6.2C16.2,7.6 13.8,8.2 12,8z M11,2.8L13,2.8L13,8L11,8z" />
 </vector>
