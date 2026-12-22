@@ -1,4 +1,4 @@
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { StatusBar, Style } from "@capacitor/status-bar";
@@ -6,6 +6,23 @@ import { SplashScreen } from "@capacitor/splash-screen";
 import type { PomodoroMode } from "../components/Timer/Timer";
 
 export const isNative = Capacitor.isNativePlatform();
+
+// Plugin nativo próprio (android/.../TimerNotificationPlugin.java): notificação fixa com contagem regressiva ao vivo
+const TimerNotification = registerPlugin<{
+    show(options: { title: string; body: string; endsAt: number; color: string }): Promise<void>;
+    hide(): Promise<void>;
+}>("TimerNotification");
+
+// cor de destaque do tema ativo (muda conforme o tema escolhido nas configurações)
+function themeAccent() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() || "#cc4552";
+}
+
+const RUNNING_TITLE: Record<PomodoroMode, string> = {
+    pomodoro: "Foco em andamento",
+    short: "Descanso curto",
+    long: "Descanso longo",
+};
 
 const TIMER_NOTIFICATION_ID = 1;
 const INVITE_NOTIFICATION_ID = 2;
@@ -60,17 +77,18 @@ type ScheduleOptions = {
 };
 
 // Agenda o aviso de fim de fase e, opcionalmente, um convite para continuar caso nada seja iniciado.
-export async function scheduleTimerEnd({ endsAt, endingMode, end, invite, stage }: ScheduleOptions) {
+export async function scheduleTimerEnd({ endsAt, endingMode, end, invite }: ScheduleOptions) {
     if (!isNative) return;
     try {
         if (!(await hasNotificationPermission())) return;
         const common = {
             actionTypeId: endingMode === "pomodoro" ? ACTIONS_AFTER_FOCUS : ACTIONS_AFTER_BREAK,
             smallIcon: "ic_stat_notification",
-            largeIcon: `ic_pet_${stage}`,
             iconColor: "#cc4552",
+            isExactNotification: false, // alarme inexato: dispensa a permissão "Alarmes e lembretes"
         };
         await LocalNotifications.cancel({ notifications: [{ id: TIMER_NOTIFICATION_ID }, { id: INVITE_NOTIFICATION_ID }] });
+        await TimerNotification.show({ title: RUNNING_TITLE[endingMode], body: "Toque para abrir o Tomatinho", endsAt, color: themeAccent() }).catch(() => {});
         await LocalNotifications.schedule({
             notifications: [
                 {
@@ -104,6 +122,7 @@ export function onNotificationAction(callback: (actionId: string) => void) {
 
 export async function cancelTimerEnd() {
     if (!isNative) return;
+    await TimerNotification.hide().catch(() => {});
     await LocalNotifications.cancel({
         notifications: [{ id: TIMER_NOTIFICATION_ID }, { id: INVITE_NOTIFICATION_ID }],
     }).catch(() => {});
