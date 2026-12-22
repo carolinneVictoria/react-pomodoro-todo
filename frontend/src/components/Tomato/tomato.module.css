@@ -136,3 +136,14 @@
     20%  { opacity: 1; }
     100% { opacity: 0; transform: translate(calc(var(--hx) * 1.4), -70px) scale(1.2); }
 }
+
+/* corpo verde/alaranjado (claro): texto escuro para manter o contraste */
+.light .span {
+    color: var(--wine-900);
+    text-shadow: 0 0 4px rgba(255, 255, 255, 0.9), 0 0 8px rgba(255, 255, 255, 0.7);
+}
+
+.light .label {
+    color: #fff;
+    background: var(--wine-700);
+}
