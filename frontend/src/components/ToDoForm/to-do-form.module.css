@@ -68,35 +68,39 @@
     box-shadow: var(--shadow-button-pressed);
 }
 
+/* campos extras: uma coluna, com respiro, para não apertar em telas estreitas */
 .proFields {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
+    --select-pad: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
     width: 100%;
+    margin-top: var(--space-2);
+    padding-top: var(--space-5);
+    border-top: 2px dashed var(--color-border);
     text-align: left;
 }
 
-.proFields {
-    --select-pad: 10px 14px;
-}
-
 .proFields > div {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: var(--color-text-muted);
 }
 
-.proFields label {
+.proFields label,
+.proFields > div > label {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    font-size: 0.8125rem;
+    gap: 6px;
+    padding: 0;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-text-muted);
 }
 
 .proFields input {
     width: 100%;
-    padding: 10px 14px;
+    min-height: 48px;
+    padding: 12px 18px;
     font-size: 16px;
     font-weight: 600;
     text-align: left;
@@ -104,9 +108,26 @@
     background: var(--color-bg-card);
     border: 2px solid var(--color-control-border);
     border-radius: var(--radius-pill);
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* o seletor nativo de data ignora a largura e o alinhamento sem isso */
+.proFields input[type="date"] {
+    display: block;
+    min-width: 0;
+}
+
+.proFields input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+}
+
+.todo {
+    padding-bottom: var(--space-2);
 }
 
 .proNote {
+    margin-top: var(--space-1);
     font-size: 0.8125rem;
     color: var(--color-text-muted);
 }
