@@ -1,3 +1,4 @@
+import { useId } from "react";
 import styles from "./pet.module.css";
 import { STAGES } from "../../lib/pet";
 
@@ -41,7 +42,9 @@ const Star = ({ x, y }: { x: number; y: number }) => (
 // Desenho do bichinho no sistema de coordenadas do tomate (corpo centrado em 140,150).
 export const PetBody = ({ stage, happy = false }: { stage: number; happy?: boolean }) => {
     const s = STAGES[stage];
-    const fill = s.color ?? "var(--mode-color)";
+    const gradientId = `ripe${useId().replace(/\W/g, "")}`;
+    // "quase maduro": do verde (topo) ao vermelho/cor do modo (base), passando por um tom alaranjado
+    const fill = s.ripening ? `url(#${gradientId})` : (s.color ?? "var(--mode-color)");
 
     const LEAF = "#a9e3b8";
     const STEM = "#4aa564";
@@ -106,6 +109,15 @@ export const PetBody = ({ stage, happy = false }: { stage: number; happy?: boole
                     <Star x={218} y={62} />
                     <Star x={226} y={228} />
                 </>
+            )}
+            {s.ripening && (
+                <defs>
+                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stopColor="#8fd16a" />
+                        <stop offset="0.45" stopColor="#f2b35e" />
+                        <stop offset="1" style={{ stopColor: "var(--mode-color)" }} />
+                    </linearGradient>
+                </defs>
             )}
             <circle className={styles.fruit} cx="140" cy="150" r={s.r} fill={fill} />
             <ellipse
