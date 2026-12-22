@@ -1,4 +1,4 @@
-package br.com.seudominio.pomodoro;
+package br.com.devlinne.pomodoro;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

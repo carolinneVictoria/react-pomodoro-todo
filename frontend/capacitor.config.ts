@@ -1,8 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  // TROCAR antes de publicar: o appId não pode mudar depois que o app está na Play Store.
-  appId: "br.com.seudominio.pomodoro",
+  appId: "br.com.devlinne.pomodoro",
   appName: "Pomodoro To-Do",
   webDir: "dist",
   plugins: {

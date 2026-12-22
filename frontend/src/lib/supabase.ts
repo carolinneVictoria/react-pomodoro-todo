@@ -20,7 +20,7 @@ export const supabase = isSupabaseConfigured
     : null;
 
 // TROCAR junto com o appId do capacitor.config.ts e o scheme do AndroidManifest.xml.
-const NATIVE_REDIRECT = "br.com.seudominio.pomodoro://auth-callback";
+const NATIVE_REDIRECT = "br.com.devlinne.pomodoro://auth-callback";
 
 export const authRedirectUrl = (path = "") =>
     isNative ? NATIVE_REDIRECT : `${window.location.origin}${path}`;

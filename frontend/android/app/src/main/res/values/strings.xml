@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Pomodoro To-Do</string>
     <string name="title_activity_main">Pomodoro To-Do</string>
-    <string name="package_name">br.com.seudominio.pomodoro</string>
-    <string name="custom_url_scheme">br.com.seudominio.pomodoro</string>
+    <string name="package_name">br.com.devlinne.pomodoro</string>
+    <string name="custom_url_scheme">br.com.devlinne.pomodoro</string>
     <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
 </resources>
