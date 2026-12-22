@@ -1,12 +1,14 @@
-# 🍅 Pomodoro To-Do
+# 🍅 Tomatinho — Pomodoro To-Do
 
-Um aplicativo de produtividade que reúne duas das ferramentas mais utilizadas para organização pessoal: o **Método Pomodoro** e uma **Lista de Tarefas**.
+Aplicativo **Android** de produtividade que une o **Método Pomodoro** a uma **Lista de Tarefas**, com um mascote (o Tomatinho) que cresce conforme você foca.
 
-O objetivo do projeto é oferecer um ambiente simples e intuitivo para organizar atividades e manter o foco durante os períodos de estudo ou trabalho.
+O app é construído em React + TypeScript e empacotado para Android com **Capacitor**. A versão web continua disponível para testes e uso no navegador.
 
 ## 🚀 Demonstração
 
-🔗 **Acesse a aplicação:** *(https://react-pomodoro-todo-q512.vercel.app)*
+🔗 **Versão web:** (https://react-pomodoro-todo-q512.vercel.app)
+
+📱 **Android:** em preparação para publicação na Google Play (veja [docs/plano-publicacao.md](docs/plano-publicacao.md)).
 
 ## 📸 Interface
 
@@ -18,96 +20,137 @@ O objetivo do projeto é oferecer um ambiente simples e intuitivo para organizar
 
 ### 🍅 Pomodoro
 
-* Cronômetro Pomodoro
-* Pausa e continuação do cronômetro
-* Reinício do ciclo
-* Alteração da duração dos ciclos
-* Modos:
-  * Pomodoro
-  * Descanso Curto
-  * Descanso Longo
-* Sons ao iniciar e pausar o cronômetro
+* Cronômetro baseado em timestamp (continua correto com o app em segundo plano)
+* Pausa, continuação e reinício do ciclo
+* Duração personalizável de cada modo: Pomodoro, Descanso Curto e Descanso Longo
+* Início automático da próxima fase
+* Sons e vibração (haptics) configuráveis
+* Notificações locais ao fim de cada fase
+* Lembrete para iniciar um novo pomodoro, com pedido de permissão de notificações
+
+### 🐾 Tomatinho (pet)
+
+* Mascote que evolui conforme os pomodoros concluídos: Semente → Broto → Mudinha → Tomatinho bebê → Tomatinho → Tomatão
+* Tela própria do pet, com progresso até o próximo estágio
+* Nome personalizável
+* Interação com toque, vibração e animação de corações
+* Diálogo de evolução ao subir de estágio
 
 ### 📝 Lista de tarefas
 
-* Criar tarefas
-* Editar tarefas
-* Excluir tarefas
-* Marcar tarefas como concluídas
+* Criar, editar, excluir e concluir tarefas
+* **Tomatinho Pro:** tags, estimativa de pomodoros, data, repetição (diária, dias úteis, semanal) e foco por tarefa
 
-### 💾 Persistência de dados
+### 📊 Estatísticas
 
-* Armazenamento automático utilizando LocalStorage
+* Resumo dos pomodoros e do tempo de foco
+* **Pro:** períodos de 30 dias a 12 meses, mapa de calor, meta diária e exportação em CSV
+
+### ⭐ Tomatinho Pro
+
+Assinatura gerenciada pelo **RevenueCat**:
+
+* Sem anúncios
+* Temas exclusivos (Escuro, Matcha, Lavanda e Noite); sem o Pro, é possível ver a **prévia** de cada tema, sem salvar
+* Estatísticas avançadas
+* Tarefas Pro
+* Sons de alarme e ambiente *(em breve)*
+
+### 📢 Anúncios
+
+* Banners com **AdMob** para usuários gratuitos
+* Consentimento via UMP e regras para menores de idade
+
+### ☁️ Conta e sincronização (opcional)
+
+* Login com link por e-mail ou Google (**Supabase**)
+* Backup e sincronização entre aparelhos; sem conta, tudo funciona localmente
+* Exclusão de conta pelo app e pela web
+
+### 🔒 Privacidade e LGPD
+
+* Política de privacidade e termos dentro do app
+* Exportação dos dados do usuário (portabilidade)
+* Exclusão de conta e dados
+* Documentação em [docs/lgpd](docs/lgpd)
 
 ### 📱 Interface
 
-* Layout responsivo
-* Interface moderna e intuitiva
+* Design mobile no estilo Tomatinho, com menu lateral e onboarding
+* Layout responsivo, com sidebar recolhível no desktop
 
 ---
 
 ## 🛠️ Tecnologias utilizadas
 
-* React
-* TypeScript
+* React 19 + TypeScript
 * Vite
-* React Router
-* Context API
-* CSS Modules
-* LocalStorage
+* Context API e CSS Modules
+* Capacitor (Android): Local Notifications, Haptics, Preferences, Share, Filesystem, Browser, Splash Screen, Status Bar
+* Supabase (autenticação, banco e Edge Functions)
+* RevenueCat (assinatura Pro)
+* AdMob (anúncios)
+* LocalStorage / Preferences para dados locais
 
 ---
 
-## ⚙️ Como executar o projeto
+## 📂 Estrutura
 
-Clone o repositório:
-
-```bash
-git clone <url-do-repositorio>
+```
+frontend/   app React + projeto Android (Capacitor)
+supabase/   migrations e funções (ex.: delete-account)
+docs/       LGPD, plano de publicação e materiais da Play Store
 ```
 
-Entre na pasta do projeto:
+---
+
+## ⚙️ Como executar
+
+Entre na pasta do app e instale as dependências:
 
 ```bash
-cd <nome-do-projeto>
-```
-
-Instale as dependências:
-
-```bash
+cd frontend
 npm install
 ```
 
-Execute o projeto:
+### Web
 
 ```bash
 npm run dev
 ```
 
-Para gerar a versão de produção:
+Build de produção:
 
 ```bash
 npm run build
 ```
 
+### Android
+
+Requer Android Studio e SDK configurados.
+
+```bash
+npm run android:sync   # build + cap sync android
+npm run android:run    # build, sync e executa em dispositivo/emulador
+```
+
+### Variáveis de ambiente
+
+Crie `frontend/.env` a partir do `.env.example` (Supabase, RevenueCat e AdMob). **Nunca** versione chaves reais nem use a `service_role` no app. Detalhes do backend em [supabase/README.md](supabase/README.md).
+
 ---
 
 ## 💡 Objetivos do projeto
 
-Este projeto foi desenvolvido para praticar conceitos importantes do ecossistema React, incluindo:
-
-* Componentização
-* Gerenciamento de estado com Context API
-* Hooks do React
-* Persistência de dados com LocalStorage
-* Tipagem com TypeScript
-* Organização de projetos em React
-* Responsividade
-* Boas práticas de desenvolvimento Front-end
+* Componentização e gerenciamento de estado com Context API
+* Hooks do React e tipagem com TypeScript
+* Transformar um app web em app nativo Android com Capacitor
+* Persistência local e sincronização com backend
+* Monetização (assinatura e anúncios) e conformidade com LGPD
+* Publicação na Google Play
 
 ---
 
-
 ## 👩‍💻 Autora
-Desenvolvido por **Carol**.
 
+Desenvolvido por **Carol**.
