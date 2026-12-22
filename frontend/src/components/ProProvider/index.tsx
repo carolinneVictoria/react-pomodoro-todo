@@ -7,6 +7,8 @@ import {
 import { isNative } from "../../lib/native";
 import { Paywall } from "../Paywall";
 
+// build de testers: libera todas as funcionalidades Pro sem compra (VITE_UNLOCK_ALL=true)
+const unlockAll = import.meta.env.VITE_UNLOCK_ALL === "true";
 const configured = isNative && !!import.meta.env.VITE_REVENUECAT_ANDROID_KEY;
 
 const ProProvider = ({ children }: { children: ReactNode }) => {
@@ -32,7 +34,8 @@ const ProProvider = ({ children }: { children: ReactNode }) => {
 
     const value = useMemo<ProContextType>(() => ({
         ...state,
-        available: configured,
+        isPro: state.isPro || unlockAll,
+        available: configured && !unlockAll,
         paywallOpen,
         openPaywall,
         closePaywall,
