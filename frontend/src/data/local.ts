@@ -58,8 +58,6 @@ export const localSettingsRepository: SettingsRepository = {
             ...saved,
             durations: { ...DEFAULT_DURATIONS, ...saved?.durations },
         };
-        // preferência removida (o app não tem mais tema escuro)
-        delete (settings as unknown as Record<string, unknown>).theme;
         return settings;
     },
     async save(settings) {
