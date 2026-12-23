@@ -1,7 +1,7 @@
 # Supabase
 
 1. Crie o projeto na região **South America (São Paulo)**.
-2. Aplique `migrations/0001_init.sql` (SQL Editor ou `supabase db push`).
+2. Aplique todas as migrations de `migrations/`, em ordem (SQL Editor ou `supabase db push`).
 3. Publique a função: `supabase functions deploy delete-account`.
 4. Em Authentication → URL Configuration, adicione em *Redirect URLs*:
    - a URL do site (ex.: `https://SEU_DOMINIO_AQUI`), incluindo `/excluir-conta`;
