@@ -2,7 +2,7 @@
 .hero {
     display: flex; flex-direction: column; align-items: center; gap: 6px;
     padding: 20px 16px; text-align: center; color: var(--color-on-fill);
-    background: linear-gradient(135deg, var(--tomato), var(--wine-700));
+    background: linear-gradient(135deg, var(--mode-pomodoro), var(--color-fill));
     border-radius: var(--radius-lg);
 }
 .hero .emoji { font-size: 2.5rem; }
