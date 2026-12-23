@@ -42,7 +42,7 @@
 }
 
 .checkbox:checked {
-    background-color: #cf7c95;
+    background-color: var(--color-control-border);
     animation: checkboxPop 0.3s ease;
 }
 
@@ -140,7 +140,7 @@
     .todoItem:hover {
         border-width: 1px;
         border-radius: 18px;
-        box-shadow: 0 2px 10px rgba(189, 77, 118, 0.06);
+        box-shadow: 0 2px 10px color-mix(in srgb, var(--color-fill) 6%, transparent);
         transform: none;
     }
 
