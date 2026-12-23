@@ -34,7 +34,7 @@
 .field .trigger:focus-visible,
 .field .triggerOpen {
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 4px rgba(251, 213, 223, 0.45);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-border) 45%, transparent);
 }
 
 .chevron {
