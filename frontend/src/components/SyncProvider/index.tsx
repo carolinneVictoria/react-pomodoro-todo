@@ -58,7 +58,9 @@ const SyncProvider = ({ children }: { children: ReactNode }) => {
             localStorage.setItem(SYNCED_USER_KEY, userId);
             setLastSyncAt(new Date().toISOString());
             setStatus("ok");
-        } catch {
+        } catch (error) {
+            const { code, message } = error as { code?: string; message?: string };
+            console.error("Falha na sincronização:", code, message);
             setStatus("error");
         } finally {
             busy.current = false;
