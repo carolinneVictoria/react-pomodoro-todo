@@ -13,7 +13,7 @@
 }
 
 ::backdrop {
-    background-color: rgba(251, 213, 223, 0.55);
+    background-color: color-mix(in srgb, var(--color-border) 55%, transparent);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
 }
@@ -27,7 +27,7 @@
     overflow-y: auto;
     border: 3px solid var(--color-border);
     border-radius: var(--radius-lg);
-    background: linear-gradient(180deg, var(--blush-100) 0%, #ffffff 55%);
+    background: linear-gradient(180deg, var(--color-bg-soft) 0%, var(--color-bg-card) 55%);
     color: var(--color-primary);
     box-shadow: var(--shadow-card);
     animation: popIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
