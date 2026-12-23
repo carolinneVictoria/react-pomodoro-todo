@@ -9,7 +9,7 @@
   --ink-muted: #a2587a;
   --tomato: #ea5d58;
   --tomato-deep: #cc4552;
-  --tomato-shadow: #a8343f;
+  --tomato-shadow: color-mix(in srgb, var(--color-accent) 80%, black);
   --leaf: #4aa564;
   --leaf-soft: #a9e3b8;
   --plum: #b565a0;
@@ -39,12 +39,12 @@
   --radius-md: 20px;
   --radius-lg: 28px;
   --radius-pill: 999px;
-  --shadow-card: 0 12px 32px rgba(189, 77, 118, 0.12);
-  --shadow-soft: 0 6px 18px rgba(189, 77, 118, 0.1);
-  --shadow-lift: 0 12px 32px rgba(189, 77, 118, 0.18);
-  --shadow-button: 0 6px 0 var(--tomato-shadow), 0 16px 24px rgba(204, 69, 82, 0.28);
-  --shadow-button-pressed: 0 2px 0 var(--tomato-shadow), 0 6px 12px rgba(204, 69, 82, 0.28);
-  --shadow-tomato: 0 18px 28px rgba(234, 93, 88, 0.35);
+  --shadow-card: 0 12px 32px color-mix(in srgb, var(--color-fill) 12%, transparent);
+  --shadow-soft: 0 6px 18px color-mix(in srgb, var(--color-fill) 10%, transparent);
+  --shadow-lift: 0 12px 32px color-mix(in srgb, var(--color-fill) 18%, transparent);
+  --shadow-button: 0 6px 0 var(--tomato-shadow), 0 16px 24px color-mix(in srgb, var(--color-accent) 28%, transparent);
+  --shadow-button-pressed: 0 2px 0 var(--tomato-shadow), 0 6px 12px color-mix(in srgb, var(--color-accent) 28%, transparent);
+  --shadow-tomato: 0 18px 28px color-mix(in srgb, var(--mode-pomodoro) 35%, transparent);
 
   --mode-pomodoro: var(--tomato);
   --mode-short: var(--leaf);
