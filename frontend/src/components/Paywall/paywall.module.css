@@ -10,7 +10,7 @@
     border: 2px solid var(--color-control-border); border-radius: var(--radius-md); cursor: pointer;
 }
 .plan:disabled { opacity: 0.6; }
-.best { border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(251, 213, 223, 0.6); }
+.best { border-color: var(--color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-border) 60%, transparent); }
 .plan small { display: block; color: var(--color-text-muted); font-weight: 400; }
 .price { font-weight: 700; white-space: nowrap; }
 .link {
