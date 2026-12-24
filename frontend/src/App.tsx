@@ -19,6 +19,7 @@ import { useAds } from "./hooks/useAds";
 import { useKeepAwake } from "./hooks/useKeepAwake";
 import { useBackButton } from "./hooks/useBackButton";
 import { BottomNav } from "./components/BottomNav";
+import { UpdateNotices } from "./components/UpdateNotices";
 import { UndoToast } from "./components/UndoToast";
 import { useTimer } from "./hooks/useTimer";
 import TodoContext from "./components/TodoProvider/TodoContext";
@@ -183,6 +184,7 @@ function App() {
       </main>
       <BottomNav view={view} onSelect={setView} />
       <UndoToast />
+      <UpdateNotices onboarded={onboarded} busy={timer.isRunning} />
       <EvolutionDialog />
       <NotificationPrompt />
       {!onboarded && (
