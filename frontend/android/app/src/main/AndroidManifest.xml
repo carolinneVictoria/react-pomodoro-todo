@@ -46,6 +46,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- ID de publicidade: declarar também no formulário de Segurança de Dados da Play -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
-    <!-- Permissão restrita pela Play: alarmes inexatos bastam para o fim do pomodoro -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- Alarme exato para avisar o fim do ciclo na hora. USE_EXACT_ALARM (13+) exige declaração no Play Console -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" tools:replace="android:maxSdkVersion" />
 </manifest>
