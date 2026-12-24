@@ -3,6 +3,7 @@ import styles from './tomato.module.css'
 import type { PomodoroMode } from '../Timer/Timer';
 import { PetBody } from '../Pet';
 import { useSettings } from '../../hooks/useSettings';
+import { usePetLook } from '../../hooks/usePetLook';
 import { hapticTap } from '../../lib/native';
 import { petDisplayName } from '../../lib/pet';
 
@@ -33,6 +34,7 @@ export const Tomato = ({ time, mode, secondsLeft, totalSeconds, isRunning = fals
 
     // carinho: ao tocar, o bichinho se espreme, fica feliz e solta corações
     const { petName, vibration } = useSettings();
+    const { look } = usePetLook();
     const [pets, setPets] = useState(0); // muda a cada toque (reinicia a animação)
     const [happy, setHappy] = useState(false);
     const [hearts, setHearts] = useState<{ id: number; x: number }[]>([]);
@@ -72,7 +74,7 @@ export const Tomato = ({ time, mode, secondsLeft, totalSeconds, isRunning = fals
                   {/* leva o centro do fruto (140,150) para a parte de cima do anel (140,110) */}
                   <g transform="translate(140 110) scale(0.7) translate(-140 -150)">
                     <g key={pets} className={pets > 0 ? styles.petted : undefined}>
-                        <PetBody stage={stage} happy={happy} />
+                        <PetBody stage={stage} happy={happy} look={look} />
                     </g>
                   </g>
                 </g>

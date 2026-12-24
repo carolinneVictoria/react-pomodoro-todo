@@ -6,9 +6,10 @@ type DialogProps = {
     isOpen: boolean;
     onClose: () => void;
     children: ReactNode;
+    className?: string;
 };
 
-const Dialog = ({ isOpen, onClose, children }: DialogProps) => {
+const Dialog = ({ isOpen, onClose, children, className = "" }: DialogProps) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -42,7 +43,7 @@ const Dialog = ({ isOpen, onClose, children }: DialogProps) => {
     }, [onClose]);
 
     return (
-        <dialog ref={dialogRef} className={styles.dialog}>
+        <dialog ref={dialogRef} className={`${styles.dialog} ${className}`}>
             <div className={styles.closeWrapper}>
                 <button
                     type="button"

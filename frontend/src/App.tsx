@@ -135,7 +135,8 @@ function App() {
 
           <div className={`view viewSettings ${view === "pet" ? "viewActive" : ""}`}>
             <Card>
-              <PetScreen />
+              {/* a key descarta a prévia de visual ao sair da tela */}
+              <PetScreen key={view === "pet" ? "open" : "closed"} />
             </Card>
           </div>
 

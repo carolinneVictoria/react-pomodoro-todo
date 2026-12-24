@@ -1,5 +1,6 @@
 import type { Todo } from "../contexts/types";
 import type { Durations, PomodoroMode } from "../components/Timer/Timer";
+import type { PetLook } from "../lib/petLook";
 
 export type ThemeId = "classic" | "dark" | "matcha" | "lavender" | "night";
 
@@ -18,6 +19,8 @@ export type Settings = {
     dailyGoalMinutes: number;
     // nome do bichinho (vazio = "Tomatinho")
     petName: string;
+    // visual escolhido; itens bloqueados são ignorados só na exibição
+    petLook: PetLook;
     // convite para iniciar um novo pomodoro depois do fim de uma fase
     reminders: boolean;
     // mantém a tela acesa com o cronômetro rodando; fica apenas neste aparelho

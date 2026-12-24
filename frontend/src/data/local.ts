@@ -1,5 +1,6 @@
 import type { Todo } from "../contexts/types";
 import { DEFAULT_DURATIONS } from "../components/Timer/Timer";
+import { DEFAULT_LOOK } from "../lib/petLook";
 import type {
     FocusSession,
     Settings,
@@ -22,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
     theme: "classic",
     dailyGoalMinutes: 0,
     petName: "",
+    petLook: DEFAULT_LOOK,
     reminders: true,
     keepAwake: false,
     onboarded: false,
@@ -58,6 +60,7 @@ export const localSettingsRepository: SettingsRepository = {
             ...DEFAULT_SETTINGS,
             ...saved,
             durations: { ...DEFAULT_DURATIONS, ...saved?.durations },
+            petLook: { ...DEFAULT_LOOK, ...saved?.petLook },
         };
         return settings;
     },

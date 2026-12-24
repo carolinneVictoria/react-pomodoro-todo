@@ -93,6 +93,16 @@ export function IconPause() {
     );
 }
 
+// cabide: abre a personalização do bichinho
+export function IconHanger() {
+    return (
+        <svg {...stroke}>
+            <path d="M12 9V8a2.5 2.5 0 1 0-2.5-2.5" />
+            <path d="M12 9l8.6 6.3a1.5 1.5 0 0 1-.9 2.7H4.3a1.5 1.5 0 0 1-.9-2.7z" />
+        </svg>
+    );
+}
+
 export function IconReset() {
     return (
         <svg {...stroke}>
