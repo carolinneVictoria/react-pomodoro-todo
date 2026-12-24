@@ -49,6 +49,7 @@ const Dialog = ({ isOpen, onClose, children }: DialogProps) => {
                     autoFocus
                     onClick={onClose}
                     className={styles.btnClose}
+                    aria-label="Fechar"
                 >
                     <IconClose />
                 </button>

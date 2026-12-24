@@ -53,6 +53,7 @@ const ToDoItem = ({ item }: ToDoItemProps) => {
                     checked={item.completed}
                     onChange={() => toggleTodoCompleted(item.id)}
                     type="checkbox"
+                    aria-label={`Concluir: ${item.description}`}
                     className={styles.checkbox}
                 />
 
@@ -73,12 +74,14 @@ const ToDoItem = ({ item }: ToDoItemProps) => {
                     )}
                     <button
                         className={styles.btn}
+                        aria-label={`Editar: ${item.description}`}
                         onClick={() => openFormTodoDialog(item)}
                     >
                         <IconPencil />
                     </button>
                     <button
                         className={styles.btn}
+                        aria-label={`Excluir: ${item.description}`}
                         onClick={() => deleteTodo(item.id)}
                     >
                         <IconTrash />

@@ -204,7 +204,14 @@ export const CardTodo = () => {
                 </h4>
 
                 <div className={styles.progressoInfo}>
-                    <div className={styles.barra}>
+                    <div
+                        className={styles.barra}
+                        role="progressbar"
+                        aria-label="Tarefas concluídas"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(progress)}
+                    >
                         <div
                             className={styles.preenchimento}
                             style={{ width: `${progress}%` }}
