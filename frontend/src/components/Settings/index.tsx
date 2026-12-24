@@ -4,6 +4,8 @@ import { useSettings } from "../../hooks/useSettings";
 import { useAuth } from "../../hooks/useAuth";
 import { useSync } from "../../hooks/useSync";
 import { usePro } from "../../hooks/usePro";
+import { useDiscardGuard } from "../../hooks/useDiscardGuard";
+import { ConfirmDiscard } from "../ConfirmDiscard";
 import type { ThemeId } from "../../data";
 import { Select } from "../Select";
 import { isNative } from "../../lib/native";
@@ -27,18 +29,26 @@ export const TimeSettings = ({ durations, onSave }: TimeProps) => {
         long: String(durations.long),
     });
     const [saved, setSaved] = useState(false);
+    const { guard, dialog } = useDiscardGuard();
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        onSave({
+        const next = {
             pomodoro: clamp(Number(draft.pomodoro)),
             short: clamp(Number(draft.short)),
             long: clamp(Number(draft.long)),
-        });
-        setSaved(true);
+        };
+        const save = () => {
+            onSave(next);
+            setSaved(true);
+        };
+        // só a mudança na duração do foco reinicia o pomodoro em andamento
+        if (next.pomodoro !== durations.pomodoro) guard(save);
+        else save();
     };
 
     return (
+        <>
         <form className={styles.form} onSubmit={submit}>
             <h2>⚙️ Configurações de tempo</h2>
             <p className={styles.hint}>Duração em minutos (1 a 180).</p>
@@ -61,6 +71,8 @@ export const TimeSettings = ({ durations, onSave }: TimeProps) => {
             <button type="submit">Salvar</button>
             {saved && <p className={styles.ok}>Salvo!</p>}
         </form>
+        <ConfirmDiscard {...dialog} />
+        </>
     );
 };
 

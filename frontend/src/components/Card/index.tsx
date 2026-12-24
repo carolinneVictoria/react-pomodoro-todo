@@ -10,6 +10,8 @@ import ToDoGroup from "../ToDoGroup";
 import { useTodo } from "../../hooks/useTodo";
 import { stageIndex } from "../../lib/pet";
 import { usePro } from "../../hooks/usePro";
+import { useDiscardGuard } from "../../hooks/useDiscardGuard";
+import { ConfirmDiscard } from "../ConfirmDiscard";
 
 // import ToDoForm from "../ToDoForm"; // importe quando existir
 
@@ -45,6 +47,7 @@ function cheer(mode: PomodoroMode, running: boolean, started: boolean) {
 
 export const CardPomodoro = () => {
     const timer = useTimer();
+    const { guard, dialog } = useDiscardGuard();
     const started = timer.secondsLeft < timer.totalSeconds;
     const { todos } = useTodo();
     const focusTodo = todos.find((t) => t.id === timer.activeTodoId);
@@ -59,7 +62,9 @@ export const CardPomodoro = () => {
                         role="tab"
                         aria-selected={timer.mode === key}
                         className={`${styles.btnoption} ${timer.mode === key ? styles.ativo : ""}`}
-                        onClick={() => timer.changeMode(key)}
+                        onClick={() => {
+                            if (key !== timer.mode) guard(() => timer.changeMode(key));
+                        }}
                     >
                         {icon}
                         <span>{timer.modes[key].label}</span>
@@ -97,7 +102,7 @@ export const CardPomodoro = () => {
                     <span>{actionLabel}</span>
                 </button>
 
-                <button className={styles.btnreiniciar} onClick={timer.reset} aria-label="Reiniciar">
+                <button className={styles.btnreiniciar} onClick={() => guard(timer.reset)} aria-label="Reiniciar">
                     <IconReset />
                 </button>
             </div>
@@ -114,6 +119,8 @@ export const CardPomodoro = () => {
                 <span className={styles.chip}>⏱️ {timer.modes[timer.mode].minutes} min</span>
                 <span className={styles.chip}>🍅 {timer.cycle} de {timer.cyclesUntilLong} tomatinhos</span>
             </div>
+
+            <ConfirmDiscard {...dialog} />
         </>
     );
 };
