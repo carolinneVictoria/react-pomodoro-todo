@@ -8,6 +8,7 @@ type TodoRow = {
     completed: boolean;
     created_at: string;
     updated_at: string;
+    completed_at: string | null;
     deleted_at: string | null;
     tag: string | null;
     estimated_pomodoros: number | null;
@@ -25,6 +26,7 @@ const fromRow = (r: TodoRow): Todo => ({
     completed: r.completed,
     createdAt: iso(r.created_at),
     updatedAt: iso(r.updated_at),
+    completedAt: r.completed_at ? iso(r.completed_at) : null,
     deletedAt: r.deleted_at ? iso(r.deleted_at) : null,
     tag: r.tag,
     estimatedPomodoros: r.estimated_pomodoros,
@@ -39,6 +41,7 @@ const toRow = (t: Todo) => ({
     completed: t.completed,
     created_at: t.createdAt,
     updated_at: t.updatedAt,
+    completed_at: t.completedAt ?? null,
     deleted_at: t.deletedAt ?? null,
     tag: t.tag ?? null,
     estimated_pomodoros: t.estimatedPomodoros ?? null,

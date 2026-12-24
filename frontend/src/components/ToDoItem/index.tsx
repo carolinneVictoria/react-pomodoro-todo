@@ -44,10 +44,6 @@ const ToDoItem = ({ item }: ToDoItemProps) => {
 
     return (
         <li className={classNames.join(" ")}>
-            <p className={styles.date}>
-                {new Date(item.createdAt).toLocaleDateString("pt-BR")}
-            </p>
-
             <div className={styles.details}>
                 <input
                     checked={item.completed}

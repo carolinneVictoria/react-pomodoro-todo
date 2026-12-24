@@ -5,6 +5,23 @@
     width: 100%;
 }
 
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.heading {
+    font-size: 0.8125rem;
+    font-weight: 800;
+    color: var(--color-text-muted);
+}
+
+summary.heading {
+    min-height: 32px;
+    cursor: pointer;
+}
+
 .emptyState {
     width: 100%;
     padding: 32px 16px;

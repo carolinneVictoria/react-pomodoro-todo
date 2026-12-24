@@ -10,6 +10,8 @@ import ToDoGroup from "../ToDoGroup";
 import { useTodo } from "../../hooks/useTodo";
 import { stageIndex } from "../../lib/pet";
 import { usePro } from "../../hooks/usePro";
+import { completedDay, completedSections, pendingSections } from "../../lib/todoGroups";
+import { ymd } from "../../lib/recurrence";
 import { useDiscardGuard } from "../../hooks/useDiscardGuard";
 import { ConfirmDiscard } from "../ConfirmDiscard";
 
@@ -152,11 +154,13 @@ export const CardTodo = () => {
     const pendingTodos = byTag.filter((todo) => !todo.completed);
     const completedTodos = byTag.filter((todo) => todo.completed);
 
-    const visibleTodos =
-        filter === "pending" ? pendingTodos : completedTodos;
+    const sections =
+        filter === "pending" ? pendingSections(pendingTodos) : completedSections(completedTodos);
 
-    const totalTodos = todos.length;
-    const completedCount = completedTodos.length;
+    // o progresso é do dia: tarefas concluídas em dias anteriores não entram na conta
+    const today = ymd(new Date());
+    const completedCount = completedTodos.filter((t) => completedDay(t) === today).length;
+    const totalTodos = completedCount + pendingTodos.length;
 
     const progress =
         totalTodos === 0 ? 0 : (completedCount / totalTodos) * 100;
@@ -193,14 +197,14 @@ export const CardTodo = () => {
             )}
 
             <div className={styles.tarefaContainer}>
-                <ToDoGroup todos={visibleTodos} />
+                <ToDoGroup sections={sections} />
             </div>
 
             <hr className={styles.divisor} />
 
             <div className={styles.progressoContainer}>
                 <h4>
-                    {completedCount} de {totalTodos} prontinhas!
+                    {completedCount} de {totalTodos} prontinhas hoje!
                 </h4>
 
                 <div className={styles.progressoInfo}>

@@ -124,7 +124,7 @@ const TodoProvider = ({ children }: TodoProps) => {
             // tarefa recorrente (Pro): ao concluir, cria a próxima ocorrência uma única vez
             const spawn = completed && isPro && current.recurrence && !current.recurrenceSpawned;
             const next = prev.map((t) =>
-                t.id === id ? { ...t, completed, updatedAt: now, ...(spawn && { recurrenceSpawned: true }) } : t
+                t.id === id ? { ...t, completed, completedAt: completed ? now : null, updatedAt: now, ...(spawn && { recurrenceSpawned: true }) } : t
             );
             if (!spawn) return next;
             return [...next, {

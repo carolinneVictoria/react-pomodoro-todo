@@ -6,6 +6,8 @@ export type Todo = {
     completed: boolean;
     createdAt: string;
     updatedAt: string;
+    // quando foi concluída (tarefas antigas não têm: usa-se updatedAt)
+    completedAt?: string | null;
     // exclusão lógica: necessária para propagar a remoção na sincronização
     deletedAt?: string | null;
     // Tarefas Pro (todos opcionais; os dados permanecem se o Pro expirar)
