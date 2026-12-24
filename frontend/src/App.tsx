@@ -16,6 +16,7 @@ import { Privacy } from "./components/Privacy";
 import { Onboarding } from "./components/Onboarding";
 import { useSettings } from "./hooks/useSettings";
 import { useAds } from "./hooks/useAds";
+import { useKeepAwake } from "./hooks/useKeepAwake";
 import { useBackButton } from "./hooks/useBackButton";
 import { BottomNav } from "./components/BottomNav";
 import { UndoToast } from "./components/UndoToast";
@@ -39,7 +40,7 @@ function App() {
       return !c;
     });
   };
-  const { durations, userName, onboarded, ageGroup, theme, update } = useSettings();
+  const { durations, userName, onboarded, ageGroup, theme, keepAwake, update } = useSettings();
 
   const timer = useTimer();
   const { isPro } = usePro();
@@ -58,6 +59,8 @@ function App() {
     const label = timer.mode === "pomodoro" ? "Foco" : "Descanso";
     document.title = timer.isRunning ? `${timer.formattedTime} · ${label}` : "Tomatinho";
   }, [timer.isRunning, timer.formattedTime, timer.mode]);
+
+  useKeepAwake(keepAwake && timer.isRunning);
 
   useBackButton({
     onboarded,

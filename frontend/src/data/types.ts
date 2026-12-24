@@ -20,6 +20,8 @@ export type Settings = {
     petName: string;
     // convite para iniciar um novo pomodoro depois do fim de uma fase
     reminders: boolean;
+    // mantém a tela acesa com o cronômetro rodando; fica apenas neste aparelho
+    keepAwake: boolean;
     onboarded: boolean;
     acceptedTermsAt: string | null;
     // só a faixa etária é guardada (nunca a data de nascimento); fica apenas neste aparelho

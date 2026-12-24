@@ -12,6 +12,7 @@ export const isNative = Capacitor.isNativePlatform();
 const TimerNotification = registerPlugin<{
     show(options: { title: string; body: string; endsAt: number; color: string }): Promise<void>;
     hide(): Promise<void>;
+    keepAwake(options: { on: boolean }): Promise<void>;
 }>("TimerNotification");
 
 // cor de destaque do tema ativo (muda conforme o tema escolhido nas configurações)
@@ -146,6 +147,10 @@ export async function cancelInvite() {
         return;
     }
     await LocalNotifications.cancel({ notifications: [{ id: INVITE_NOTIFICATION_ID }] }).catch(() => {});
+}
+
+export function setNativeKeepAwake(on: boolean) {
+    if (isNative) void TimerNotification.keepAwake({ on }).catch(() => {});
 }
 
 export function hapticTap() {

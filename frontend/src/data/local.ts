@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
     dailyGoalMinutes: 0,
     petName: "",
     reminders: true,
+    keepAwake: false,
     onboarded: false,
     acceptedTermsAt: null,
     ageGroup: null,

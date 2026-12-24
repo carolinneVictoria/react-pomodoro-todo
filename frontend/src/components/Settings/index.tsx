@@ -9,6 +9,7 @@ import { ConfirmDiscard } from "../ConfirmDiscard";
 import type { ThemeId } from "../../data";
 import { Select } from "../Select";
 import { isNative } from "../../lib/native";
+import { keepAwakeSupported } from "../../lib/keepAwake";
 import { webNotificationsSupported } from "../../lib/webNotifications";
 import { requestNotificationPermission, useNotificationPermission } from "../../lib/notificationPermission";
 import { setThemePreview, useThemePreview } from "../../lib/themePreview";
@@ -139,7 +140,7 @@ const NotificationsStatus = () => {
 };
 
 export const Preferences = () => {
-    const { cyclesUntilLong, autoStart, sound, vibration, reminders, theme, update } = useSettings();
+    const { cyclesUntilLong, autoStart, sound, vibration, reminders, keepAwake, theme, update } = useSettings();
     const { isPro, openPaywall } = usePro();
     const preview = useThemePreview();
     // quem assina enquanto vê a prévia fica com o tema escolhido
@@ -186,7 +187,8 @@ export const Preferences = () => {
                 ["reminders", "Lembrete para iniciar um novo pomodoro", reminders],
                 ["sound", "Sons", sound],
                 ["vibration", "Vibração", vibration],
-            ] as const).map(([key, label, value]) => (
+                ["keepAwake", "Manter a tela ligada com o timer rodando", keepAwake],
+            ] as const).filter(([key]) => key !== "keepAwake" || keepAwakeSupported).map(([key, label, value]) => (
                 <label key={key} className={styles.switchRow}>
                     <span>{label}</span>
                     <input
