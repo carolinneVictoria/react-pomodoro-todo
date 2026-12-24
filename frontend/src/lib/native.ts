@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { StatusBar, Style } from "@capacitor/status-bar";
@@ -13,6 +13,9 @@ const TimerNotification = registerPlugin<{
     show(options: { title: string; body: string; endsAt: number; color: string }): Promise<void>;
     hide(): Promise<void>;
     keepAwake(options: { on: boolean }): Promise<void>;
+    scheduleAlarm(options: { at: number; title: string; body: string; actions: { id: string; title: string }[] }): Promise<void>;
+    cancelAlarm(): Promise<void>;
+    addListener(event: "alarmAction", listener: (e: { actionId: string }) => void): Promise<PluginListenerHandle>;
 }>("TimerNotification");
 
 // cor de destaque do tema ativo (muda conforme o tema escolhido nas configurações)
@@ -33,6 +36,14 @@ const INVITE_CHANNEL = "invite";
 const ACTIONS_AFTER_FOCUS = "AFTER_FOCUS";
 const ACTIONS_AFTER_BREAK = "AFTER_BREAK";
 
+const ACTIONS = {
+    [ACTIONS_AFTER_FOCUS]: [
+        { id: "start_break", title: "Iniciar descanso" },
+        { id: "skip_break", title: "Pular descanso" },
+    ],
+    [ACTIONS_AFTER_BREAK]: [{ id: "start_focus", title: "Iniciar pomodoro" }],
+};
+
 export async function initNative() {
     if (!isNative) return;
     await StatusBar.setStyle({ style: Style.Light }).catch(() => {});
@@ -41,16 +52,7 @@ export async function initNative() {
     // Android 8+: importância e som são definidos por canal
     // botões da notificação: abrem o app e entregam a ação (ver onNotificationAction)
     await LocalNotifications.registerActionTypes({
-        types: [
-            {
-                id: ACTIONS_AFTER_FOCUS,
-                actions: [
-                    { id: "start_break", title: "Iniciar descanso" },
-                    { id: "skip_break", title: "Pular descanso" },
-                ],
-            },
-            { id: ACTIONS_AFTER_BREAK, actions: [{ id: "start_focus", title: "Iniciar pomodoro" }] },
-        ],
+        types: Object.entries(ACTIONS).map(([id, actions]) => ({ id, actions })),
     }).catch(() => {});
     await LocalNotifications.createChannel({
         id: TIMER_CHANNEL, name: "Fim do ciclo", description: "Avisa quando o tempo acaba",
@@ -76,10 +78,11 @@ type ScheduleOptions = {
     end: Notice;
     invite?: Notice & { at: number };
     stage: number; // estágio do bichinho: define a imagem grande
+    alarm: boolean; // fim de fase toca como alarme (só Android)
 };
 
 // Agenda o aviso de fim de fase e, opcionalmente, um convite para continuar caso nada seja iniciado.
-export async function scheduleTimerEnd({ endsAt, endingMode, end, invite }: ScheduleOptions) {
+export async function scheduleTimerEnd({ endsAt, endingMode, end, invite, alarm }: ScheduleOptions) {
     if (!isNative) {
         scheduleWebNotice({ tag: "end", ...end, at: endsAt });
         if (invite) scheduleWebNotice({ tag: "invite", ...invite });
@@ -88,23 +91,31 @@ export async function scheduleTimerEnd({ endsAt, endingMode, end, invite }: Sche
     }
     try {
         if (!(await hasNotificationPermission())) return;
+        const actionTypeId = endingMode === "pomodoro" ? ACTIONS_AFTER_FOCUS : ACTIONS_AFTER_BREAK;
         const common = {
-            actionTypeId: endingMode === "pomodoro" ? ACTIONS_AFTER_FOCUS : ACTIONS_AFTER_BREAK,
+            actionTypeId,
             smallIcon: "ic_stat_notification",
             iconColor: "#cc4552",
         };
         await LocalNotifications.cancel({ notifications: [{ id: TIMER_NOTIFICATION_ID }, { id: INVITE_NOTIFICATION_ID }] });
         await TimerNotification.show({ title: RUNNING_TITLE[endingMode], body: "Toque para abrir o Tomatinho", endsAt, color: themeAccent() }).catch(() => {});
-        await LocalNotifications.schedule({
-            notifications: [
-                {
+        // se o alarme falhar (ou estiver desligado), vale a notificação comum
+        let ringing = false;
+        if (alarm) {
+            ringing = await TimerNotification.scheduleAlarm({ at: endsAt, ...end, actions: ACTIONS[actionTypeId] })
+                .then(() => true, () => false);
+        } else {
+            await TimerNotification.cancelAlarm().catch(() => {});
+        }
+        const notifications = [
+                ...(ringing ? [] : [{
                     id: TIMER_NOTIFICATION_ID,
                     ...end,
                     ...common,
                     channelId: TIMER_CHANNEL,
                     isExactNotification: true,
                     schedule: { at: new Date(endsAt), allowWhileIdle: true },
-                },
+                }]),
                 ...(invite ? [{
                     id: INVITE_NOTIFICATION_ID,
                     title: invite.title,
@@ -114,8 +125,8 @@ export async function scheduleTimerEnd({ endsAt, endingMode, end, invite }: Sche
                     isExactNotification: false,
                     schedule: { at: new Date(invite.at), allowWhileIdle: true },
                 }] : []),
-            ],
-        });
+        ];
+        if (notifications.length) await LocalNotifications.schedule({ notifications });
     } catch {
         /* notificação é um extra: falhar não deve quebrar o timer */
     }
@@ -125,7 +136,11 @@ export async function scheduleTimerEnd({ endsAt, endingMode, end, invite }: Sche
 export function onNotificationAction(callback: (actionId: string) => void) {
     if (!isNative) return () => {};
     const handle = LocalNotifications.addListener("localNotificationActionPerformed", (e) => callback(e.actionId));
-    return () => void handle.then((h) => h.remove());
+    const alarmHandle = TimerNotification.addListener("alarmAction", (e) => callback(e.actionId));
+    return () => {
+        void handle.then((h) => h.remove());
+        void alarmHandle.then((h) => h.remove());
+    };
 }
 
 export async function cancelTimerEnd() {
@@ -135,6 +150,7 @@ export async function cancelTimerEnd() {
         return;
     }
     await TimerNotification.hide().catch(() => {});
+    await TimerNotification.cancelAlarm().catch(() => {});
     await LocalNotifications.cancel({
         notifications: [{ id: TIMER_NOTIFICATION_ID }, { id: INVITE_NOTIFICATION_ID }],
     }).catch(() => {});

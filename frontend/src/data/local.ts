@@ -26,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
     petLook: DEFAULT_LOOK,
     reminders: true,
     keepAwake: false,
+    alarm: true,
     onboarded: false,
     acceptedTermsAt: null,
     ageGroup: null,

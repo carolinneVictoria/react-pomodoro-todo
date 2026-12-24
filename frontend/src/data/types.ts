@@ -25,6 +25,8 @@ export type Settings = {
     reminders: boolean;
     // mantém a tela acesa com o cronômetro rodando; fica apenas neste aparelho
     keepAwake: boolean;
+    // fim de fase toca como alarme (Android); fica apenas neste aparelho
+    alarm: boolean;
     onboarded: boolean;
     acceptedTermsAt: string | null;
     // só a faixa etária é guardada (nunca a data de nascimento); fica apenas neste aparelho

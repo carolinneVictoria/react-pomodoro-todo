@@ -27,6 +27,8 @@
             </intent-filter>
         </activity>
 
+        <receiver android:name=".TimerAlarmReceiver" android:exported="false" />
+
         <!-- ID do APP no AdMob (não é o ID do bloco de anúncios). Hoje: ID de teste do Google. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"

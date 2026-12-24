@@ -2,6 +2,13 @@
 // (android/app/build.gradle), e escreva as novidades pensando no usuário.
 export const RELEASES = [
     {
+        version: 4,
+        notes: [
+            "Personalize seu tomatinho com acessórios, cores e expressões",
+            "Alarme contínuo quando o tempo acaba",
+        ],
+    },
+    {
         version: 3,
         notes: [
             "Dê um nome ao seu tomatinho",

@@ -18,7 +18,7 @@ const TICK_MS = 250;
 // O estado guarda o instante final (endsAt) em vez de decrementar segundos:
 // se a aba/tela ficar suspensa, o tempo restante é recalculado pelo relógio.
 const TimerProvider = ({ children }: { children: ReactNode }) => {
-    const { durations, cyclesUntilLong, autoStart, sound, vibration, petName, reminders } = useSettings();
+    const { durations, cyclesUntilLong, autoStart, sound, vibration, petName, reminders, alarm } = useSettings();
 
     const [saved] = useState(loadTimerState);
     const { isPro } = usePro();
@@ -157,6 +157,7 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
                         end: endMessage(nextMode, petName),
                         invite: reminders ? { at: nextEnd + INVITE_DELAY_MS, ...inviteMessage(nextMode, petName) } : undefined,
                         stage: stageIndex(totalRef.current),
+                        alarm,
                     });
                 }
             } else {
@@ -174,7 +175,7 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
             clearInterval(id);
             document.removeEventListener("visibilitychange", tick);
         };
-    }, [endsAt, countsReady, mode, cycle, cyclesUntilLong, autoStart, modes, totalSeconds, play, doneHaptic, petName, reminders]);
+    }, [endsAt, countsReady, mode, cycle, cyclesUntilLong, autoStart, modes, totalSeconds, play, doneHaptic, petName, reminders, alarm]);
 
     const secondsLeft = isRunning
         ? Math.max(0, Math.ceil((endsAt - now) / 1000))
@@ -208,24 +209,29 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
                 end: endMessage(mode, petName),
                 invite: reminders ? { at: end + INVITE_DELAY_MS, ...inviteMessage(mode, petName) } : undefined,
                 stage: stageIndex(totalRef.current),
+                alarm,
             });
         }
-    }, [endsAt, remainingMs, mode, play, tapHaptic, petName, reminders]);
+    }, [endsAt, remainingMs, mode, play, tapHaptic, petName, reminders, alarm]);
 
-    // permissão concedida com o cronômetro já rodando: agenda o aviso desta fase
+    // permissão concedida ou alarme alterado com o cronômetro rodando: reagenda o aviso desta fase
     const prevNotif = useRef(notifStatus);
+    const prevAlarm = useRef(alarm);
     useEffect(() => {
         const was = prevNotif.current;
+        const alarmChanged = prevAlarm.current !== alarm;
+        prevAlarm.current = alarm;
         prevNotif.current = notifStatus;
-        if (was === "granted" || notifStatus !== "granted" || endsAt === null || endsAt <= Date.now()) return;
+        if ((was === "granted" && !alarmChanged) || notifStatus !== "granted" || endsAt === null || endsAt <= Date.now()) return;
         void scheduleTimerEnd({
             endsAt,
             endingMode: mode,
             end: endMessage(mode, petName),
             invite: reminders ? { at: endsAt + INVITE_DELAY_MS, ...inviteMessage(mode, petName) } : undefined,
             stage: stageIndex(totalRef.current),
+            alarm,
         });
-    }, [notifStatus, endsAt, mode, petName, reminders]);
+    }, [notifStatus, endsAt, mode, petName, reminders, alarm]);
 
     // botões da notificação ("Iniciar descanso", "Pular descanso", "Iniciar pomodoro")
     const pendingAction = useRef<"start" | "skip_break" | null>(null);
