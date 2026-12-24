@@ -95,10 +95,16 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
         pauseAudio.current.volume = 0.3;
     }, []);
 
-    const play = useCallback((audio: HTMLAudioElement | null) => {
+    const play = useCallback((audio: HTMLAudioElement | null, times = 1) => {
         if (!audio || !sound) return;
-        audio.currentTime = 0;
-        void audio.play().catch(() => { /* autoplay bloqueado */ });
+        const start = () => {
+            audio.currentTime = 0;
+            void audio.play().catch(() => { /* autoplay bloqueado */ });
+        };
+        let left = times - 1;
+        // substitui o handler anterior: um novo toque interrompe a repetição
+        audio.onended = () => { if (left-- > 0) start(); };
+        start();
     }, [sound]);
 
     const tapHaptic = useCallback(() => { if (vibration) hapticTap(); }, [vibration]);
@@ -157,7 +163,7 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
                 setEndsAt(null);
                 setRemainingMs(nextMs);
             }
-            play(pauseAudio.current);
+            play(playAudio.current, 3);
             doneHaptic();
         };
 
