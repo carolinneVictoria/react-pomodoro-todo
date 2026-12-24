@@ -3,6 +3,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { StatusBar, Style } from "@capacitor/status-bar";
 import { SplashScreen } from "@capacitor/splash-screen";
+import { cancelWebNotice, scheduleWebNotice } from "./webNotifications";
 import type { PomodoroMode } from "../components/Timer/Timer";
 
 export const isNative = Capacitor.isNativePlatform();
@@ -78,14 +79,18 @@ type ScheduleOptions = {
 
 // Agenda o aviso de fim de fase e, opcionalmente, um convite para continuar caso nada seja iniciado.
 export async function scheduleTimerEnd({ endsAt, endingMode, end, invite }: ScheduleOptions) {
-    if (!isNative) return;
+    if (!isNative) {
+        scheduleWebNotice({ tag: "end", ...end, at: endsAt });
+        if (invite) scheduleWebNotice({ tag: "invite", ...invite });
+        else cancelWebNotice("invite");
+        return;
+    }
     try {
         if (!(await hasNotificationPermission())) return;
         const common = {
             actionTypeId: endingMode === "pomodoro" ? ACTIONS_AFTER_FOCUS : ACTIONS_AFTER_BREAK,
             smallIcon: "ic_stat_notification",
             iconColor: "#cc4552",
-            isExactNotification: false, // alarme inexato: dispensa a permissão "Alarmes e lembretes"
         };
         await LocalNotifications.cancel({ notifications: [{ id: TIMER_NOTIFICATION_ID }, { id: INVITE_NOTIFICATION_ID }] });
         await TimerNotification.show({ title: RUNNING_TITLE[endingMode], body: "Toque para abrir o Tomatinho", endsAt, color: themeAccent() }).catch(() => {});
@@ -96,6 +101,7 @@ export async function scheduleTimerEnd({ endsAt, endingMode, end, invite }: Sche
                     ...end,
                     ...common,
                     channelId: TIMER_CHANNEL,
+                    isExactNotification: true,
                     schedule: { at: new Date(endsAt), allowWhileIdle: true },
                 },
                 ...(invite ? [{
@@ -104,6 +110,7 @@ export async function scheduleTimerEnd({ endsAt, endingMode, end, invite }: Sche
                     body: invite.body,
                     ...common,
                     channelId: INVITE_CHANNEL,
+                    isExactNotification: false,
                     schedule: { at: new Date(invite.at), allowWhileIdle: true },
                 }] : []),
             ],
@@ -121,7 +128,11 @@ export function onNotificationAction(callback: (actionId: string) => void) {
 }
 
 export async function cancelTimerEnd() {
-    if (!isNative) return;
+    if (!isNative) {
+        cancelWebNotice("end");
+        cancelWebNotice("invite");
+        return;
+    }
     await TimerNotification.hide().catch(() => {});
     await LocalNotifications.cancel({
         notifications: [{ id: TIMER_NOTIFICATION_ID }, { id: INVITE_NOTIFICATION_ID }],
@@ -130,7 +141,10 @@ export async function cancelTimerEnd() {
 
 // Cancela só o convite (ex.: o usuário voltou ao app)
 export async function cancelInvite() {
-    if (!isNative) return;
+    if (!isNative) {
+        cancelWebNotice("invite");
+        return;
+    }
     await LocalNotifications.cancel({ notifications: [{ id: INVITE_NOTIFICATION_ID }] }).catch(() => {});
 }
 
