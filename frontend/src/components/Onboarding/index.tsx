@@ -2,6 +2,8 @@ import { useState } from "react";
 import styles from "./onboarding.module.css";
 import type { AgeGroup } from "../../data";
 import { PRIVACY_URL, TERMS_URL } from "../../lib/legal";
+import { PetPortrait } from "../Pet";
+import { PET_NAME_MAX } from "../../lib/pet";
 
 const SLIDES = [
     { icon: "🍅", title: "Foque no que importa", text: "Ciclos de foco e descanso no método Pomodoro, com aviso quando o tempo acabar." },
@@ -12,7 +14,7 @@ const SLIDES = [
 type Props = {
     blocked: boolean;
     onUnderAge: () => void;
-    onFinish: (ageGroup: Exclude<AgeGroup, "under13">) => void;
+    onFinish: (ageGroup: Exclude<AgeGroup, "under13">, petName: string) => void;
 };
 
 const AGE_OPTIONS: { key: AgeGroup; label: string }[] = [
@@ -26,7 +28,9 @@ export const Onboarding = ({ blocked, onUnderAge, onFinish }: Props) => {
     const [accepted, setAccepted] = useState(false);
     const [age, setAge] = useState<Exclude<AgeGroup, "under13"> | null>(null);
     const ageStep = step === SLIDES.length;
-    const last = step === SLIDES.length + 1;
+    const nameStep = step === SLIDES.length + 1;
+    const last = step === SLIDES.length + 2;
+    const [petName, setPetName] = useState("");
 
     if (blocked) {
         return (
@@ -42,7 +46,7 @@ export const Onboarding = ({ blocked, onUnderAge, onFinish }: Props) => {
 
     return (
         <div className={styles.screen} role="dialog" aria-modal="true" aria-label="Boas-vindas">
-            {!last && !ageStep && (
+            {!last && !ageStep && !nameStep && (
                 <button type="button" className={styles.skip} onClick={() => setStep(SLIDES.length)}>
                     Pular
                 </button>
@@ -69,6 +73,23 @@ export const Onboarding = ({ blocked, onUnderAge, onFinish }: Props) => {
                                 </button>
                             ))}
                         </div>
+                    </>
+                ) : nameStep ? (
+                    <>
+                        <PetPortrait stage={0} size={150} />
+                        <h1>Como vai se chamar o seu tomatinho?</h1>
+                        <p>Ele cresce a cada pomodoro que você concluir.</p>
+                        <input
+                            type="text"
+                            className={styles.nameInput}
+                            maxLength={PET_NAME_MAX}
+                            placeholder="Tomatinho"
+                            aria-label="Nome do seu tomatinho (opcional)"
+                            enterKeyHint="next"
+                            value={petName}
+                            onChange={(e) => setPetName(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Enter") setStep(step + 1); }}
+                        />
                     </>
                 ) : !last ? (
                     <>
@@ -102,7 +123,7 @@ export const Onboarding = ({ blocked, onUnderAge, onFinish }: Props) => {
 
             <div className={styles.footer}>
                 <div className={styles.dots} aria-hidden>
-                    {Array.from({ length: SLIDES.length + 2 }, (_, i) => (
+                    {Array.from({ length: SLIDES.length + 3 }, (_, i) => (
                         <span key={i} className={i === step ? styles.dotOn : styles.dot} />
                     ))}
                 </div>
@@ -111,7 +132,7 @@ export const Onboarding = ({ blocked, onUnderAge, onFinish }: Props) => {
                         type="button"
                         className={styles.primary}
                         disabled={!accepted || !age}
-                        onClick={() => age && onFinish(age)}
+                        onClick={() => age && onFinish(age, petName.trim())}
                     >
                         Começar
                     </button>

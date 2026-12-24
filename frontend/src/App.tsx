@@ -40,7 +40,7 @@ function App() {
       return !c;
     });
   };
-  const { durations, userName, onboarded, ageGroup, theme, keepAwake, update } = useSettings();
+  const { durations, userName, petName, onboarded, ageGroup, theme, keepAwake, update } = useSettings();
 
   const timer = useTimer();
   const { isPro } = usePro();
@@ -168,7 +168,7 @@ function App() {
 
           <div className={`view viewSettings ${view === "account" ? "viewActive" : ""}`}>
             <Card>
-              <AccountSettings userName={userName} onSave={(n) => update({ userName: n })} />
+              <AccountSettings userName={userName} petName={petName} onSave={(names) => update(names)} />
               <hr className="sectionDivider" />
               <CloudAccount />
             </Card>
@@ -189,8 +189,8 @@ function App() {
         <Onboarding
           blocked={ageGroup === "under13"}
           onUnderAge={() => update({ ageGroup: "under13" })}
-          onFinish={(group) =>
-            update({ onboarded: true, ageGroup: group, acceptedTermsAt: new Date().toISOString() })
+          onFinish={(group, petName) =>
+            update({ onboarded: true, ageGroup: group, petName, acceptedTermsAt: new Date().toISOString() })
           }
         />
       )}

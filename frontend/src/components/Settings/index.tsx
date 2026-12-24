@@ -12,6 +12,7 @@ import { isNative } from "../../lib/native";
 import { keepAwakeSupported } from "../../lib/keepAwake";
 import { webNotificationsSupported } from "../../lib/webNotifications";
 import { requestNotificationPermission, useNotificationPermission } from "../../lib/notificationPermission";
+import { DEFAULT_PET_NAME, PET_NAME_MAX } from "../../lib/pet";
 import { setThemePreview, useThemePreview } from "../../lib/themePreview";
 import { POMODORO_MODES, type Durations, type PomodoroMode } from "../Timer/Timer";
 
@@ -77,18 +78,28 @@ export const TimeSettings = ({ durations, onSave }: TimeProps) => {
     );
 };
 
-type AccountProps = { userName: string; onSave: (name: string) => void };
+type AccountProps = {
+    userName: string;
+    petName: string;
+    onSave: (names: { userName: string; petName: string }) => void;
+};
 
-export const AccountSettings = ({ userName, onSave }: AccountProps) => {
-    const [name, setName] = useState(userName);
+export const AccountSettings = ({ userName, petName, onSave }: AccountProps) => {
+    // null = sem edição: acompanha o valor salvo (o nome do bichinho pode chegar do onboarding)
+    const [nameDraft, setNameDraft] = useState<string | null>(null);
+    const [petDraft, setPetDraft] = useState<string | null>(null);
     const [saved, setSaved] = useState(false);
+    const name = nameDraft ?? userName;
+    const pet = petDraft ?? petName;
 
     return (
         <form
             className={styles.form}
             onSubmit={(e) => {
                 e.preventDefault();
-                onSave(name.trim());
+                onSave({ userName: name.trim(), petName: pet.trim() });
+                setNameDraft(null);
+                setPetDraft(null);
                 setSaved(true);
             }}
         >
@@ -102,7 +113,20 @@ export const AccountSettings = ({ userName, onSave }: AccountProps) => {
                     value={name}
                     onChange={(e) => {
                         setSaved(false);
-                        setName(e.target.value);
+                        setNameDraft(e.target.value);
+                    }}
+                />
+            </label>
+            <label>
+                Nome do seu tomatinho
+                <input
+                    type="text"
+                    maxLength={PET_NAME_MAX}
+                    placeholder={DEFAULT_PET_NAME}
+                    value={pet}
+                    onChange={(e) => {
+                        setSaved(false);
+                        setPetDraft(e.target.value);
                     }}
                 />
             </label>
