@@ -251,6 +251,10 @@ main {
 }
 
 @media (max-width: 768px) {
+  :root {
+    --nav-h: 64px;
+  }
+
   .view {
     display: none;
   }
@@ -262,7 +266,7 @@ main {
   /* espaço para a app bar fixa e para o botão flutuante */
   main.appContainer {
     padding-top: calc(64px + env(safe-area-inset-top));
-    padding-bottom: calc(84px + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+    padding-bottom: calc(84px + var(--nav-h, 0px) + var(--banner-h, 0px) + env(safe-area-inset-bottom));
   }
 
   /* o título grande vira a app bar no mobile */
@@ -278,7 +282,7 @@ main {
   .adicionarTarefa {
     position: fixed;
     right: 20px;
-    bottom: calc(20px + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+    bottom: calc(16px + var(--nav-h, 0px) + var(--banner-h, 0px) + env(safe-area-inset-bottom));
     width: 52px;
     height: 52px;
     font-size: 1.875rem;

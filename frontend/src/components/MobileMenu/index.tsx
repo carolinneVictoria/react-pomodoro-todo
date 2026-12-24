@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from "react";
 import styles from "./mobilemenu.module.css";
+import { ITEMS, SHORT_LABEL, type View } from "./items";
+
+export type { View };
 
 const DESKTOP = "(min-width: 769px)";
 const subscribeDesktop = (cb: () => void) => {
@@ -8,20 +11,6 @@ const subscribeDesktop = (cb: () => void) => {
     return () => mq.removeEventListener("change", cb);
 };
 const isDesktopNow = () => window.matchMedia(DESKTOP).matches;
-
-export type View = "timer" | "todo" | "stats" | "pet" | "time" | "prefs" | "account" | "privacy" | "pro";
-
-const ITEMS: { key: View; icon: string; label: string }[] = [
-    { key: "timer", icon: "⏱️", label: "Cronômetro" },
-    { key: "todo", icon: "📝", label: "Lista To-Do" },
-    { key: "pet", icon: "🌱", label: "Meu Tomatinho" },
-    { key: "stats", icon: "📊", label: "Estatísticas" },
-    { key: "pro", icon: "⭐", label: "Tomatinho Pro" },
-    { key: "time", icon: "⚙️", label: "Configurações de tempo" },
-    { key: "prefs", icon: "🎛️", label: "Preferências" },
-    { key: "account", icon: "👤", label: "Configurações de conta" },
-    { key: "privacy", icon: "🔒", label: "Privacidade e dados" },
-];
 
 type Props = {
     open: boolean;
@@ -82,7 +71,7 @@ export const MobileMenu = ({ open, view, onOpen, onClose, onSelect, userName, co
                 </button>
             </div>
             <ul>
-                {ITEMS.map((item) => (
+                {ITEMS.filter((item) => desktop || !(item.key in SHORT_LABEL)).map((item) => (
                     <li key={item.key}>
                         <button
                             type="button"
