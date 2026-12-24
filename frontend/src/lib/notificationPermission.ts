@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { isNative } from "./native";
+import { webNotificationsSupported } from "./webNotifications";
 
 export type NotificationStatus = "granted" | "denied" | "prompt";
 
@@ -30,6 +31,10 @@ const toStatus = (display: string): NotificationStatus =>
     display === "granted" ? "granted" : display === "denied" ? "denied" : "prompt";
 
 export async function refreshNotificationStatus() {
+    if (!isNative) {
+        if (webNotificationsSupported) setState({ status: toStatus(Notification.permission) });
+        return;
+    }
     try {
         const { display } = await LocalNotifications.checkPermissions();
         setState({ status: toStatus(display) });
@@ -52,7 +57,10 @@ export function initNotificationPermission() {
 // Pede a permissão do sistema (o Android só mostra o aviso se ainda não foi recusado de vez)
 export async function requestNotificationPermission(): Promise<boolean> {
     try {
-        const { display } = await LocalNotifications.requestPermissions();
+        if (!isNative && !webNotificationsSupported) return false;
+        const display = isNative
+            ? (await LocalNotifications.requestPermissions()).display
+            : await Notification.requestPermission();
         setState({ status: toStatus(display) });
         return display === "granted";
     } catch {
@@ -62,7 +70,7 @@ export async function requestNotificationPermission(): Promise<boolean> {
 
 // Ao iniciar o cronômetro: explica o motivo antes do pedido do sistema (uma única vez)
 export function explainNotificationsIfNeeded() {
-    if (!isNative || state.status !== "prompt") return;
+    if ((!isNative && !webNotificationsSupported) || state.status !== "prompt") return;
     if (localStorage.getItem(EXPLAINED_KEY)) return;
     setState({ promptOpen: true });
 }
