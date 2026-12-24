@@ -36,6 +36,7 @@ const TodoProvider = ({ children }: TodoProps) => {
 
     const [showDialog, setShowDialog] = useState(false);
     const [selectedTodo, setSelectedTodo] = useState<Todo | null>(null);
+    const [lastDeletedId, setLastDeletedId] = useState<string | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -104,7 +105,15 @@ const TodoProvider = ({ children }: TodoProps) => {
 
     const deleteTodo = (id: string) => {
         touch(id, () => ({ deletedAt: new Date().toISOString() }));
+        setLastDeletedId(id);
     };
+
+    const undoDelete = () => {
+        if (lastDeletedId) touch(lastDeletedId, () => ({ deletedAt: null }));
+        setLastDeletedId(null);
+    };
+
+    const dismissUndo = useCallback(() => setLastDeletedId(null), []);
 
     const toggleTodoCompleted = (id: string) => {
         const now = new Date().toISOString();
@@ -144,6 +153,9 @@ const TodoProvider = ({ children }: TodoProps) => {
             addTodo,
             toggleTodoCompleted,
             deleteTodo,
+            lastDeletedId,
+            undoDelete,
+            dismissUndo,
             showDialog,
             openFormTodoDialog,
             closeFormTodoDialog,

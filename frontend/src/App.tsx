@@ -17,6 +17,7 @@ import { Onboarding } from "./components/Onboarding";
 import { useSettings } from "./hooks/useSettings";
 import { useAds } from "./hooks/useAds";
 import { useBackButton } from "./hooks/useBackButton";
+import { UndoToast } from "./components/UndoToast";
 import { useTimer } from "./hooks/useTimer";
 import TodoContext from "./components/TodoProvider/TodoContext";
 
@@ -170,6 +171,7 @@ function App() {
           </div>
         </section>
       </main>
+      <UndoToast />
       <EvolutionDialog />
       <NotificationPrompt />
       {!onboarded && (

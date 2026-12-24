@@ -1,0 +1,42 @@
+.region {
+    position: fixed;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    z-index: 35;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 10px 8px 18px;
+    background: var(--color-fill);
+    color: var(--color-on-fill);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-lift);
+    font-size: 0.875rem;
+    font-weight: 700;
+    pointer-events: auto;
+}
+
+.toast button {
+    min-height: 36px;
+    padding: 6px 14px;
+    background: var(--color-bg-card);
+    color: var(--color-primary);
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .region {
+        /* deixa o botão flutuante livre */
+        right: 84px;
+        bottom: calc(16px + var(--nav-h, 0px) + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+    }
+}

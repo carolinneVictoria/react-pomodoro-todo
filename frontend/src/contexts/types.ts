@@ -24,6 +24,9 @@ export type TodoContextType = {
     addTodo: (formData: FormData) => void;
     editTodo: (formData: FormData) => void;
     deleteTodo: (id: string) => void;
+    lastDeletedId: string | null;
+    undoDelete: () => void;
+    dismissUndo: () => void;
     toggleTodoCompleted: (id: string) => void;
     showDialog: boolean;
     openFormTodoDialog: (todo?: Todo) => void;
