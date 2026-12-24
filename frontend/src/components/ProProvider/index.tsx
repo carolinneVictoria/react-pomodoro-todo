@@ -7,8 +7,9 @@ import {
 import { isNative } from "../../lib/native";
 import { Paywall } from "../Paywall";
 
-// build de testers: libera todas as funcionalidades Pro sem compra (VITE_UNLOCK_ALL=true)
-const unlockAll = import.meta.env.VITE_UNLOCK_ALL === "true";
+// libera todas as funcionalidades Pro sem compra: na web publicada (não há venda por lá)
+// e em builds de testers (VITE_UNLOCK_ALL=true)
+const unlockAll = import.meta.env.VITE_UNLOCK_ALL === "true" || (!isNative && import.meta.env.PROD);
 const configured = isNative && !!import.meta.env.VITE_REVENUECAT_ANDROID_KEY;
 
 const ProProvider = ({ children }: { children: ReactNode }) => {
