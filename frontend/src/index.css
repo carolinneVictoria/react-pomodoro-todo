@@ -274,8 +274,9 @@ main {
     display: none;
   }
 
+  /* só opacidade: transform na view prenderia o botão flutuante (position: fixed) durante a animação */
   .view.viewActive {
-    animation: viewIn 0.25s ease-out;
+    animation: viewFade 0.25s ease-out;
   }
 
   /* botão de adicionar tarefa vira FAB */
@@ -330,6 +331,12 @@ main {
     max-width: 620px;
     margin: 0 auto;
     animation: viewIn 0.25s ease-out;
+  }
+}
+
+@keyframes viewFade {
+  from {
+    opacity: 0;
   }
 }
 
