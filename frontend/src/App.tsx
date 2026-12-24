@@ -52,6 +52,12 @@ function App() {
     if (view !== "prefs") setThemePreview(null);
   }, [view]);
   useAds(onboarded && ageGroup !== "under13" && !isPro, ageGroup, view === "timer" && timer.isRunning);
+
+  useEffect(() => {
+    const label = timer.mode === "pomodoro" ? "Foco" : "Descanso";
+    document.title = timer.isRunning ? `${timer.formattedTime} · ${label}` : "Tomatinho";
+  }, [timer.isRunning, timer.formattedTime, timer.mode]);
+
   useBackButton({
     onboarded,
     menuOpen,
