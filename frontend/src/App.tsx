@@ -16,6 +16,7 @@ import { Privacy } from "./components/Privacy";
 import { Onboarding } from "./components/Onboarding";
 import { useSettings } from "./hooks/useSettings";
 import { useAds } from "./hooks/useAds";
+import { useBackButton } from "./hooks/useBackButton";
 import { useTimer } from "./hooks/useTimer";
 import TodoContext from "./components/TodoProvider/TodoContext";
 
@@ -50,6 +51,13 @@ function App() {
     if (view !== "prefs") setThemePreview(null);
   }, [view]);
   useAds(onboarded && ageGroup !== "under13" && !isPro, ageGroup, view === "timer" && timer.isRunning);
+  useBackButton({
+    onboarded,
+    menuOpen,
+    closeMenu: () => setMenuOpen(false),
+    atHome: view === "timer",
+    goHome: () => setView("timer"),
+  });
 
   const { addTodo, showDialog, openFormTodoDialog, closeFormTodoDialog, selectedTodo, editTodo } = context;
 
