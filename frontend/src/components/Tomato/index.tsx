@@ -4,7 +4,7 @@ import type { PomodoroMode } from '../Timer/Timer';
 import { PetBody } from '../Pet';
 import { useSettings } from '../../hooks/useSettings';
 import { hapticTap } from '../../lib/native';
-import { STAGES, petDisplayName } from '../../lib/pet';
+import { petDisplayName } from '../../lib/pet';
 
 type TomatoProps = {
     time: string;
@@ -15,8 +15,8 @@ type TomatoProps = {
     stage?: number;
 };
 
-// anel maior que o corpo (r≈96) para o cabo e as folhas não ficarem colados nele
-const RADIUS = 134;
+// anel grande o bastante para o bichinho em cima e o tempo embaixo, sem sobrepor
+const RADIUS = 142;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const MODE_LABEL: Record<PomodoroMode, string> = {
@@ -53,7 +53,7 @@ export const Tomato = ({ time, mode, secondsLeft, totalSeconds, isRunning = fals
 
     return (
         <div
-            className={`${styles.tomatoWrapper} ${styles[mode]} ${isRunning ? styles.running : ''} ${stage <= 2 ? styles.small : ''} ${stage === 3 || stage === 4 ? styles.light : ''}`}
+            className={`${styles.tomatoWrapper} ${styles[mode]} ${isRunning ? styles.running : ''}`}
             role="timer"
             aria-label={`${MODE_LABEL[mode]}: ${time}`}
         >
@@ -69,13 +69,10 @@ export const Tomato = ({ time, mode, secondsLeft, totalSeconds, isRunning = fals
                     transform="rotate(-90 140 140)"
                 />
                 <g className={styles.body}>
-                  {/* leva o centro do fruto (140,150) para o centro do anel (140,140) */}
-                  <g transform="translate(140 140) scale(0.96) translate(-140 -150)">
-                    {/* bichinhos pequenos sobem para o tempo ficar embaixo, sem cobrir o rosto */}
-                    <g transform={STAGES[stage].lift ? `translate(0 -${STAGES[stage].lift})` : undefined}>
-                        <g key={pets} className={pets > 0 ? styles.petted : undefined}>
-                            <PetBody stage={stage} happy={happy} />
-                        </g>
+                  {/* leva o centro do fruto (140,150) para a parte de cima do anel (140,110) */}
+                  <g transform="translate(140 110) scale(0.7) translate(-140 -150)">
+                    <g key={pets} className={pets > 0 ? styles.petted : undefined}>
+                        <PetBody stage={stage} happy={happy} />
                     </g>
                   </g>
                 </g>

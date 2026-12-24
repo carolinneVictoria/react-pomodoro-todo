@@ -1,7 +1,7 @@
 .tomatoWrapper {
     --mode-color: var(--mode-pomodoro);
     position: relative;
-    width: min(310px, 80vw);
+    width: min(300px, 92%);
     aspect-ratio: 1;
 }
 
@@ -30,7 +30,7 @@
 }
 
 .body {
-    transform-origin: 140px 140px;
+    transform-origin: 140px 110px;
 }
 
 .running .body {
@@ -42,52 +42,38 @@
     50% { transform: scale(1.03); }
 }
 
-/* contagem: branco só em 24px+ sobre o corpo do tomatinho */
+/* contagem e etiqueta ficam abaixo do bichinho, dentro do anel */
 .span {
     position: absolute;
     left: 50%;
-    top: 52%;
+    top: 74%;
     transform: translate(-50%, -50%);
     font-family: var(--font-display);
-    font-size: clamp(2.25rem, 17vw, 3.375rem);
+    font-size: clamp(2rem, 12vw, 3rem);
     line-height: 1;
     font-weight: 600;
-    color: #fff;
-    text-shadow: 0 2px 6px color-mix(in srgb, var(--color-fill) 30%, transparent);
+    color: var(--color-title);
     font-variant-numeric: tabular-nums;
 }
 
 .label {
     position: absolute;
     left: 50%;
-    top: 62%;
+    top: 83%;
     transform: translateX(-50%);
     padding: 4px 12px;
     font-size: 0.8125rem;
     line-height: 1rem;
     font-weight: 800;
-    color: var(--color-fill);
-    background: #fff;
-    border-radius: var(--radius-pill);
-}
-
-/* bichinho pequeno: o tempo passa a ser escuro com contorno claro para ler sobre o corpo e o fundo */
-.small .span {
-    top: 71%;
-    color: var(--color-fill-hover);
-    text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 0 2px #fff;
-}
-
-.small .label {
-    top: 81%;
     color: #fff;
     background: var(--mode-color);
+    border-radius: var(--radius-pill);
 }
 
 /* carinho */
 .petButton {
     position: absolute;
-    inset: 17%;
+    inset: 8% 22% 36%;
     border-radius: 50%;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -121,7 +107,7 @@
 .heart {
     position: absolute;
     left: 50%;
-    top: 30%;
+    top: 22%;
     margin-left: -0.5em;
     font-size: 1.5rem;
     line-height: 1;
@@ -135,15 +121,4 @@
     0%   { opacity: 0; transform: translate(var(--hx), 20px) scale(0.5); }
     20%  { opacity: 1; }
     100% { opacity: 0; transform: translate(calc(var(--hx) * 1.4), -70px) scale(1.2); }
-}
-
-/* corpo verde/alaranjado (claro): texto escuro para manter o contraste */
-.light .span {
-    color: var(--color-fill-hover);
-    text-shadow: 0 0 4px rgba(255, 255, 255, 0.9), 0 0 8px rgba(255, 255, 255, 0.7);
-}
-
-.light .label {
-    color: #fff;
-    background: var(--color-fill);
 }
