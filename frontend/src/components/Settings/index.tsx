@@ -7,6 +7,7 @@ import { usePro } from "../../hooks/usePro";
 import type { ThemeId } from "../../data";
 import { Select } from "../Select";
 import { isNative } from "../../lib/native";
+import { webNotificationsSupported } from "../../lib/webNotifications";
 import { requestNotificationPermission, useNotificationPermission } from "../../lib/notificationPermission";
 import { setThemePreview, useThemePreview } from "../../lib/themePreview";
 import { POMODORO_MODES, type Durations, type PomodoroMode } from "../Timer/Timer";
@@ -102,15 +103,16 @@ const NotificationsStatus = () => {
     const { status } = useNotificationPermission();
 
     if (status === "granted") {
-        return <p className={styles.ok}>🔔 Notificações ativadas. Você será avisado quando o tempo acabar.</p>;
+        return <p className={styles.ok}>🔔 Notificações ativadas. Você será avisado quando o tempo acabar{isNative ? "" : " (mantenha a aba aberta)"}.</p>;
     }
     if (status === "denied") {
         return (
             <div className={styles.warn} role="status">
                 <strong>🔕 Notificações bloqueadas</strong>
                 <p>
-                    Sem elas, você não será avisado quando o tempo acabar com o app fechado. Para ativar: Configurações do
-                    Android → Apps → Tomatinho → Notificações.
+                    {isNative
+                        ? "Sem elas, você não será avisado quando o tempo acabar com o app fechado. Para ativar: Configurações do Android → Apps → Tomatinho → Notificações."
+                        : "Sem elas, você não será avisado quando o tempo acabar. Para ativar, libere as notificações nas permissões do site, no navegador."}
                 </p>
             </div>
         );
@@ -118,7 +120,7 @@ const NotificationsStatus = () => {
     return (
         <div className={styles.warn} role="status">
             <strong>🔕 Notificações desativadas</strong>
-            <p>Sem notificações, você não será avisado quando o tempo acabar com o app fechado.</p>
+            <p>Sem notificações, você não será avisado quando o tempo acabar{isNative ? " com o app fechado" : ""}.</p>
             <button type="button" onClick={() => void requestNotificationPermission()}>Ativar notificações</button>
         </div>
     );
@@ -148,7 +150,7 @@ export const Preferences = () => {
         <div className={styles.form}>
             <h2>🎛️ Preferências</h2>
 
-            {(isNative || import.meta.env.DEV) && <NotificationsStatus />}
+            {(isNative || webNotificationsSupported) && <NotificationsStatus />}
 
             <label>
                 Pomodoros até o descanso longo
