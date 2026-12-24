@@ -66,6 +66,12 @@
     animation: selectIn 0.15s ease-out;
 }
 
+.listUp {
+    top: auto;
+    bottom: calc(100% - 20px); /* 20px: altura do rótulo acima do botão */
+    margin: 0 0 6px;
+}
+
 .option {
     display: flex;
     align-items: center;

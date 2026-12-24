@@ -16,6 +16,7 @@ export function Select<T extends string>({ label, value, options, onChange, name
     const id = useId();
     const root = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
+    const [openUp, setOpenUp] = useState(false);
     const selectedIndex = Math.max(0, options.findIndex((o) => o.value === value));
     const [activeIndex, setActiveIndex] = useState(selectedIndex);
 
@@ -30,6 +31,9 @@ export function Select<T extends string>({ label, value, options, onChange, name
 
     const show = () => {
         setActiveIndex(selectedIndex);
+        // na metade de baixo da tela a lista sobe, para não ficar atrás das barras do app e do aparelho
+        const box = root.current?.getBoundingClientRect();
+        setOpenUp(!!box && box.top + box.height / 2 > window.innerHeight / 2);
         setOpen(true);
     };
 
@@ -77,7 +81,7 @@ export function Select<T extends string>({ label, value, options, onChange, name
                 <span className={styles.chevron} aria-hidden>▼</span>
             </button>
             {open && (
-                <ul id={`${id}-list`} role="listbox" aria-labelledby={`${id}-label`} className={styles.list}>
+                <ul id={`${id}-list`} role="listbox" aria-labelledby={`${id}-label`} className={`${styles.list} ${openUp ? styles.listUp : ""}`}>
                     {options.map((o, i) => (
                         <li
                             key={o.value}
