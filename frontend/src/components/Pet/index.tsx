@@ -3,6 +3,7 @@ import styles from "./pet.module.css";
 import { STAGES } from "../../lib/pet";
 import { DEFAULT_LOOK, PALETTES, type PetLook } from "../../lib/petLook";
 import { FaceAccessory, HeadAccessory } from "./accessories";
+import { Scene } from "./scenes";
 
 const INK = "#6b2a45";
 
@@ -169,8 +170,19 @@ const Body = ({ stage, happy = false, look }: BodyProps & { look: PetLook }) => 
 };
 
 // Retrato independente do cronômetro (tela do bichinho e comemoração)
-export const PetPortrait = ({ stage, size = 180, look }: { stage: number; size?: number; look?: PetLook }) => (
-    <svg className={styles.portrait} viewBox="30 20 220 230" width={size} height={(size * 230) / 220} aria-hidden="true">
-        <PetBody stage={stage} look={look} />
-    </svg>
-);
+export const PetPortrait = ({ stage, size = 180, look = DEFAULT_LOOK }: { stage: number; size?: number; look?: PetLook }) => {
+    const clipId = `scene${useId().replace(/\W/g, "")}`;
+    return (
+        <svg className={styles.portrait} viewBox="30 20 220 230" width={size} height={(size * 230) / 220} aria-hidden="true">
+            {look.scene !== "none" && (
+                <g data-scene>
+                    <clipPath id={clipId}>
+                        <rect x="30" y="20" width="220" height="230" rx="28" />
+                    </clipPath>
+                    <g clipPath={`url(#${clipId})`}><Scene id={look.scene} /></g>
+                </g>
+            )}
+            <PetBody stage={stage} look={look} />
+        </svg>
+    );
+};
