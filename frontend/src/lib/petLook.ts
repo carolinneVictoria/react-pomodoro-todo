@@ -3,6 +3,7 @@ export type PetLook = {
     face: "none" | "glasses" | "mustache" | "sunglasses";
     palette: "classic" | "peach" | "lavender" | "autumn";
     expression: "default" | "wink" | "sleepy" | "determined";
+    scene: "none" | "garden" | "living" | "bedroom" | "beach";
 };
 export type LookCategory = keyof PetLook;
 
@@ -10,7 +11,7 @@ type Unlock = "free" | "pro" | { pomodoros: number };
 export type LookItem = { [C in LookCategory]: { category: C; id: PetLook[C]; name: string; unlock: Unlock } }[LookCategory];
 export type LookContext = { isPro: boolean; total: number };
 
-export const DEFAULT_LOOK: PetLook = { head: "none", face: "none", palette: "classic", expression: "default" };
+export const DEFAULT_LOOK: PetLook = { head: "none", face: "none", palette: "classic", expression: "default", scene: "none" };
 
 // As conquistas usam os mesmos limites de STAGES (lib/pet.ts): cada evolução libera um item.
 export const LOOK_ITEMS: LookItem[] = [
@@ -33,6 +34,11 @@ export const LOOK_ITEMS: LookItem[] = [
     { category: "expression", id: "wink", name: "Piscando", unlock: "free" },
     { category: "expression", id: "sleepy", name: "Sonolento", unlock: { pomodoros: 10 } },
     { category: "expression", id: "determined", name: "Determinado", unlock: "pro" },
+    { category: "scene", id: "none", name: "Nenhum", unlock: "free" },
+    { category: "scene", id: "garden", name: "Jardim", unlock: "free" },
+    { category: "scene", id: "living", name: "Sala", unlock: "free" },
+    { category: "scene", id: "bedroom", name: "Quarto", unlock: "free" },
+    { category: "scene", id: "beach", name: "Praia", unlock: "pro" },
 ];
 
 export const PALETTES: Record<PetLook["palette"], { leaf: string; stem: string; cheek: string; cheekHappy: string }> = {
@@ -56,3 +62,6 @@ export function resolveLook(look: PetLook, context: LookContext): PetLook {
 
 export const itemUnlockedAt = (total: number) =>
     LOOK_ITEMS.find(({ unlock }) => typeof unlock === "object" && unlock.pomodoros === total);
+
+// Área da foto 9:16 nas coordenadas do bichinho; o retrato mostra só o miolo (30 20 220 230)
+export const SCENE_VIEWBOX = { x: -4, y: -88, w: 288, h: 512 };
