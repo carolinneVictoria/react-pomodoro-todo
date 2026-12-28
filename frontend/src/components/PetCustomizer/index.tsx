@@ -11,6 +11,7 @@ const CATEGORIES: { key: LookCategory; label: string }[] = [
     { key: "face", label: "Rosto" },
     { key: "palette", label: "Cores" },
     { key: "expression", label: "Expressão" },
+    { key: "scene", label: "Cenário" },
 ];
 
 type Props = {
