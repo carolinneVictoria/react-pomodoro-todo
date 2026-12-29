@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import type { PetLook } from "./petLook";
-import { toAppearance, worldUrl } from "../components/Pomi/appearance";
+import { toAppearance, worldUrl } from "./pomi/appearance";
 
 // stories 9:16
 const WIDTH = 1080;
@@ -19,7 +19,7 @@ async function loadImage(src: string) {
 
 // retrato 3D desenhado fora da tela, em alta resolução
 async function renderPet(stage: number, look: PetLook) {
-    const { createPet } = await import("../components/Pomi/pomi.js");
+    const { createPet } = await import("./pomi/pomi.js");
     const host = document.createElement("div");
     const pet = createPet(host, { still: true, size: 900, appearance: toAppearance(stage, look) });
     return { canvas: host.querySelector("canvas")!, destroy: pet.destroy };

@@ -1,10 +1,7 @@
-import { useState } from "react";
 import styles from "./petcustomizer.module.css";
 import { PetPortrait } from "../Pomi/PetPortrait";
-import { usePro } from "../../hooks/usePro";
-import { usePetLook } from "../../hooks/usePetLook";
-import { useSettings } from "../../hooks/useSettings";
-import { DEFAULT_LOOK, LOOK_ITEMS, isUnlocked, withItem, type LookCategory, type LookItem } from "../../lib/petLook";
+import { usePetCustomizer } from "../../hooks/usePetCustomizer";
+import { LOOK_ITEMS, withItem, type LookCategory, type LookItem } from "../../lib/petLook";
 
 const CATEGORIES: { key: LookCategory; label: string }[] = [
     { key: "head", label: "Cabeça" },
@@ -22,20 +19,7 @@ type Props = {
 };
 
 export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
-    const { look, saved, context, apply } = usePetLook();
-    const { update } = useSettings();
-    const { openPaywall } = usePro();
-    const [category, setCategory] = useState<LookCategory>("head");
-
-    const shown = preview ? withItem(look, preview) : look;
-    const customized = CATEGORIES.some(({ key }) => saved[key] !== DEFAULT_LOOK[key]);
-    const missing = preview && typeof preview.unlock === "object" ? preview.unlock.pomodoros - context.total : 0;
-
-    const choose = (item: LookItem) => {
-        if (!isUnlocked(item, context)) return onPreview(item);
-        onPreview(null);
-        apply(item);
-    };
+    const { look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall } = usePetCustomizer(preview, onPreview);
 
     return (
         <section className={styles.customizer} aria-label="Personalizar">
@@ -63,7 +47,7 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
 
             <div className={styles.grid} role="radiogroup" aria-label={CATEGORIES.find((c) => c.key === category)?.label}>
                 {LOOK_ITEMS.filter((item) => item.category === category).map((item) => {
-                    const locked = !isUnlocked(item, context);
+                    const locked = isLocked(item);
                     const selected = shown[category] === item.id;
                     return (
                         <label key={item.id} className={styles.option}>
@@ -87,10 +71,7 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                 <button
                     type="button"
                     className={styles.reset}
-                    onClick={() => {
-                        onPreview(null);
-                        update({ petLook: DEFAULT_LOOK });
-                    }}
+                    onClick={reset}
                 >
                     Voltar ao visual original
                 </button>

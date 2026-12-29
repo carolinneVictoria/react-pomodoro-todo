@@ -1,4 +1,4 @@
-import { DEFAULT_LOOK, type LookCategory, type PetLook } from '../../lib/petLook';
+import { DEFAULT_LOOK, type LookCategory, type PetLook } from '../petLook';
 
 // a posição de cada id é o índice no catálogo do motor 3D (pomi.js)
 const ORDER: { [C in LookCategory]: PetLook[C][] } = {

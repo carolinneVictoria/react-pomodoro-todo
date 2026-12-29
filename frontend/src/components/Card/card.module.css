@@ -13,87 +13,6 @@
     box-shadow: var(--shadow-card);
 }
 
-/* Abas de modo: borda rose-500 (3:1); ativa em wine-700 com texto branco */
-.tabs {
-    display: flex;
-    gap: var(--space-2);
-    width: 100%;
-}
-
-.btnoption {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    padding: 10px var(--space-3);
-    background: var(--color-bg-card);
-    color: var(--color-primary);
-    border: 2px solid var(--color-control-border);
-    border-radius: var(--radius-md);
-    font-size: 0.8125rem;
-    line-height: 1rem;
-    font-weight: 800;
-    text-align: center;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
-}
-
-.btnoption svg {
-    flex-shrink: 0;
-}
-
-.btnoption:hover {
-    background: var(--color-bg-soft);
-}
-
-.btnoption.ativo {
-    background: var(--color-fill);
-    border-color: var(--color-fill);
-    color: var(--color-on-fill);
-}
-
-.btnoption:active {
-    transform: scale(0.97);
-}
-
-/* Bolinhas do ciclo */
-.cycleDots {
-    display: flex;
-    gap: var(--space-2);
-}
-
-.dot,
-.dotOn {
-    width: 12px;
-    height: 12px;
-    border-radius: var(--radius-pill);
-    border: 2px solid var(--color-control-border);
-}
-
-.dotOn {
-    background: var(--mode-pomodoro);
-    border-color: var(--mode-pomodoro);
-}
-
-.tomatoContainer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    flex: 1;
-}
-
-.message {
-    font-size: 1rem;
-    line-height: 1.5rem;
-    font-weight: 700;
-    color: var(--color-primary);
-    text-align: center;
-}
-
 .buttonGroup {
     display: flex;
     align-items: center;
@@ -302,14 +221,7 @@
         gap: var(--space-3);
     }
 
-    .btnoption {
-        flex-direction: column;
-        gap: var(--space-1);
-        padding: 8px var(--space-1);
-        font-size: 0.75rem;
-    }
-
-    .text h2 {
+        .text h2 {
         font-size: 1.25rem;
         line-height: 1.5rem;
     }
