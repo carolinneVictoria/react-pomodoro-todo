@@ -29,8 +29,8 @@
 }
 .plan.best {
     background: var(--honey);
-    color: #712c32;
-    border-color: #ef9b4e;
+    color: var(--on-selected);
+    border-color: var(--selected-edge);
     box-shadow: var(--gold-shadow);
 }
 .benefits,

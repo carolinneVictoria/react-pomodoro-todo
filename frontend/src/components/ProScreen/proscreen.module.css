@@ -23,7 +23,7 @@
 strong .badge {
     display: inline-block; white-space: nowrap;
     margin-left: 6px; padding: 1px 8px; font-size: 0.6875rem; font-weight: 700;
-    color: #fff; background: var(--color-fill); border-radius: var(--radius-pill);
+    color: var(--color-on-fill); background: var(--color-fill); border-radius: var(--radius-pill);
 }
 .cta, .secondary {
     min-height: 48px; padding: 12px 24px; text-align: center; border-radius: var(--radius-md); cursor: pointer;
@@ -52,7 +52,7 @@ strong .badge {
     border-radius: var(--radius-md);
 }
 .hero .emoji {
-    color: #733340;
+    color: var(--on-selected);
 }
 .list .icon {
     background: var(--cream-face);

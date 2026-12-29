@@ -54,7 +54,7 @@
 
 .checkbox:checked::before {
     content: "✓";
-    color: white;
+    color: var(--color-on-fill);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -203,8 +203,8 @@
 }
 .todoItem .btn.focusOn {
     background: var(--honey);
-    color: #712c32;
-    border-color: #ef9b4e;
+    color: var(--on-selected);
+    border-color: var(--selected-edge);
     box-shadow: var(--gold-shadow);
 }
 .todoItem {

@@ -118,7 +118,7 @@
     align-items: center;
     justify-content: center;
     background: var(--color-accent);
-    color: #fff;
+    color: var(--color-on-fill);
     border-radius: 999px;
     font-size: 1.0625rem;
     font-weight: 700;
@@ -189,8 +189,8 @@
 }
 .optionOn {
     background: var(--honey);
-    color: #712c32;
-    border-color: #ef9b4e;
+    color: var(--on-selected);
+    border-color: var(--selected-edge);
     box-shadow: var(--gold-shadow);
 }
 
@@ -213,7 +213,7 @@
 }
 .icon {
     color: var(--color-title);
-    filter: drop-shadow(0 5px 0 #8a401721);
+    filter: drop-shadow(0 5px 0 var(--soft-shadow));
 }
 .icon > svg {
     stroke-width: 1.35;

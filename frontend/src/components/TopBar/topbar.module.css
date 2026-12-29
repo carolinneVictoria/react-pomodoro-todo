@@ -29,7 +29,7 @@
 .actions { justify-self: end; display: flex; gap: 8px; }
 .round { position: relative; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .round[aria-current="page"] { border-color: var(--color-fill); }
-.round[data-playing="true"] { background: var(--butter); }
+.round[data-playing="true"] { background: var(--selected); }
 
 .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 620px; margin: 0 auto 16px; padding: 4px; background: var(--color-bg-soft); border-radius: var(--radius-lg); }
 .tabs button { min-height: 40px; padding: 6px 14px; font-size: 0.8125rem; font-weight: 800; color: var(--color-text-muted); border-radius: var(--radius-pill); cursor: pointer; }
@@ -76,7 +76,7 @@
 .logo svg {
     width: 30px;
     height: 30px;
-    color: #752f33;
+    color: var(--icon-ink);
 }
 .round {
     height: 44px;
@@ -95,12 +95,12 @@
     color: var(--color-on-fill);
 }
 .nav button[aria-current="page"] span {
-    color: #682639;
+    color: var(--icon-ink);
 }
 .round[data-playing="true"] {
     background: var(--honey);
     box-shadow: var(--gold-shadow);
-    color: #712c32;
+    color: var(--on-selected);
 }
 .tabs {
     gap: 10px;

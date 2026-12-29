@@ -1,55 +1,10 @@
 :root {
-  /* Pomyo Design System */
-  --cream: #fffafb;
-  --blush-100: #fff0f4;
-  --blush-200: #fbd5df;
-  --rose-500: #d46b8f;
-  --wine-700: #bd4d76;
-  --wine-900: #8a3556;
-  --ink-muted: #a2587a;
-  --tomato: #ea5d58;
-  --tomato-deep: #cc4552;
-  --tomato-shadow: color-mix(in srgb, var(--color-accent) 80%, black);
-  --leaf: #4aa564;
-  --leaf-soft: #a9e3b8;
-  --plum: #b565a0;
-  --butter: #ffd98a;
-
-  --color-primary: var(--wine-700);
-  --color-title: var(--wine-900);
-  --color-accent: var(--tomato-deep);
-  --color-accent-hover: #b83a47;
-  --color-bg-soft: var(--blush-100);
-  --color-bg-card: #ffffff;
-  --color-border: var(--blush-200);
-  --color-control-border: var(--rose-500);
-  --color-text-muted: var(--ink-muted);
-  --color-fill: var(--wine-700);
-  --color-fill-hover: var(--wine-900);
-  --color-on-fill: #ffffff;
-  --color-page: var(--cream);
-  --color-stripe: rgba(251, 213, 223, 0.5);
-  --color-glass: rgba(255, 255, 255, 0.82);
-  --color-card-mobile: #ffffff;
-  --color-veil: rgba(255, 255, 255, 0.6);
-  --icon-filter: none;
-  color-scheme: light;
-
   --radius-sm: 12px;
   --radius-md: 20px;
   --radius-lg: 28px;
   --radius-pill: 999px;
-  --shadow-card: 0 12px 32px color-mix(in srgb, var(--color-fill) 12%, transparent);
   --shadow-soft: 0 6px 18px color-mix(in srgb, var(--color-fill) 10%, transparent);
   --shadow-lift: 0 12px 32px color-mix(in srgb, var(--color-fill) 18%, transparent);
-  --shadow-button: 0 6px 0 var(--tomato-shadow), 0 16px 24px color-mix(in srgb, var(--color-accent) 28%, transparent);
-  --shadow-button-pressed: 0 2px 0 var(--tomato-shadow), 0 6px 12px color-mix(in srgb, var(--color-accent) 28%, transparent);
-  --shadow-tomato: 0 18px 28px color-mix(in srgb, var(--mode-pomodoro) 35%, transparent);
-
-  --mode-pomodoro: var(--tomato);
-  --mode-short: var(--leaf);
-  --mode-long: var(--plum);
-
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -319,41 +274,6 @@ main {
   width: 100%;
 }
 
-/* Temas Pro: só sobrescrevem as variáveis de cor */
-:root[data-theme="dark"] {
-  --color-primary: #f3c9d8; --color-title: #ffe3ec; --color-accent: #ff7a78; --color-accent-hover: #ff9694;
-  --color-bg-soft: #2a1f27; --color-bg-card: #342631; --color-border: #4a3643;
-  --color-control-border: #b565a0; --color-text-muted: #c9a3b5;
-  --color-fill: #d46b8f; --color-fill-hover: #e486a6; --color-on-fill: #1f1419;
-  --color-page: #1f1419; --color-stripe: rgba(74, 54, 67, 0.5); --color-glass: rgba(52, 38, 49, 0.85);
-  --color-card-mobile: #342631; --color-veil: rgba(31, 20, 25, 0.6);
-  color-scheme: dark;
-}
-:root[data-theme="matcha"] {
-  --color-primary: #3f7a52; --color-title: #2c5a3b; --color-accent: #3f9a5f; --color-accent-hover: #2f7d4a;
-  --color-bg-soft: #eef8f0; --color-border: #cfe8d6; --color-control-border: #6dbb86;
-  --color-text-muted: #5f8f6f; --color-fill: #3f7a52; --color-fill-hover: #2c5a3b;
-  --color-page: #f8fdf9; --color-stripe: rgba(207, 232, 214, 0.5);
-  --mode-pomodoro: #3f9a5f; --mode-short: #6dbb86; --mode-long: #4a8fa5;
-}
-:root[data-theme="lavender"] {
-  --color-primary: #7a5aa6; --color-title: #583e80; --color-accent: #8b5fc7; --color-accent-hover: #6f48a8;
-  --color-bg-soft: #f4effb; --color-border: #ddd0f0; --color-control-border: #a98bd4;
-  --color-text-muted: #8a72ad; --color-fill: #7a5aa6; --color-fill-hover: #583e80;
-  --color-page: #fbf9fe; --color-stripe: rgba(221, 208, 240, 0.5);
-  --mode-pomodoro: #8b5fc7; --mode-short: #5fa8c7; --mode-long: #c75f9e;
-}
-:root[data-theme="night"] {
-  --color-primary: #bcd0f5; --color-title: #e3ecff; --color-accent: #6ea0ff; --color-accent-hover: #8fb7ff;
-  --color-bg-soft: #151d33; --color-bg-card: #1c2744; --color-border: #2c3a5f;
-  --color-control-border: #5c78b8; --color-text-muted: #8da2cf;
-  --color-fill: #4f78d6; --color-fill-hover: #6b90e6; --color-on-fill: #ffffff;
-  --color-page: #0e1426; --color-stripe: rgba(44, 58, 95, 0.5); --color-glass: rgba(28, 39, 68, 0.85);
-  --color-card-mobile: #1c2744; --color-veil: rgba(14, 20, 38, 0.6);
-  --mode-pomodoro: #6ea0ff; --mode-short: #5fc7a0; --mode-long: #b08cff;
-  color-scheme: dark;
-}
-
 /* a lista de tarefas ocupa a tela sozinha; o cronômetro fica no início */
 .principal-app[data-pane="main"] { max-width: 640px; margin: 0 auto; }
 
@@ -366,39 +286,116 @@ main {
   .principal-app .viewSettings.viewStats { max-width: 1140px; }
 }
 
-/* Pomyo • superfícies compartilhadas. Os temas continuam controlando as cores. */
+/* As paletas usam as mesmas funções para derivar os tons de cada superfície. */
 :root {
-  --color-title: #6e293d;
-  --color-primary: #74334a;
-  --color-text-muted: #884759;
-  --color-bg-card: #fffdf7;
-  --color-bg-soft: #ffefdf;
-  --color-page: #fff7ec;
-  --color-border: #edc8af;
-  --color-control-border: #cc8b79;
-  --color-fill: #c4315a;
-  --color-accent: #c4315a;
-  --color-fill-hover: #a52649;
-  --color-glass: rgba(255, 248, 237, 0.94);
+  --color-page: #ffefdb;
+  --color-bg-card: #fffaf0;
+  --color-bg-soft: #ffedd5;
+  --color-border: #ecc6a3;
+  --color-title: #642f2d;
+  --color-fill: #b73542;
+  --selected: #ffc264;
+  --leaf: #497743;
+}
+
+:root[data-theme="dark"] {
+  --color-page: #271b1a;
+  --color-bg-card: #402c29;
+  --color-bg-soft: #4d3530;
+  --color-border: #63423b;
+  --color-title: #ffe9d7;
+  --color-fill: #f6ad76;
+  --selected: #77464a;
+  --leaf: #b5d791;
+}
+
+:root[data-theme="matcha"] {
+  --color-page: #edf2de;
+  --color-bg-card: #fbfced;
+  --color-bg-soft: #eaf0d4;
+  --color-border: #cad5ad;
+  --color-title: #354b2a;
+  --color-fill: #48673a;
+  --selected: #bbd58e;
+  --leaf: #4c7037;
+}
+
+:root[data-theme="lavender"] {
+  --color-page: #f4edfb;
+  --color-bg-card: #fffaff;
+  --color-bg-soft: #f2e7fc;
+  --color-border: #dbcaee;
+  --color-title: #533859;
+  --color-fill: #755197;
+  --selected: #f5b6ca;
+  --leaf: #486a65;
+}
+
+:root[data-theme="night"] {
+  --color-page: #111c2d;
+  --color-bg-card: #1e3046;
+  --color-bg-soft: #253b52;
+  --color-border: #334e65;
+  --color-title: #e2f4ff;
+  --color-fill: #82d8ca;
+  --selected: #f6cc84;
+  --leaf: #98debb;
+  --on-selected: var(--color-page);
+}
+
+:root[data-theme="dark"],
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --color-on-fill: var(--color-page);
+  --shade: #100e17;
+  --shine: #ffffff17;
+  --highlight: 86%;
+  --icon-ink: var(--color-page);
+}
+
+:root {
+  --color-on-fill: white;
+  --on-selected: var(--color-title);
+  --color-primary: color-mix(in srgb, var(--color-title) 90%, var(--color-fill));
+  --color-text-muted: color-mix(in srgb, var(--color-title) 80%, var(--color-bg-card));
+  --color-accent: var(--color-fill);
+  --mode-pomodoro: var(--color-fill);
+  --color-fill-hover: color-mix(in srgb, var(--color-fill) 88%, var(--color-title));
+  --color-accent-hover: var(--color-fill-hover);
+  --color-control-border: color-mix(in srgb, var(--color-title) 52%, var(--color-border));
+  --color-glass: color-mix(in srgb, var(--color-bg-card) 94%, transparent);
+  --color-veil: color-mix(in srgb, var(--shade) 56%, transparent);
+  --color-card-mobile: var(--color-bg-card);
+  --shade: var(--color-title);
+  --shine: #ffffff52;
+  --highlight: 93%;
+  --icon-ink: var(--color-title);
+  --icon-tint: color-mix(in srgb, var(--color-fill) 50%, white);
+  --icon-light: color-mix(in srgb, var(--selected) 30%, white);
+  --icon-gold: color-mix(in srgb, var(--selected) 67%, white);
+  --icon-leaf: color-mix(in srgb, var(--leaf) 55%, white);
+  --selected-edge: color-mix(in srgb, var(--selected) 77%, var(--shade));
+  --soft-shadow: color-mix(in srgb, var(--shade) 12%, transparent);
+  --edge: color-mix(in srgb, var(--color-fill) 66%, var(--shade));
+  --shadow-button-pressed: 0 2px var(--edge);
   --radius-md: clamp(16px, 4.7vw, 20px);
   --text-inset: 16px;
   --inset: clamp(10px, 2.6vw, 14px);
   --radius-lg: calc(var(--radius-md) + var(--inset) + 3px);
-  --edge: color-mix(in srgb, var(--color-fill) 78%, #410c22);
   --cream-face: linear-gradient(var(--color-bg-card), var(--color-bg-soft));
   --paper: linear-gradient(
     var(--color-bg-card),
     color-mix(in srgb, var(--color-bg-card) 58%, var(--color-bg-soft))
   );
-  --berry: linear-gradient(color-mix(in srgb, var(--color-fill) 55%, #ff8296), var(--color-fill));
-  --honey: linear-gradient(#ffdf9e, #ffbd66);
+  --berry: linear-gradient(color-mix(in srgb, var(--color-fill) var(--highlight), white), var(--color-fill));
+  --honey: linear-gradient(color-mix(in srgb, var(--selected) 90%, white), var(--selected));
   --shadow-card:
-    inset 0 -5px color-mix(in srgb, var(--color-border) 55%, transparent), 0 4px #88432a2b,
-    0 10px 26px #642a211a;
-  --relief: inset 0 2px #ffffff52, 0 4px var(--color-border), 0 7px 9px #78371c14;
-  --shadow-button: inset 0 2px #ffffff50, 0 4px var(--edge), 0 7px 10px #90204420;
-  --gold-shadow: inset 0 2px #fff0cc, 0 4px #dc8746, 0 7px 9px #78371c12;
-  --well: inset 0 2px 4px #702d2817, 0 1px #ffffff4a;
+    inset 0 -5px color-mix(in srgb, var(--color-border) 55%, transparent),
+    0 4px var(--soft-shadow), 0 10px 26px var(--soft-shadow);
+  --relief: inset 0 2px var(--shine), 0 4px var(--color-border), 0 7px 9px var(--soft-shadow);
+  --shadow-button: inset 0 2px var(--shine), 0 4px var(--edge), 0 7px 10px var(--soft-shadow);
+  --gold-shadow: inset 0 2px var(--shine), 0 4px var(--selected-edge), 0 7px 9px var(--soft-shadow);
+  --well: inset 0 2px 4px var(--soft-shadow), 0 1px var(--shine);
 }
 body {
   background: radial-gradient(ellipse at 50% 20%, var(--color-bg-card), var(--color-page) 75%) fixed;
@@ -409,6 +406,10 @@ body {
   vertical-align: -0.23em;
   pointer-events: none;
 }
+/* Ilustrações têm contorno próprio. Os ícones lineares herdam a cor do texto. */
+.pomyo-icon:has(> [fill]):not([data-icon="settings"], [data-icon="lock"], [data-icon="sun"]) {
+  stroke: var(--icon-ink);
+}
 button {
   transition:
     box-shadow 0.13s ease-out,
@@ -418,11 +419,11 @@ button {
 body button:enabled:active:not([data-landscape]) {
   transform: translateY(3px);
   box-shadow:
-    inset 0 2px 3px #410e221a,
+    inset 0 2px 3px var(--soft-shadow),
     0 1px var(--color-border);
 }
 body :is(button, input, a, select):focus-visible {
-  outline: 3px solid #9a57be;
+  outline: 3px solid var(--color-fill);
   outline-offset: 2px;
 }
 body :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {

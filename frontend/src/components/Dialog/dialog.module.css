@@ -53,7 +53,7 @@
     width: 36px;
     height: 36px;
     color: var(--color-primary);
-    background: #ffffff;
+    background: var(--color-bg-card);
     border: 2px solid var(--color-border);
     border-radius: var(--radius-pill);
     cursor: pointer;
