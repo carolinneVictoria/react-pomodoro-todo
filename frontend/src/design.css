@@ -100,7 +100,7 @@ button:hover,
 select:hover {
   border-color: #cd596e;
 }
-button:active {
+button:active:not([data-landscape]) {
   transform: translateY(2px);
   box-shadow: 0 1px #dfaf97;
 }

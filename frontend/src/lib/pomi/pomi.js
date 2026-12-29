@@ -1260,8 +1260,7 @@ export function createPet(
         1 +
         breath * 0.01 +
         0.022 * yawn -
-        sleep * 0.045 -
-        patting * (0.037 + 0.017 * stroke);
+        sleep * 0.045;
       body.scale.y += stretch*0.049 - droop*0.043 - snap*0.078 + zen*0.021*Math.sin(clock*1.9);
       body.scale.y -= fx?.squash || 0;
       if (young) face.scale.y = face.scale.x / body.scale.y;
