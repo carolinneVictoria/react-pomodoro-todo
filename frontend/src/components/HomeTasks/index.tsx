@@ -8,7 +8,7 @@ const HIDDEN_KEY = "home:tasks-hidden";
 
 // Lista de tarefas ao lado do bichinho na tela de foco (só desktop); a escolha de esconder fica no aparelho
 export const HomeTasks = () => {
-    const [hidden, setHidden] = useState(() => localStorage.getItem(HIDDEN_KEY) === "1");
+    const [hidden, setHidden] = useState(() => localStorage.getItem(HIDDEN_KEY) !== "0");
     const { openFormTodoDialog } = useTodo();
 
     const toggle = () => {

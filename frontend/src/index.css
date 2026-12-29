@@ -283,6 +283,7 @@ main {
 
 @media (min-width: 961px) {
   .principal-app .viewSettings.viewPet { max-width: 720px; }
+  .principal-app .viewSettings.viewPet:has([data-split]) { max-width: 1140px; }
   .principal-app .viewSettings.viewStats { max-width: 1140px; }
 }
 

@@ -9,16 +9,39 @@ import { IconShare } from "../Icons";
 import { worldStyle } from "../../lib/pomi/appearance";
 import { STAGES } from "../../lib/pet";
 import { usePetScreen } from "../../hooks/usePetScreen";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 export const PetScreen = () => {
     const {
         name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
         tab, openLook, openStages, close, photo, generating, takePhoto, closePhoto, share,
     } = usePetScreen();
+    // no desktop o painel divide a tela com o bichinho; no celular abre em tela cheia
+    const wide = useMediaQuery("(min-width: 961px)");
+    // no desktop o painel fica sempre visível, começando na personalização
+    const side = wide ? tab ?? "look" : null;
+
+    const stagesPanel = (
+        <div className={`${styles.form} ${pet.screen} ${pet.editorContent}`}>
+            <h2><PomyoIcon name="pet" /> Estágios</h2>
+            <ol className={pet.stages}>
+                {STAGES.map((s, i) => (
+                    <li key={s.name} className={i <= stage ? pet.reached : ""}>
+                        <PetPortrait stage={i} size={96} />
+                        <span>{i <= stage ? s.name : "???"}</span>
+                        <small>{s.min === 0 ? "início" : `${s.min} pomodoros`}</small>
+                    </li>
+                ))}
+            </ol>
+        </div>
+    );
+    // fora do .form: os estilos dele alterariam as abas do personalizador
+    const customizer = <PetCustomizer stage={stage} preview={preview} onPreview={setPicked} />;
 
     return (
         <>
-        <div className={pet.layout}>
+        <div className={pet.layout} data-split={wide || undefined}>
+        <div className={pet.main}>
         <div className={`${styles.form} ${pet.screen} ${pet.hero}`}>
             <button type="button" className={pet.share} onClick={takePhoto} disabled={generating} aria-label="Gerar foto para compartilhar">
                 <IconShare />
@@ -46,34 +69,26 @@ export const PetScreen = () => {
         </div>
 
         <div className={`${styles.form} ${pet.screen} ${pet.actions}`}>
-            <button type="button" aria-haspopup="dialog" onClick={openLook}><PomyoIcon name="palette" /> Personalizar</button>
-            <button type="button" aria-haspopup="dialog" onClick={openStages}><PomyoIcon name="pet" /> Estágios</button>
+            <button type="button" aria-haspopup="dialog" aria-current={side ? side === "look" : undefined} onClick={openLook}><PomyoIcon name="palette" /> Personalizar</button>
+            <button type="button" aria-haspopup="dialog" aria-current={side ? side === "stages" : undefined} onClick={openStages}><PomyoIcon name="pet" /> Estágios</button>
         </div>
         </div>
 
-        <Dialog isOpen={tab !== null} onClose={close} className={pet.editor}>
-            {tab === "stages" && (
-                <div className={`${styles.form} ${pet.screen} ${pet.editorContent}`}>
-                    <h2><PomyoIcon name="pet" /> Estágios</h2>
-                    <ol className={pet.stages}>
-                        {STAGES.map((s, i) => (
-                            <li key={s.name} className={i <= stage ? pet.reached : ""}>
-                                <PetPortrait stage={i} size={96} />
-                                <span>{i <= stage ? s.name : "???"}</span>
-                                <small>{s.min === 0 ? "início" : `${s.min} pomodoros`}</small>
-                            </li>
-                        ))}
-                    </ol>
-                </div>
-            )}
+        {side && (
+            <aside className={pet.side} aria-label={side === "look" ? "Personalizar" : "Estágios"}>
+                {side === "stages" ? stagesPanel : customizer}
+            </aside>
+        )}
+        </div>
 
-            {/* fora do .form: os estilos dele alterariam as abas do personalizador */}
-            {tab === "look" && (
+        <Dialog isOpen={!wide && tab !== null} onClose={close} className={pet.editor}>
+            {!wide && tab === "stages" && stagesPanel}
+            {!wide && tab === "look" && (
                 <div className={`${pet.editorContent} ${pet.editorLook}`}>
                     <div className={`${pet.world} ${pet.preview}`} style={worldStyle(shownLook.scene)}>
                         <Pomi className={pet.portrait} size={600} stage={stage} look={shownLook} label={`Fazer carinho em ${name}`} />
                     </div>
-                    <PetCustomizer stage={stage} preview={preview} onPreview={setPicked} />
+                    {customizer}
                 </div>
             )}
         </Dialog>

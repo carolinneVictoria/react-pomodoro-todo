@@ -55,16 +55,11 @@
 }
 
 /* tela à parte: personalização e estágios */
-dialog.editor { width: min(880px, calc(100vw - 32px)); }
+dialog.editor { width: min(560px, calc(100vw - 32px)); }
 .editorContent { width: 100%; min-width: 0; }
 .editorLook { display: flex; flex-direction: column; gap: 14px; }
 .preview { height: clamp(180px, 30dvh, 260px); flex-shrink: 0; container-type: size; padding-bottom: 4cqh; }
 .preview .portrait { flex-shrink: 0; width: min(100cqw, 140cqh); }
-@media (min-width: 769px) {
-    .editorLook { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); align-items: start; gap: 24px; }
-    .preview { height: min(520px, calc(100dvh - 160px)); position: sticky; top: 0; }
-}
-
 .stages { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; padding: 0; }
 .stages li { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; text-align: center; font-size: 0.78rem; color: var(--color-text-muted); background: var(--paper); border: 2px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--relief); }
 .stages li.reached { color: var(--color-primary); font-weight: 700; background: var(--color-bg-soft); border-color: var(--color-fill); box-shadow: 0 3px var(--accent-base); }
@@ -72,6 +67,17 @@ dialog.editor { width: min(880px, calc(100vw - 32px)); }
 .photo { align-self: center; max-width: 100%; max-height: 65dvh; border-radius: var(--radius-md); }
 dialog.sheet { width: min(520px, calc(100vw - 32px)); }
 .sheetContent { align-items: stretch; }
+
+.main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+
+/* desktop: bichinho à esquerda, painel à direita */
+.layout[data-split] { flex-direction: row; gap: 28px; }
+.side { width: clamp(340px, 38%, 420px); flex-shrink: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 0 8px 8px; }
+.side > * { flex-shrink: 0; }
+
+/* com o painel ao lado, o destaque acompanha o que está aberto */
+.actions.screen button[type="button"][aria-current="false"] { background: var(--cream-face); color: var(--color-title); border: 1px solid var(--color-border); box-shadow: var(--relief); }
+.actions.screen button[type="button"][aria-current="true"] { background: var(--berry); color: var(--color-on-fill); border: 1px solid var(--color-fill); box-shadow: var(--shadow-button); }
 
 /* no celular os diálogos abrem em tela cheia */
 @media (max-width: 768px) {
