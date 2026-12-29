@@ -15,7 +15,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 export const PetScreen = () => {
     const {
-        care, gesture, busy, onBusyChange, takeCare, name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
+        care, busy, takeCare, name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
         tab, openLook, openStages, close, photo, generating, takePhoto, closePhoto, share,
     } = usePetScreen();
     // no desktop o painel divide a tela com o bichinho; no celular abre em tela cheia
@@ -56,16 +56,13 @@ export const PetScreen = () => {
                         <IconShare />
                     </button>
                         {care.speech && <Narrator text={care.speech} className={pet.speech} />}
-                        <Pomi
+                        {(wide || tab !== "look") && <Pomi
                             className={stage < 3 ? `${pet.portrait} ${pet.potted}` : pet.portrait}
-                            size={900}
                             stage={stage}
                             look={shownLook}
                             state={care.mood}
-                            gesture={gesture}
-                            onBusyChange={onBusyChange}
                             label={`Fazer carinho em ${name}`}
-                        />
+                        />}
                     </div>
                 </>
             )}
@@ -94,7 +91,7 @@ export const PetScreen = () => {
                             </div>
                             <button type="button" onClick={() => takeCare(need)} disabled={busy || !need.ready}
                                 aria-label={need.ready ? action : `${action} em ${wait}`}>
-                                <PomyoIcon name={need.ready ? (water ? "water" : need.gesture === "eat" ? "cookie" : "ball") : "timer"} />
+                                <PomyoIcon name={water ? "water" : need.gesture === "eat" ? "cookie" : "ball"} />
                                 {need.ready ? action : `Em ${wait}`}
                             </button>
                         </div>
@@ -122,7 +119,7 @@ export const PetScreen = () => {
                 <div className={`${pet.editorContent} ${pet.editorLook}`}>
                     {!care.away && (
                         <div className={`${pet.world} ${pet.preview}`} style={worldStyle(shownLook.scene)}>
-                            <Pomi className={pet.portrait} size={600} stage={stage} look={shownLook} label={`Fazer carinho em ${name}`} />
+                            <Pomi className={pet.portrait} state={care.mood} stage={stage} look={shownLook} label={`Fazer carinho em ${name}`} />
                         </div>
                     )}
                     {customizer}

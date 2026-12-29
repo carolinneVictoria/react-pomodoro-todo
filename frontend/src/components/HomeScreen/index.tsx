@@ -14,7 +14,7 @@ import { useHomeScreen } from "../../hooks/useHomeScreen";
 const MODES: PomodoroMode[] = ["pomodoro", "short", "long"];
 
 export const HomeScreen = ({ active }: { active: boolean }) => {
-    const { care, gesture, busy, takeCare, onBusyChange, timer, look, scene, focusTodo, dialog, changeMode, reset, startLabel, petState, petStage, petLabel, onPet, petAway, awayMessage, speech } = useHomeScreen();
+    const { care, busy, takeCare, timer, look, scene, focusTodo, dialog, changeMode, reset, startLabel, petState, petStage, petLabel, onPet, petAway, awayMessage, speech } = useHomeScreen();
 
     return (
         <div className={styles.home} hidden={!active}>
@@ -27,18 +27,14 @@ export const HomeScreen = ({ active }: { active: boolean }) => {
                 {speech && <Narrator text={speech} className={styles.speech} />}
                 {petAway ? (
                     <p className={styles.away}>{awayMessage}</p>
-                ) : (
+                ) : active && (
                     <Pomi
                         className={styles.pet}
-                        size={900}
                         state={petState}
                         stage={petStage}
                         look={look}
-                        celebrateKey={timer.totalPomodoros}
                         label={petLabel}
                         onPet={onPet}
-                        gesture={gesture}
-                        onBusyChange={onBusyChange}
                     />
                 )}
             </div>
@@ -53,10 +49,10 @@ export const HomeScreen = ({ active }: { active: boolean }) => {
                         const status = play ? "Diversão" : water ? "Hidratação" : "Saciedade";
                         const wait = formatCareWait(need.minutesLeft);
                         return (
-                            <div key={need.key} className={styles.need} data-kind={need.gesture}>
+                            <div key={need.key} className={styles.need} data-kind={need.gesture} data-filled={need.value === 100}>
                                 <button type="button" disabled={busy || !need.ready} onClick={() => takeCare(need)}
                                     aria-label={need.ready ? action : `${action} em ${wait}`}>
-                                    <PomyoIcon name={!need.ready ? "timer" : play ? "ball" : water ? "water" : "cookie"} />
+                                    <PomyoIcon name={play ? "ball" : water ? "water" : "cookie"} />
                                     {need.ready ? action : `Em ${wait}`}
                                 </button>
                                 <div className={styles.status} title={status}>
@@ -94,8 +90,8 @@ export const HomeScreen = ({ active }: { active: boolean }) => {
                 </div>
 
                 {focusTodo && (
-                    <button type="button" className={card.chip} onClick={() => timer.setActiveTodoId(null)} aria-label="Tirar a tarefa do foco">
-                        <PomyoIcon name="target" /> {focusTodo.description.slice(0, 40)} <PomyoIcon name="close" />
+                    <button type="button" className={card.chip + " " + styles.task} onClick={() => timer.setActiveTodoId(null)} aria-label="Tirar a tarefa do foco">
+                        <PomyoIcon name="target" /> <span>{focusTodo.description}</span> <PomyoIcon name="close" />
                     </button>
                 )}
 

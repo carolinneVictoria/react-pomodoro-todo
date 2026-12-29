@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import Dialog from "../Dialog";
 import { useSettings } from "../../hooks/useSettings";
-import { useTamagotchi } from "../../hooks/useTamagotchi";
+import { usePetActions } from "../../hooks/usePetActions";
 import { newCare } from "../../lib/tamagotchi";
 
 // Único ponto que grava a fuga e o retorno; o resto da UI só lê
 export const ReturnDialog = () => {
     const { update } = useSettings();
-    const { care, awayAt, returned } = useTamagotchi();
+    const { care, awayAt, returned } = usePetActions().care;
     const [open, setOpen] = useState(false);
 
     // ajuste durante a renderização: o efeito abaixo limpa o estado logo em seguida

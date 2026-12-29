@@ -1769,8 +1769,8 @@ export function createPet(
           0,
           Math.sin(Math.PI * Math.min(1, Math.max(0, (t - next) / 0.185))),
         );
-    tilt += (Number(cheer) - tilt) * 0.37;
-    pressure += (Number(patting) - pressure) * 0.4;
+    tilt += (Number(cheer) - tilt) * (cheer ? 0.32 : 0.24);
+    pressure += (Number(patting) - pressure) * (patting ? 0.34 : 0.25);
     if (tilt < 0.04) tilt = 0;
     if (pressure < 0.04) pressure = 0;
     const selected = {5:"happy",6:"surprise",7:"shy",8:"zen"}[opts.expression];
@@ -2139,7 +2139,7 @@ export function createPet(
         (asleep ||
         now()-puffOut<610 || activeMotion ||
         gesture ||
-        now() < love ||
+        tilt > 0 || pressure > 0 || now() < love ||
         now() < joy ||
         now() - curiousAt < 4710
           ? 32
