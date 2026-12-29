@@ -389,5 +389,6 @@ main {
 }
 
 @media (min-width: 961px) {
-  .principal-app .viewSettings.viewPet { max-width: 1140px; }
+  .principal-app .viewSettings.viewPet,
+  .principal-app .viewSettings.viewStats { max-width: 1140px; }
 }
