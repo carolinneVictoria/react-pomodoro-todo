@@ -192,20 +192,10 @@
 }
 
 .barra {
+    composes: track from "../progress.module.css";
     flex: 1;
-    min-width: 80px;
+    min-width: 0;
     max-width: 220px;
-    height: 12px;
-    background: var(--color-bg-soft);
-    border-radius: var(--radius-pill);
-    overflow: hidden;
-}
-
-.preenchimento {
-    height: 100%;
-    background: var(--mode-pomodoro);
-    border-radius: inherit;
-    transition: width 0.3s ease;
 }
 
 @media (max-width: 1024px) {
@@ -307,13 +297,6 @@
     min-height: 44px;
     padding-inline: 6px;
 }
-.barra {
-    box-shadow: var(--well);
-}
-.preenchimento {
-    background: var(--berry);
-}
-
 /* lista dentro do painel da tela de foco: ocupa a altura disponível */
 .sideList { display: flex; flex-direction: column; gap: var(--space-3); }
 .sideList .tarefaContainer { max-height: none; overflow-y: auto; padding-right: var(--space-2); }

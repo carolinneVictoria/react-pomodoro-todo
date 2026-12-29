@@ -121,19 +121,8 @@
 }
 
 .progress {
-    height: 12px;
-    background: var(--color-bg-soft);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    overflow: hidden;
+    composes: track from "../progress.module.css";
 }
-
-.progress div {
-    height: 100%;
-    background: var(--leaf);
-    transition: width 0.3s ease;
-}
-
 .hintSmall {
     color: var(--color-text-muted);
     font-size: 0.75rem;
@@ -253,12 +242,6 @@
 }
 .stats {
     gap: 18px;
-}
-.progress {
-    box-shadow: var(--well);
-}
-.progress div {
-    background: var(--berry);
 }
 .chart {
     padding: var(--text-inset);

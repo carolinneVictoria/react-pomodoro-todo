@@ -135,7 +135,7 @@ export const Stats = ({ active }: { active: boolean }) => {
                         </label>
                         {goal > 0 && (
                             <div>
-                                <div className={styles.progress} role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100}>
+                                <div className={styles.progress} role="progressbar" aria-label="Meta diária" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100}>
                                     <div style={{ width: `${goalPct}%` }} />
                                 </div>
                                 <small className={styles.hintSmall}>

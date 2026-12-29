@@ -50,21 +50,10 @@
     font-variant-numeric: tabular-nums;
 }
 .track {
+    composes: track from "../progress.module.css";
     flex: 1;
-    height: 12px;
-    border-radius: 99px;
-    background: var(--color-border);
-    box-shadow: var(--well);
-    overflow: hidden;
-}
-.track > div {
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(color-mix(in srgb, var(--level) 77%, white), var(--level));
-    box-shadow: inset 0 -2px #0001, inset 0 2px #fff3;
 }
 @media (prefers-reduced-motion: no-preference) {
-    .track > div { transition: width .45s ease-out; }
     .status span[data-full="true"] { animation: fill .55s ease-out; }
 }
 @keyframes fill { 45% { transform: scale(1.12); color: var(--level); } }

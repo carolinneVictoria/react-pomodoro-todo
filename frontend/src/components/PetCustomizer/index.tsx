@@ -24,20 +24,6 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
 
     return (
         <section className={styles.customizer} aria-label="Personalizar">
-            <div role="status">
-                {preview && (
-                    <p className={styles.note}>
-                        <PomyoIcon name="eye" /> Prévia de {preview.name}.{" "}
-                        {preview.unlock === "pro"
-                            ? "Exclusivo do Pomyo Pro."
-                            : `${missing === 1 ? "Falta 1 pomodoro" : `Faltam ${missing} pomodoros`} para liberar.`}
-                    </p>
-                )}
-            </div>
-            {preview?.unlock === "pro" && (
-                <button type="button" onClick={openPaywall}><PomyoIcon name="star" /> Desbloquear com o Pomyo Pro</button>
-            )}
-
             <div className={styles.tabs} role="tablist" aria-label="O que personalizar">
                 {CATEGORIES.map(({ key, label }) => (
                     <button key={key} type="button" role="tab" aria-selected={category === key} className={styles.tab} onClick={() => setCategory(key)}>
@@ -77,6 +63,21 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                     Voltar ao visual original
                 </button>
             )}
+            <div className={styles.notice} role="status" aria-atomic="true">
+                {preview && (
+                    <div className={styles.note}>
+                        <PomyoIcon name="eye" />
+                        <div>
+                            <strong>Prévia de {preview.name}.</strong>
+                            {preview.unlock === "pro" ? (
+                                <button type="button" onClick={openPaywall}>Desbloquear com o Pomyo Pro</button>
+                            ) : (
+                                <span>{missing === 1 ? "Falta 1 pomodoro" : `Faltam ${missing} pomodoros`} para liberar.</span>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </div>
         </section>
     );
 };
