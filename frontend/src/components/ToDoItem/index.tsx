@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { use } from "react";
 import TodoContext from "../TodoProvider/TodoContext";
 import type { Todo } from "../../contexts/types";
@@ -65,7 +66,7 @@ const ToDoItem = ({ item }: ToDoItemProps) => {
                             aria-label={isActive ? "Tirar do foco" : "Focar nesta tarefa"}
                             onClick={() => (isPro ? setActiveTodoId(isActive ? null : item.id) : openPaywall())}
                         >
-                            🎯
+                            <PomyoIcon name="target" />
                         </button>
                     )}
                     <button
@@ -89,10 +90,10 @@ const ToDoItem = ({ item }: ToDoItemProps) => {
                 <div className={styles.badges}>
                     {item.tag && <span className={styles.badge}>#{item.tag}</span>}
                     {(item.estimatedPomodoros || done > 0) && (
-                        <span className={styles.badge}>🍅 {done}{item.estimatedPomodoros ? `/${item.estimatedPomodoros}` : ""}</span>
+                        <span className={styles.badge}><PomyoIcon name="tomato" /> {done}{item.estimatedPomodoros ? `/${item.estimatedPomodoros}` : ""}</span>
                     )}
-                    {dueLabel && <span className={`${styles.badge} ${overdue ? styles.overdue : ""}`}>📅 {dueLabel}</span>}
-                    {item.recurrence && <span className={styles.badge}>🔁 {RECUR_LABEL[item.recurrence]}</span>}
+                    {dueLabel && <span className={`${styles.badge} ${overdue ? styles.overdue : ""}`}><PomyoIcon name="calendar" /> {dueLabel}</span>}
+                    {item.recurrence && <span className={styles.badge}><PomyoIcon name="repeat" /> {RECUR_LABEL[item.recurrence]}</span>}
                 </div>
             )}
         </li>

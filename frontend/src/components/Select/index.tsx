@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import styles from "./select.module.css";
 
@@ -77,8 +78,8 @@ export function Select<T extends string>({ label, value, options, onChange, name
                 onClick={() => (open ? setOpen(false) : show())}
                 onKeyDown={onKeyDown}
             >
-                <span>{options[selectedIndex].label}{options[selectedIndex].locked && " 🔒"}</span>
-                <span className={styles.chevron} aria-hidden>▼</span>
+                <span>{options[selectedIndex].label}{options[selectedIndex].locked && <PomyoIcon name="lock" />}</span>
+                <span className={styles.chevron} aria-hidden><PomyoIcon name="down" /></span>
             </button>
             {open && (
                 <ul id={`${id}-list`} role="listbox" aria-labelledby={`${id}-label`} className={`${styles.list} ${openUp ? styles.listUp : ""}`}>
@@ -97,7 +98,7 @@ export function Select<T extends string>({ label, value, options, onChange, name
                             onPointerEnter={() => setActiveIndex(i)}
                             onClick={() => choose(i)}
                         >
-                            <span>{o.label}{o.locked && " 🔒"}</span>
+                            <span>{o.label}{o.locked && <PomyoIcon name="lock" />}</span>
                         </li>
                     ))}
                 </ul>

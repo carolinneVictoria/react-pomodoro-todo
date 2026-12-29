@@ -95,39 +95,12 @@ body {
   color: var(--color-primary);
 }
 
-body {
-  background-color: var(--color-page);
-  background-image:
-    repeating-linear-gradient(0deg, var(--color-stripe) 0 24px, transparent 24px 48px),
-    repeating-linear-gradient(90deg, var(--color-stripe) 0 24px, transparent 24px 48px);
-  background-attachment: fixed;
-}
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
   color: var(--color-title);
-}
-
-.floaties {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.floaties span {
-  position: absolute;
-  font-size: 28px;
-  opacity: 0.35;
-  animation: floaty 9s ease-in-out infinite;
-}
-
-@keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(-6deg); }
-  50% { transform: translateY(-14px) rotate(6deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -390,4 +363,131 @@ main {
 
 @media (min-width: 961px) {
   .principal-app .viewSettings.viewPet { max-width: 1140px; }
+}
+
+/* Pomyo • superfícies compartilhadas. Os temas continuam controlando as cores. */
+:root {
+  --color-title: #6e293d;
+  --color-primary: #74334a;
+  --color-text-muted: #884759;
+  --color-bg-card: #fffdf7;
+  --color-bg-soft: #ffefdf;
+  --color-page: #fff7ec;
+  --color-border: #edc8af;
+  --color-control-border: #cc8b79;
+  --color-fill: #c4315a;
+  --color-accent: #c4315a;
+  --color-fill-hover: #a52649;
+  --color-glass: rgba(255, 248, 237, 0.94);
+  --radius-md: clamp(16px, 4.7vw, 20px);
+  --inset: clamp(10px, 2.6vw, 14px);
+  --radius-lg: calc(var(--radius-md) + var(--inset) + 3px);
+  --edge: color-mix(in srgb, var(--color-fill) 78%, #410c22);
+  --cream-face: linear-gradient(var(--color-bg-card), var(--color-bg-soft));
+  --paper: linear-gradient(
+    var(--color-bg-card),
+    color-mix(in srgb, var(--color-bg-card) 58%, var(--color-bg-soft))
+  );
+  --berry: linear-gradient(color-mix(in srgb, var(--color-fill) 55%, #ff8296), var(--color-fill));
+  --honey: linear-gradient(#ffdf9e, #ffbd66);
+  --shadow-card:
+    inset 0 -5px color-mix(in srgb, var(--color-border) 55%, transparent), 0 4px #88432a2b,
+    0 10px 26px #642a211a;
+  --relief: inset 0 2px #ffffff52, 0 4px var(--color-border), 0 7px 9px #78371c14;
+  --shadow-button: inset 0 2px #ffffff50, 0 4px var(--edge), 0 7px 10px #90204420;
+  --gold-shadow: inset 0 2px #fff0cc, 0 4px #dc8746, 0 7px 9px #78371c12;
+  --well: inset 0 2px 4px #702d2817, 0 1px #ffffff4a;
+}
+body {
+  background: radial-gradient(ellipse at 50% 20%, var(--color-bg-card), var(--color-page) 75%) fixed;
+}
+.pomyo-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.23em;
+  pointer-events: none;
+}
+button {
+  transition:
+    box-shadow 0.13s ease-out,
+    transform 0.13s ease-out,
+    filter 0.13s;
+}
+body button:enabled:active:not([data-landscape]) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 3px #410e221a,
+    0 1px var(--color-border);
+}
+body :is(button, input, a, select):focus-visible {
+  outline: 3px solid #9a57be;
+  outline-offset: 2px;
+}
+body :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  box-shadow: var(--well);
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
+body :is(dialog, [popover]) {
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+  border: 3px solid var(--color-bg-card);
+  border-radius: var(--radius-lg);
+}
+body :is(main, dialog, [popover]) h2:not(:empty) {
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+body :is(main, dialog, [popover]) h2:has(> .pomyo-icon),
+body [popover] h2 {
+  width: fit-content;
+  max-width: 100%;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--cream-face);
+  box-shadow: var(--relief);
+  color: var(--color-title);
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  margin-bottom: 4px;
+}
+body .adicionarTarefa {
+  display: grid;
+  place-items: center;
+  background: var(--berry);
+  box-shadow: var(--shadow-button);
+  font-size: 1.3rem;
+}
+html:has(header[data-home="true"]),
+body:has(header[data-home="true"]) {
+  overflow: hidden;
+}
+body:has(header[data-home="true"]) main.appContainer {
+  display: none;
+}
+@media (max-width: 768px) {
+  :root {
+    --nav-h: 78px;
+  }
+  main.appContainer {
+    padding: calc(78px + env(safe-area-inset-top)) 12px
+      calc(var(--nav-h) + 24px + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+  }
+  main:has(.viewActive .adicionarTarefa) {
+    padding-bottom: calc(var(--nav-h) + 80px + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+  }
+}
+@media (hover: hover) {
+  button:enabled:hover:not([data-landscape]) {
+    filter: brightness(1.035);
+  }
+}
+
+@media (max-width: 768px) {
+  main.appContainer:has(.viewPet.viewActive) {
+    padding-bottom: calc(var(--nav-h) + 12px + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+  }
+  .viewPet.viewActive > section {
+    padding: 10px 10px 14px;
+  }
 }

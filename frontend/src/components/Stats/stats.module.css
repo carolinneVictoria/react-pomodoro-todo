@@ -213,3 +213,53 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+.stats .periods button,
+.tile {
+    background: var(--cream-face);
+    box-shadow: var(--relief);
+    color: var(--color-title);
+    border: 1px solid var(--color-border);
+    font-weight: 800;
+}
+.stats .action {
+    background: var(--berry);
+    color: var(--color-on-fill);
+    border: 1px solid var(--color-fill);
+    box-shadow: var(--shadow-button);
+    font-weight: 800;
+}
+.stats .periods button.periodActive {
+    background: var(--honey);
+    color: #712c32;
+    border-color: #ef9b4e;
+    box-shadow: var(--gold-shadow);
+}
+
+.periods {
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.periods button {
+    min-height: 42px;
+    flex: 1 0 52px;
+}
+.tile {
+    padding: 12px 6px;
+    border-radius: var(--radius-md);
+}
+.stats {
+    gap: 18px;
+}
+.progress {
+    box-shadow: var(--well);
+}
+.progress div {
+    background: var(--berry);
+}
+.chart {
+    padding: 12px 8px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-soft);
+    box-shadow: var(--well);
+}

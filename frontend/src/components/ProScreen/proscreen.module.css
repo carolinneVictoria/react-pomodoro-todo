@@ -31,3 +31,34 @@ strong .badge {
 .cta { color: var(--color-on-fill); background: var(--color-accent); font-weight: 700; box-shadow: var(--shadow-button); }
 .secondary { color: var(--color-primary); border: 2px solid var(--color-control-border); }
 .note { font-size: 0.75rem; text-align: center; color: var(--color-text-muted); }
+
+.secondary {
+    background: var(--cream-face);
+    box-shadow: var(--relief);
+    color: var(--color-title);
+    border: 1px solid var(--color-border);
+    font-weight: 800;
+}
+.cta {
+    background: var(--berry);
+    color: var(--color-on-fill);
+    border: 1px solid var(--color-fill);
+    box-shadow: var(--shadow-button);
+    font-weight: 800;
+}
+.hero {
+    background: var(--berry);
+    box-shadow: var(--shadow-button);
+    border-radius: var(--radius-md);
+}
+.hero .emoji {
+    color: #733340;
+}
+.list .icon {
+    background: var(--cream-face);
+    box-shadow: var(--relief);
+    color: var(--color-title);
+}
+.list {
+    gap: 18px;
+}

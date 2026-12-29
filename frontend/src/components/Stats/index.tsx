@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useEffect, useState } from "react";
 import styles from "./stats.module.css";
 import { sessionRepository, type FocusSession } from "../../data";
@@ -72,7 +73,7 @@ export const Stats = ({ active }: { active: boolean }) => {
 
     return (
         <div className={styles.stats}>
-            <h2>📊 Estatísticas</h2>
+            <h2><PomyoIcon name="stats" /> Estatísticas</h2>
 
             <div className={styles.tiles}>
                 <div className={styles.tile}><strong>{todayMinutes}</strong><span>min hoje</span></div>
@@ -91,7 +92,7 @@ export const Stats = ({ active }: { active: boolean }) => {
                         className={effective === p.value ? styles.periodActive : ""}
                         onClick={() => choose(p.value)}
                     >
-                        {p.label}{p.value !== 7 && !isPro ? " 🔒" : ""}
+                        {p.label}{p.value !== 7 && !isPro ? <PomyoIcon name="lock" /> : null}
                     </button>
                 ))}
             </div>
@@ -145,7 +146,7 @@ export const Stats = ({ active }: { active: boolean }) => {
                                 <div style={{ width: `${goalPct}%` }} />
                             </div>
                             <small className={styles.hintSmall}>
-                                {todayMinutes} de {goal} min hoje{goalPct >= 100 ? " — meta batida! 🍅" : ""}
+                                {todayMinutes} de {goal} min hoje{goalPct >= 100 ? " — meta batida!" : ""}
                             </small>
                         </div>
                     )}
@@ -185,7 +186,7 @@ export const Stats = ({ active }: { active: boolean }) => {
                 </>
             ) : (
                 <button type="button" className={styles.teaser} onClick={openPaywall}>
-                    <strong>⭐ Estatísticas avançadas</strong>
+                    <strong><PomyoIcon name="star" /> Estatísticas avançadas</strong>
                     <span>30 dias, 90 dias e 12 meses, média diária, meta, mapa de calor e exportação CSV.</span>
                 </button>
             )}

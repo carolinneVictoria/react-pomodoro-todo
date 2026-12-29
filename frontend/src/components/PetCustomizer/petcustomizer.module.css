@@ -100,3 +100,137 @@
 
 /* rótulos das categorias centralizados dentro de cada aba */
 .customizer .tab { display: flex; align-items: center; justify-content: center; text-align: center; }
+
+.customizer {
+    gap: 13px;
+}
+.customizer [role="status"]:empty {
+    display: none;
+}
+.customizer .tabs {
+    display: grid;
+    grid-template-columns: 1fr 0.9fr 0.9fr 1.18fr 1fr;
+    padding: 0;
+    gap: 6px;
+    background: none;
+}
+.customizer .tab {
+    min-height: 53px;
+    flex-direction: column;
+    gap: 3px;
+    line-height: 1.1;
+    padding: 3px 0;
+    font-size: clamp(10px, 2.8vw, 12px);
+    color: var(--color-title);
+    background: var(--cream-face);
+    box-shadow: var(--relief);
+    border: 1px solid var(--color-border);
+    border-radius: 15px;
+    cursor: pointer;
+}
+.tab svg {
+    width: 21px;
+    height: 21px;
+}
+.customizer .tab[aria-selected="true"] {
+    background: var(--honey);
+    border-color: #ef9b4e;
+    box-shadow: var(--gold-shadow);
+    color: #712c32;
+}
+.customizer .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 8px;
+}
+.customizer .option {
+    padding: 6px 2px 5px;
+    gap: 1px;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--relief);
+    border-radius: 16px;
+    background: var(--paper);
+    color: var(--color-title);
+    justify-content: center;
+}
+.customizer .option > div {
+    width: min(100%, 10svh) !important;
+    border-radius: 11px !important;
+}
+.customizer .option:has(:checked) {
+    background: color-mix(in srgb, var(--color-fill) 10%, var(--color-bg-card));
+    box-shadow:
+        inset 0 0 0 1px var(--color-fill),
+        0 3px var(--color-fill);
+    border-color: var(--color-fill);
+}
+.name {
+    display: grid;
+    align-items: center;
+    min-height: 2.14em;
+    font-size: clamp(10px, 2.85vw, 12px);
+    line-height: 1.07;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+.mark {
+    top: 6px;
+    right: 6px;
+    width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: white;
+    background: radial-gradient(circle at 36% 17%, #ff9aa9, #ed5672 33%, #ca2651 80%);
+    box-shadow:
+        inset 0 1px 1px #ffc7cd,
+        0 2px #8f2543,
+        0 4px 5px #7c192b49;
+    pointer-events: none;
+}
+.mark svg {
+    width: 14px;
+    height: 14px;
+}
+.mark[data-locked="true"] {
+    background: #fff0c1;
+    color: #763f30;
+    box-shadow: 0 2px #dfab70;
+}
+.customizer .reset {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: none;
+    text-align: center;
+    background: var(--cream-face);
+    border-radius: var(--radius-md);
+    box-shadow: var(--relief);
+    min-height: 38px;
+    cursor: pointer;
+}
+.customizer > button:not(.reset) {
+    background: var(--berry);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-button);
+    color: var(--color-on-fill);
+    min-height: 44px;
+    text-align: center;
+}
+@media (max-width: 359px) {
+    .customizer .tabs {
+        gap: 4px;
+    }
+    .customizer .tab {
+        font-size: 9.5px;
+    }
+    .customizer .grid {
+        gap: 10px 5px;
+    }
+}
+
+@media (max-height: 780px) and (max-width: 768px) {
+    .customizer { gap: 10px; }
+    .customizer .option > div { width: min(100%, 7svh) !important; }
+    .customizer .grid { row-gap: 9px; }
+    .customizer .option { padding-block: 4px; }
+}

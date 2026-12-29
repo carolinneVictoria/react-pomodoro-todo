@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import type { TodoSection } from "../../lib/todoGroups";
 import ToDoItem from "../ToDoItem";
 import ToDoList from "../ToDoList";
@@ -19,7 +20,7 @@ const TodoGroup = ({ sections }: TodoGroupProps) => {
     if (sections.length === 0) {
         return (
             <p className={styles.emptyState}>
-                Nenhuma tarefa por aqui... adicione uma! ✨
+                Nenhuma tarefa por aqui... adicione uma! <PomyoIcon name="sparkle" />
             </p>
         );
     }

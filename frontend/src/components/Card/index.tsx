@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { type ReactNode } from "react";
 import styles from "./card.module.css";
 
@@ -27,7 +28,7 @@ export const CardAddTask = ({ children }: CardTodoProps) => {
     return (
         <>
             <div className={styles.text}>
-                <h2>📝 Tarefas do dia</h2>
+                <h2><PomyoIcon name="todo" /> Tarefas do dia</h2>
                 <AddTask>
                     {children}
                 </AddTask>

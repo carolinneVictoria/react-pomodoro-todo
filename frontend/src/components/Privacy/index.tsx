@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useState } from "react";
 import styles from "../Settings/settings.module.css";
 import { DEFAULT_SETTINGS, sessionRepository, settingsRepository, todoRepository } from "../../data";
@@ -48,7 +49,7 @@ export const Privacy = () => {
 
     return (
         <div className={styles.form}>
-            <h2>🔒 Privacidade e dados</h2>
+            <h2><PomyoIcon name="lock" /> Privacidade e dados</h2>
             <p className={styles.hint}>
                 Sem conta, seus dados (tarefas, estatísticas e configurações) ficam apenas neste aparelho.
             </p>

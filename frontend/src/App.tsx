@@ -1,3 +1,4 @@
+import { PomyoIcon } from "./components/Icons/PomyoIcon";
 import { use, useEffect, useState } from "react";
 import Card from "./components/Card"
 import { HomeScreen } from "./components/HomeScreen";
@@ -74,11 +75,6 @@ function App() {
 
   return (
     <>
-      <div className="floaties" aria-hidden="true">
-        {[["8%", "12%"], ["88%", "20%"], ["14%", "64%"], ["82%", "72%"], ["50%", "88%"]].map(([left, top], i) => (
-          <span key={i} style={{ left, top, animationDelay: `${i * 1.3}s` }}>🍅</span>
-        ))}
-      </div>
       <TopBar view={view} onSelect={setView} />
       <main className="appContainer">
         {isSettings(view) && <SettingsTabs view={view} onSelect={setView} />}
@@ -93,11 +89,11 @@ function App() {
                 />
               </Dialog>
               <button
-                className="adicionarTarefa"
+                className="adicionarTarefa" aria-label="Adicionar tarefa"
                 type="button"
                 onClick={() => openFormTodoDialog()}
               >
-                +
+                <PomyoIcon name="plus" />
               </button>
             </Card.Add>
 

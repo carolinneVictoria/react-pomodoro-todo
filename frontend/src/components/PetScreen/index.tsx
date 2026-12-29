@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "../Settings/settings.module.css";
 import pet from "./petscreen.module.css";
 import { Pomi } from "../Pomi";
@@ -47,8 +48,8 @@ export const PetScreen = () => {
         <div className={pet.side}>
         <div className={`${styles.form} ${pet.screen}`}>
             <div className={pet.tabs}>
-                <button type="button" aria-pressed={tab === "look"} onClick={openLook}>Personalizar</button>
-                <button type="button" aria-pressed={tab === "stages"} onClick={openStages}>Estágios</button>
+                <button type="button" aria-pressed={tab === "look"} onClick={openLook}><PomyoIcon name="palette" /> Personalizar</button>
+                <button type="button" aria-pressed={tab === "stages"} onClick={openStages}><PomyoIcon name="pet" /> Estágios</button>
             </div>
 
             {tab === "stages" && (

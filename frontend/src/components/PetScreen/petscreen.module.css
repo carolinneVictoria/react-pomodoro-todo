@@ -68,3 +68,143 @@ dialog.sheet { width: min(520px, calc(100vw - 32px)); }
     .side { min-height: 0; overflow-y: auto; padding-right: 4px; }
     .side > * { flex-shrink: 0; }
 }
+
+.layout {
+    gap: 20px;
+}
+.hero.screen {
+    gap: 7px;
+}
+.hero .world {
+    background: radial-gradient(ellipse at 50% 30%, var(--color-bg-card), var(--color-bg-soft));
+    border-radius: var(--radius-md);
+    box-shadow: var(--well);
+}
+.hero .share {
+    color: var(--color-title);
+    background: var(--cream-face);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--relief);
+    width: 42px;
+    min-height: 42px;
+    height: 42px;
+}
+.screen .tabs {
+    background: none;
+    padding: 0;
+    gap: 10px;
+}
+.screen .tabs button {
+    background: var(--cream-face);
+    box-shadow: var(--relief);
+    border: 1px solid var(--color-border);
+    color: var(--color-title);
+    font-size: 0.9rem;
+    padding: 6px 4px;
+    min-height: 42px;
+}
+.screen .tabs button[aria-pressed="true"] {
+    background: var(--berry);
+    box-shadow: var(--shadow-button);
+    border-color: var(--color-fill);
+}
+.side {
+    padding-bottom: 6px;
+}
+.bar {
+    box-shadow: var(--well);
+    height: 9px;
+}
+.stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 8px;
+}
+.stages li {
+    background: var(--paper);
+    box-shadow: var(--relief);
+    font-size: 0.78rem;
+    padding: 6px 2px;
+    text-align: center;
+}
+.stages li.reached {
+    background: var(--color-bg-soft);
+    border-color: var(--color-fill);
+    box-shadow: 0 3px var(--color-fill);
+}
+@media (max-width: 960px) {
+    .hero .portrait {
+        width: min(100%, 34svh);
+    }
+    .hero .name {
+        font-size: 1.25rem !important;
+    }
+    .hero.screen {
+        gap: 4px;
+    }
+    .hero p {
+        font-size: 0.84rem;
+    }
+    .layout,
+    .side {
+        gap: 12px;
+    }
+    .hero .small {
+        display: block;
+        text-align: center;
+        margin-top: 3px;
+    }
+    .hero .world {
+        display: grid;
+        place-items: center;
+    }
+    .stages li > div {
+        width: min(100%, 10svh) !important;
+    }
+}
+@media (min-width: 961px) {
+    .side {
+        padding: 3px 8px 10px;
+    }
+    .layout {
+        gap: 28px;
+    }
+}
+.hero.screen .name {
+    align-self: center;
+    text-align: center;
+}
+@media (max-width: 768px) {
+    .hero .portrait {
+        width: min(100%, clamp(142px, calc(135svh - 890px), 310px));
+    }
+    .screen.hero {
+        padding: 0;
+    }
+}
+@media (max-width: 768px) and (max-height: 780px) {
+    .layout,
+    .side,
+    .side .screen {
+        gap: 9px;
+    }
+    .hero.screen {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        column-gap: 10px;
+    }
+    .hero .world,
+    .hero > div:last-child {
+        grid-column: 1/-1;
+    }
+    .hero .name {
+        max-width: 36vw;
+        overflow-wrap: anywhere;
+    }
+    .hero .portrait {
+        width: min(100%, 23svh);
+    }
+    .side .screen {
+        padding: 0;
+    }
+}

@@ -264,3 +264,41 @@
     background: var(--color-fill);
 }
 
+.principalcard {
+    background: var(--paper);
+    border-color: var(--color-bg-card);
+    padding: clamp(14px, 3vw, 26px);
+    padding-bottom: 24px;
+    gap: 18px;
+}
+.btniniciar,
+.todoActions .active {
+    background: var(--berry);
+    box-shadow: var(--shadow-button);
+    color: var(--color-on-fill);
+    border: 1px solid var(--color-fill);
+}
+.btnreiniciar,
+.todoActions button:not(.active),
+.chip {
+    background: var(--cream-face);
+    color: var(--color-title);
+    box-shadow: var(--relief);
+    border: 1px solid var(--color-border);
+}
+.todoActions {
+    background: none;
+    border: none;
+    gap: 10px;
+    padding: 0;
+}
+.todoActions button {
+    min-height: 44px;
+    padding-inline: 6px;
+}
+.barra {
+    box-shadow: var(--well);
+}
+.preenchimento {
+    background: var(--berry);
+}
