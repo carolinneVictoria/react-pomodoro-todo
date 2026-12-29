@@ -1074,28 +1074,36 @@ export function createPet(
     }
     const armsAO = new Float32Array(p.count);
     geo.setAttribute("dynamicShade", new T.BufferAttribute(armsAO, 1));
+    // Transform the seated fruit surface and both hands into the same frame.
+    const handAxes = arms.map(() => new T.Vector3());
+    const fixedSurface = new T.Vector3(), surface = new T.Vector3();
     function updateArms() {
-      // Smoothed distance to each arm, in the tomato's own coordinate system.
-      const axis = arms.map((arm) =>
-        new T.Vector3(0, -1, 0).applyQuaternion(arm.quaternion),
-      );
+      body.updateMatrix();
+      arms.forEach((arm, index) => {
+        handOrigins[index].copy(arm.position).applyMatrix4(body.matrix);
+        handAxes[index].set(0, -1, 0).applyQuaternion(arm.quaternion)
+          .transformDirection(body.matrix);
+      });
+      const weights = fruit.userData.seat.weights;
       for (let i = 0; i < p.count; i++) {
-        let x = p.getX(i) * fruit.scale.x,
-          y = p.getY(i) + fruit.position.y,
-          z = p.getZ(i);
-        if (Math.abs(x) < 0.49 || z < -0.08) continue;
-        const index = x < 0 ? 0 : 1,
-          origin = arms[index].position,
-          u = axis[index];
-        x -= origin.x;
-        y -= origin.y;
-        z -= origin.z;
-        let along = x * u.x + y * u.y + z * u.z;
-        let dist =
-          x * x + y * y + z * z - along * along + 0.32 * (along - 0.144) ** 2;
-        armsAO[i] = 0.33 * Math.exp(-dist * 29);
+        fixedSurface.fromBufferAttribute(p, i).applyMatrix4(fruit.matrix);
+        if (fixedSurface.y > 0.86 || fixedSurface.z < -0.53) {
+          armsAO[i] = 0;
+          continue;
+        }
+        surface.copy(fixedSurface).applyMatrix4(body.matrix).lerp(fixedSurface, weights[i]);
+        const index = surface.x < 0 ? 0 : 1;
+        const axis = handAxes[index], arm = arms[index];
+        const scale = arm.scale.x;
+        surface.sub(handOrigins[index]);
+        const along = surface.dot(axis);
+        const dist = surface.lengthSq() - along * along + 0.32 * (along - 0.144 * scale) ** 2;
+        armsAO[i] = 0.28 * Math.exp(-dist * 29 / (scale * scale));
       }
     }
+    const handOrigins = arms.map(() => new T.Vector3());
+    const inverseBody = new T.Matrix4();
+    const inverseTurn = new T.Quaternion();
     let volume;
     const grip = new T.Vector3();
     function makeBook() {
@@ -1340,6 +1348,12 @@ export function createPet(
           } else a.scale.setScalar(1);
         }
       });
+      const rest = pot ? droop : bored;
+      if (rest) {
+        body.updateMatrix();
+        inverseBody.copy(body.matrix).invert();
+        inverseTurn.copy(body.quaternion).invert();
+      }
       eyes.forEach((eye,i)=>{
         const sign = i ? 1 : -1;
         cheeks[i].scale.set(0.147 + shy*0.039,0.099 + shy*0.035,0.037);
@@ -1354,15 +1368,23 @@ export function createPet(
         }
         const arm = arms[i];
         arm.rotation.z += sign*(2.29*stretch + 0.53*Math.abs(sway));
-        const gather = magic+bored+power("cold");
+        arm.children[0].userData.bakedWeight = 1 - rest * 0.69;
+        if (rest) {
+          // The rim is stationary. Anchor the wrist to the fruit above it,
+          // then extend the mitten forward over the edge.
+          const x = pot ? (young ? 0.57 : 0.625) : 0.746;
+          grip.set(sign * x, pot ? -0.506 : -0.507, pot ? 0.972 : 0.678);
+          arm.position.lerp(grip.applyMatrix4(inverseBody), rest);
+          arm.rotation.set(pot ? -0.96 : -0.19, 0, sign * (pot ? -0.09 : -0.245));
+          arm.quaternion.premultiply(inverseTurn);
+        }
+        const gather = magic+power("cold");
         if(gather) {
           arm.position.lerp(grip.set(
-            sign * (magic ? 0.46 : bored ? 0.69 : 0.62),
-            bored ? (pot ? -0.72 : -0.68) : -0.46,
-            pot ? 1.24 : bored ? 0.82 : 1.11,
+            sign * (magic ? 0.46 : 0.62), -0.46, pot ? 1.24 : 1.11,
           ),gather);
           arm.rotation.x += (-0.54-arm.rotation.x)*gather;
-          arm.rotation.z += (-sign*(bored ? 2.96 : 0.86)-arm.rotation.z)*gather;
+          arm.rotation.z += (-sign*0.86-arm.rotation.z)*gather;
         }
       });
       if (fx) {
@@ -1379,7 +1401,7 @@ export function createPet(
         }
       }
       // Keep the lower mittens ahead of the rolled rim even when the head leans.
-      if (pot && !read) {
+      if (pot && !read && !droop) {
         body.updateMatrix();
         for (const arm of arms) {
           grip.copy(arm.position).applyMatrix4(body.matrix);
@@ -1517,6 +1539,7 @@ export function createPet(
           c = o.material.color;
         normal.getNormalMatrix(o.matrixWorld);
         const seat = o.userData.seat;
+        const bakedWeight = o.userData.bakedWeight ?? 1;
         if (seat) {
           seat.bind.multiplyMatrices(seat.root.matrixWorld, o.matrix);
           seat.fixedN.getNormalMatrix(seat.bind);
@@ -1543,7 +1566,7 @@ export function createPet(
             ).normalize();
           }
           let k = i * 6,
-            oc = (AO ? AO.getX(i) : 0) + (AD ? AD.getX(i) : 0),
+            oc = (AO ? AO.getX(i) * bakedWeight : 0) + (AD ? AD.getX(i) : 0),
             vis = 0.165 + 0.835 * Math.pow(Math.max(0, 1 - oc), 1.44),
             key = Math.max(0, 0.44 - 0.32 * n.x + 0.5 * n.y + 0.33 * n.z),
             sky = 0.49 + 0.46 * n.y,
