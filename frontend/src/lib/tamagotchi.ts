@@ -65,10 +65,14 @@ const LINES = {
 
 // fala do narrador; a frase gira a cada minuto
 export function narration(care: Care, sessions: FocusSession[], name: string, now: number) {
-    const mood = isSad(care, sessions, now) ? "sad"
-        : meter(care.fedAt, now) <= LOW ? "hungry"
-        : meter(care.playedAt, now) <= LOW ? "bored"
-        : "happy";
-    const lines = LINES[mood];
+    const lines = LINES[petMood(care, sessions, now)];
     return lines[Math.floor(now / 60_000) % lines.length].replace("{n}", name);
+}
+
+export function petMood(care: Care, sessions: FocusSession[], now: number) {
+    return isSad(care, sessions, now) ? "sad" : needMood(meter(care.fedAt, now), meter(care.playedAt, now));
+}
+
+export function needMood(food: number, fun: number) {
+    return food <= LOW ? "hungry" : fun <= LOW ? "bored" : "happy";
 }

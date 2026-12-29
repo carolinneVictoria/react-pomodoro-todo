@@ -1,9 +1,9 @@
-export type PomiState = 'idle' | 'focus' | 'shortBreak' | 'longBreak' | 'sleep' | 'sad';
+export type PomiState = 'idle' | 'focus' | 'shortBreak' | 'longBreak' | 'sleep' | 'sad' | 'hungry' | 'bored';
 
 // gesto de cuidado; key muda a cada clique
 export type PomiGesture = { name: 'eat' | 'play'; key: number };
 
-export type PomiAppearance = { head: number; face: number; color: number; expression: number; scene: number; stage: number };
+export type PomiAppearance = { environment?: string; head: number; face: number; color: number; expression: number; scene: number; stage: number };
 
 export function createPet(
     host: HTMLElement,
@@ -12,6 +12,7 @@ export function createPet(
     setState(state: PomiState): void;
     customize(data: Partial<PomiAppearance>, options?: { feedback?: boolean }): void;
     setMuted(muted: boolean): void;
+    react(name: string): void;
     pat(): void;
     eat(): void;
     play(): void;

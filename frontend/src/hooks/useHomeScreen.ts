@@ -38,7 +38,7 @@ export function useHomeScreen() {
         changeMode,
         reset: () => guard(timer.reset),
         startLabel: timer.isRunning ? "Pausar" : started ? "Continuar" : "Iniciar",
-        petState: timer.isRunning ? POMI_STATE[timer.mode] : care.sad ? ("sad" as const) : ("idle" as const),
+        petState: timer.isRunning ? POMI_STATE[timer.mode] : care.mood,
         petStage: stageIndex(timer.totalPomodoros),
         petLabel: `Fazer carinho em ${petDisplayName(petName)}`,
         onPet: () => { if (vibration) hapticTap(); },

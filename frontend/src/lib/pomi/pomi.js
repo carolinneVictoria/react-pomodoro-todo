@@ -1,3 +1,4 @@
+import { addDetails } from "./extras.js";
 import {vertices, indices} from './glove.js';
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { effects } from "./effects.js";
@@ -11,12 +12,12 @@ export const catalog = {
     "Flor",
     "Coroa",
     "Gorro",
-    "Fones",
+    "Fones", "Cowboy", "Coelhinho", "Boina", "Presilha estrela"
   ],
-  face: ["Nenhum", "Óculos redondos", "Bigode", "Óculos escuros", "Máscara"],
-  color: ["Clássica", "Pêssego", "Lavanda", "Outono", "Pomodoro"],
-  expression: ["Padrão", "Piscando", "Sonolento", "Determinado", "Triste"],
-  scene: ["Nenhum", "Jardim", "Sala", "Quarto", "Praia", "Inverno", "Noite"],
+  face: ["Nenhum", "Óculos redondos", "Bigode", "Óculos escuros", "Máscara", "Gatinho", "Monóculo", "Curativo", "Óculos menta"],
+  color: ["Clássica", "Pêssego", "Lavanda", "Outono", "Pomodoro", "Menta", "Mirtilo", "Framboesa", "Baunilha"],
+  expression: ["Padrão", "Piscando", "Sonolento", "Determinado", "Triste", "Radiante", "Surpreso", "Envergonhado", "Zen"],
+  scene: ["Nenhum", "Jardim", "Sala", "Quarto", "Praia", "Inverno", "Noite", "Bosque", "Docelândia", "Chuvinha", "Cosmos"],
   stage: [
     "Semente",
     "Broto",
@@ -55,15 +56,16 @@ export function createPet(
     pet = document.createElement(still ? "div" : "button");
   if (!still) {
     pet.type = "button";
-    pet.setAttribute("aria-label", "Fazer carinho no Pomi");
+    pet.setAttribute("aria-label", "Fazer carinho no Pomyo");
   }
   pet.style.cssText =
     "position:relative;display:block;width:100%;aspect-ratio:1.24;padding:0;border:none;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:inherit;overflow:hidden";
   pet.innerHTML =
-    '<canvas style="display:block;width:100%;height:100%;position:absolute;inset:0"></canvas><span aria-hidden="true" style="position:absolute;right:14%;top:13%;font:bold 24px sans-serif;color:#bf4263"></span>';
+    '<canvas style="display:block;width:100%;height:100%;position:absolute;inset:0"></canvas>';
   host.append(pet);
-  let canvas = pet.firstChild,
-    bubble = pet.lastChild;
+  const canvas = pet.firstChild;
+  let pointerUntil = 0, pointerY = 0;
+  let motion = "", weight = 0, seconds = 0;
   let look = 0,
     last = now(),
     love = 0,
@@ -98,6 +100,13 @@ export function createPet(
     const deadline = canNap ? (state === "idle" ? idleMs : napMs) : Infinity;
     const slots = [];
     if (!canNap && state !== "focus" && state !== "shortBreak") return slots;
+    if (state === "idle") {
+      const favorite = ["surprise", "shy", "stretch", "sneeze", "magic", "zen"][opts.stage];
+      const scene = { winter: "cold", night: "stars", cosmos: "stars", rain: "zen" }[opts.environment];
+      const pool = [favorite, "sneeze", "magic", "shy", "surprise", "zen"];
+      const kind = scene || pool[Math.floor(Math.random()*pool.length)];
+      if (deadline > 9400) slots.push({kind, start: 2300, duration: 3250, contextual: true});
+    }
     const finalYawn = deadline - 3250;
     const bag = Math.random() < 0.5 ? ["read", "look"] : ["look", "read"];
     let cursor = state === "focus" ? 3500 : 6000 + Math.random() * 4000;
@@ -144,19 +153,26 @@ export function createPet(
       return;
     }
     tilt = pressure = 0;
+    const rising = asleep && s !== "sleep";
     state = s;
     love = joy = 0;
     wake();
+    if (rising && !reduced()) action("stretch");
   }
   if (!still) {
     pet.onpointerdown = sound.unlock;
-    pet.onclick = pat;
+    pet.onclick = () => {
+      if (asleep && state !== "sleep" && !reduced()) action("stretch");
+      else pat();
+    };
     pet.onpointermove = (e) => {
       let r = pet.getBoundingClientRect();
       look = (e.clientX - r.left) / r.width - 0.5;
+      pointerUntil = now()+1650;
+      pointerY = 0.5 - (e.clientY-r.top)/r.height;
       if (e.buttons) pat();
     };
-    pet.onpointerleave = () => (look = 0);
+    pet.onpointerleave = () => { look = pointerUntil = 0; };
   }
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-1.95, 1.95, 1.57, -1.57, 0.1, 30);
@@ -516,7 +532,7 @@ export function createPet(
       0xaccd50,
       0xaecf54,
       0xff8240,
-      [0xf65647, 0xff9274, 0xb892eb, 0xd65d26, 0xff940c][color],
+      [0xf65647, 0xff9274, 0xb892eb, 0xd65d26, 0xff940c, 0x65d7ad, 0x7179db, 0xea457c, 0xffda93][color],
     ][k];
     const root = group(scene),
       body = group(root),
@@ -525,7 +541,7 @@ export function createPet(
     sleepFace = face;
     const scale = [0.555, 0.605, 0.65, 0.77, 0.888, 1][k];
     root.scale.setScalar(scale);
-    root.position.y = -1.19 * (1 - scale) + (pot ? 0.715 * scale : 0);
+    root.position.y = -1.19 * (1 - scale) + (pot ? 0.678 * scale : 0);
     const fruit = ball(
       body,
       red,
@@ -666,7 +682,7 @@ export function createPet(
         );
       }
       if (k === 1) {
-        const covered = head === 2 || head === 5;
+        const covered = [2, 5, 7, 9].includes(head);
         const height = covered ? 0.247 : head === 4 ? 0.83 : 0.706;
         const z = covered ? -0.19 : 0.096;
         line(
@@ -740,7 +756,7 @@ export function createPet(
           [-0.118, 0.615, 0.084],
         ],
       };
-      const path = paths[head] || [
+      const path = paths[[7, 9].includes(head) ? 2 : head] || [
         [0.026, 0.299, 0],
         [-0.082, 0.49, 0],
       ];
@@ -819,7 +835,9 @@ export function createPet(
       }
       face.scale.set(1.025, 1.025, 1);
     }
-    hat(cap, head, fitted);
+    if (head <= 6) hat(cap, head, fitted);
+    const details = addDetails({ body, face, root, head, access, young, ball, line, mesh, group });
+    const cheeks = [];
     face.position.y = pot ? 0.009 : 0.031;
 
     let arms = [],
@@ -836,7 +854,7 @@ export function createPet(
       let brow = ball(face, dark, s * 0.349, 0.224, 0.923, 0.116, 0.023, 0.027);
       if (access === 4) brow.position.set(s * 0.349, 0.201, 1.089);
       brows.push(brow);
-      ball(
+      const cheek = ball(
         face,
         0xffb6ab,
         s * 0.558,
@@ -845,7 +863,9 @@ export function createPet(
         0.147,
         0.099,
         0.037,
-      ).rotation.y = 0.47 * s;
+      );
+      cheek.rotation.y = 0.47 * s;
+      cheeks.push(cheek);
       {
         let a = group(body);
         arms.push(a);
@@ -996,6 +1016,8 @@ export function createPet(
           q *= 1 - 0.43 * bell((X - 0.465) / 0.255, (y + 0.955) / 0.089);
         }
         if (z > 0) {
+          if ([7,9].includes(head)) q *= 1 - 0.43 * bell((y - (young ? 0.64 : 0.80))/0.14, x/0.85);
+          if (head === 10) q *= 1 - 0.34 * bell((y - (young ? 0.48 : 0.63))/0.19, (x-0.52)/0.2);
           if (access === 1 || access === 3) {
             let radius = Math.hypot(X - 0.36, y + 0.005);
             q *= 1 - 0.22 * bell((radius - 0.223) / 0.043, 0);
@@ -1183,6 +1205,20 @@ export function createPet(
         eyeY = fx.eyeY;
         yaw = eyeX * 0.4;
       }
+      const power = name => motion === name ? weight : 0;
+      const shy = power("shy"), tired = power("hungry"), bored = power("bored");
+      const stretch = power("stretch"), zen = power("zen"), magic = power("magic");
+      const surprise = power("surprise"), smile = power("happy"), stars = power("stars");
+      const sneeze = power("sneeze"), snap = sneeze * Math.exp(-(((seconds-1.35)/0.16)**2));
+      const calm = still || reduced(), clock = calm ? 0 : t;
+      const sway = power("dance") * Math.sin(clock * 4.6);
+      const tremble = power("cold") * Math.sin(clock * 32);
+      const droop = tired + bored;
+      const follow = !calm && !curious && !sleep && !cheer && !patting && !fx && !motion && state==="idle"
+        ? Math.max(0,Math.min(1,(pointerUntil-now())/550)) : 0;
+      eyeX += look*follow*0.69 - shy*0.39 + stars*0.36*Math.sin(clock*2) + bored*0.26;
+      eyeY += pointerY*follow*0.56 + stars*0.47 - shy*0.25 - magic*0.41 - tired*0.2;
+      const pitch = droop*0.116 + shy*0.085 + snap*0.38 - sneeze*0.107 - stars*0.24 - stretch*0.11;
       let swing = Math.sin(t * 4.8),
         stroke = Math.sin(t * 7),
         breath = Math.sin(t * (sleep ? 1.5 : 2.55));
@@ -1192,10 +1228,11 @@ export function createPet(
         0.022 * yawn -
         sleep * 0.045 -
         patting * (0.037 + 0.017 * stroke);
+      body.scale.y += stretch*0.049 - droop*0.043 - snap*0.078 + zen*0.021*Math.sin(clock*1.9);
       if (young) face.scale.y = face.scale.x / body.scale.y;
       body.position.y = (body.scale.y - 1) * 0.85;
       body.rotation.y +=
-        ((curious ? yaw : look * 0.44) +
+        ((curious ? yaw : look * 0.44 * (patting || follow)) - shy*0.205 + stars*0.18*Math.sin(clock*2) +
           0.025 * Math.sin(t) -
           body.rotation.y) *
         0.15;
@@ -1209,9 +1246,10 @@ export function createPet(
               : state === "focus"
                 ? 0.057
                 : 0) -
-          body.rotation.x) *
+          body.rotation.x + pitch) *
         0.15;
       body.rotation.z =
+        sway*0.16 + tremble*0.028 + shy*0.088 - bored*0.136 + snap*0.09 +
         -yaw * 0.16 +
         up * 0.14 +
         cheer * 0.153 * swing +
@@ -1224,8 +1262,10 @@ export function createPet(
         -0.043 * Math.sin(3 * t) -
         0.075 * patting * stroke -
         0.064 * cheer * swing;
+      top.rotation.z += sway*0.069 + snap*0.09;
       top.position.y = 0.643 - 0.012 * sad + 0.017 * patting;
-      bud.rotation.z = 0.054 * Math.sin(t * 2.6);
+      bud.rotation.z = 0.054 * Math.sin(t * 2.6) + 0.1 * cheer * Math.sin(t*4.8-0.85)
+        + 0.13*sway - 0.2*snap + 0.055*tremble;
       if (read) {
         body.updateMatrix();
         volume.updateMatrix();
@@ -1273,6 +1313,28 @@ export function createPet(
           } else a.scale.setScalar(1);
         }
       });
+      eyes.forEach((eye,i)=>{
+        const sign = i ? 1 : -1;
+        cheeks[i].scale.set(0.147 + shy*0.039,0.099 + shy*0.035,0.037);
+        cheeks[i].material.color.setHex(0xffb6ab).lerp(new T.Color(0xff4871),shy);
+        eye.scale.y *= 1 + 0.34*surprise - 0.61*droop - 0.28*shy;
+        if (eye.scale.y < 0.5) eye.children[1].visible=false;
+        if (zen+stretch+snap+smile>0.45) {
+          eye.visible=false;
+          closed[i].visible=true;
+          closed[i].scale.y=smile || stretch ? 1 : -1;
+          closed[i].position.y=smile || stretch ? 0 : 0.126;
+        }
+        const arm = arms[i];
+        arm.rotation.z += sign*(2.29*stretch + 0.53*Math.abs(sway));
+        const gather = magic+bored+power("cold");
+        if(gather) {
+          arm.position.lerp(new T.Vector3(sign*(magic ? 0.46 : 0.62),bored ? -0.47 : -0.46,1.11),gather);
+          arm.rotation.x += (-0.54-arm.rotation.x)*gather;
+          arm.rotation.z += (-sign*(bored ? 2.96 : 0.86)-arm.rotation.z)*gather;
+        }
+      });
+      details(joy ? 3-(joy-now())/1000 : -1, shy, magic, clock, calm);
       updateArms();
       mouth.visible = showMouth && !cheer && !sleep && yawn < 0.1;
       mouth.scale.y = sad ? -1 : 1;
@@ -1281,6 +1343,13 @@ export function createPet(
       open.scale.y = yawn ? 0.157 * yawn : sleep ? 0.062 : 0.102;
       tongue.visible = showMouth && (!!cheer || yawn > 0.74);
       tongue.position.y = yawn ? -0.192 : -0.159;
+      if (surprise+snap>0.15) {
+        mouth.visible=false;
+        open.visible=showMouth;
+        open.scale.x = 0.068;
+        open.scale.y = 0.098;
+      }
+      if (droop) mouth.scale.y = -0.49;
       if (fx?.chew) {
         mouth.visible = false;
         open.visible = showMouth;
@@ -1305,7 +1374,7 @@ export function createPet(
         collect(a);
       }
       for (const o of root.children) if (o.isMesh) collect(o);
-      const lightIndex = fitted ? 28 : head + (pot ? 7 * (3 - k) : 0);
+      const lightIndex = fitted ? 28 : (head > 6 ? 0 : head) + (pot ? 7 * (3 - k) : 0);
       if (bakeLight) bakeLight(parts);
       else if (bakedLight[lightIndex]) {
         const bytes = atob(bakedLight[lightIndex]);
@@ -1351,7 +1420,10 @@ export function createPet(
                 -sq((Math.abs(x) - 0.467) / 0.245) - sq((y - 0.012) / 0.031),
               ) +
             0.54 * Math.exp(-sq((Math.abs(x) - 0.485) / 0.303) - sq(y / 0.064));
-        } else d += 0.85 * Math.exp(-sq(x / 0.92) - sq(y / 0.055));
+        } else {
+          d += 0.77 * Math.exp(-sq(x / 0.92) - sq(y / 0.06));
+          d += 1.32 * Math.exp(-((x / 0.68) ** 6) - sq((y - 0.012) / 0.029));
+        }
         let idx = (j * W + i) * 4;
         shade[idx] = 43;
         shade[idx + 1] = 22;
@@ -1559,6 +1631,11 @@ export function createPet(
       gesture === "eat" ? eatFx(age) : gesture === "play" ? playFx(age) : null;
     const directLook = now() - curiousAt < 4710;
     if (gesture || directLook) auto = null;
+    if (auto && auto.contextual && !auto.sampled) {
+      const music = document.querySelector("audio[data-pomyo-music]");
+      if (music && !music.paused) auto.kind = "dance";
+      auto.sampled = true;
+    }
     const ageAuto = auto ? (elapsed - auto.start) / 1000 : 0;
     const curiosity = directLook
       ? now() - curiousAt
@@ -1599,7 +1676,7 @@ export function createPet(
       !sleep &&
       !cheer &&
       !patting &&
-      (state === "sad" || opts.expression === 4);
+      (state === "sad" || (opts.expression === 4 && !gesture && state === "idle"));
     if (t > next + 0.185) next = t + 2 + Math.random() * 3;
     let blink =
       1 -
@@ -1612,6 +1689,12 @@ export function createPet(
     pressure += (Number(patting) - pressure) * 0.4;
     if (tilt < 0.04) tilt = 0;
     if (pressure < 0.04) pressure = 0;
+    const selected = {5:"happy",6:"surprise",7:"shy",8:"zen"}[opts.expression];
+    const persistent = state === "hungry" || state === "bored" ? state : selected;
+    const busy = sleep || cheer || patting || fx || read || yawn || curiosity>=0 || sad;
+    motion = busy ? "" : gesture || auto?.kind || persistent || "";
+    seconds = gesture ? age : ageAuto;
+    weight = gesture || auto ? ease(seconds/0.43)*ease((3.25-seconds)/0.48) : 1;
     pose(
       t,
       tilt,
@@ -1626,15 +1709,14 @@ export function createPet(
       fx,
     );
     showCare(fx, age);
-    if (opts.expression === 1 && !sleep && !cheer && !patting)
+    if (opts.expression === 1 && !sleep && !cheer && !patting && !motion)
       wink.scale.y = 0.11;
-    if (opts.expression === 1 && !sleep && !cheer && !patting)
+    if (opts.expression === 1 && !sleep && !cheer && !patting && !motion)
       wink.children[1].visible = false;
     // corações ao terminar de comer, sem a luva
     const fed = gesture === "eat" && age > 2.2;
     showPat(patting || fed, patting ? (now() - patStart) / 1000 : age - 2.2, patting ? (love - now()) / 1000 : 3.25 - age, patting);
-    let msg = cheer ? "✦" : "";
-    if (bubble.textContent !== msg) bubble.textContent = msg;
+
     renderer.render();
     if (!still && !reduced()) {
       if(read){
@@ -1686,7 +1768,7 @@ export function createPet(
     const {cloud,glove,hearts}=affection;
     cloud.visible=true;
     glove.visible=hand;
-    const k=opts.stage,s=[.555,.605,.65,.77,.888,1][k],base=-1.19*(1-s)+(k<3?.715*s:0);
+    const k=opts.stage,s=[.555,.605,.65,.77,.888,1][k],base=-1.19*(1-s)+(k<3?.678*s:0);
     const calm=reduced(),phase=calm?0:age*7;
     const fade=calm?1:ease(age/.19)*ease(remaining/.24);
     glove.scale.setScalar((.48+.52*s)*fade);
@@ -2016,6 +2098,7 @@ export function createPet(
       ["head", "color", "face", "stage"].some(
         (k) => k in data && data[k] !== opts[k],
       );
+    if (data.environment !== undefined && opts.environment !== data.environment) routine=null;
     Object.assign(opts, data);
     if (!stageIds.includes(opts.stage)) opts.stage = 0;
     if (rebuild) {
@@ -2065,6 +2148,13 @@ export function createPet(
   customize(appearance);
   if (!still) frame = requestAnimationFrame(animate);
   return {
+    react(name) {
+      setState("idle");
+      if (name==="pat") pat();
+      else if (name==="celebrate") celebrate();
+      else if (name==="wondering") wondering();
+      else action(name);
+    },
     yawn: () => action("yawn"),
     read: () => action("read"),
     eat: () => action("eat"),

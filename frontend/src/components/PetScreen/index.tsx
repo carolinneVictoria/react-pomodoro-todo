@@ -60,7 +60,7 @@ export const PetScreen = () => {
                             size={900}
                             stage={stage}
                             look={shownLook}
-                            state={care.sad ? "sad" : "idle"}
+                            state={care.mood}
                             gesture={gesture}
                             label={`Fazer carinho em ${name}`}
                         />

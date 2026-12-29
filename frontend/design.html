@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pomyo · Dev Design</title>
+  </head>
+  <body>
+    <header>
+      <strong>pomyo</strong><b>DEV DESIGN</b
+      ><button id="audio" aria-pressed="false">Som desligado</button>
+    </header>
+    <main>
+      <section>
+        <div id="stage"><div id="pet"></div></div>
+        <div class="bar">
+          <h1 id="title">Tomatão</h1>
+          <button id="again">↻ Repetir</button
+          ><button id="auto">Automático</button>
+        </div>
+        <div id="looks"></div>
+        <small id="note">Clique no Pomyo para fazer carinho.</small>
+      </section>
+      <aside>
+        <h2>Reações</h2>
+        <div id="actions"></div>
+        <h2>Cuidados</h2>
+        <div class="meters">
+          <label
+            >Saciedade <output id="fedText">80%</output
+            ><input type="range" id="fed" value="80"
+          /></label>
+          <label
+            >Diversão <output id="funText">80%</output
+            ><input type="range" id="fun" value="80"
+          /></label>
+        </div>
+        <div class="care">
+          <button id="eat">Alimentar</button><button id="play">Brincar</button>
+        </div>
+        <small id="status" role="status"
+          >Simulação local. O pet do app fica intacto.</small
+        >
+      </aside>
+    </main>
+    <script type="module" src="/src/design.ts"></script>
+  </body>
+</html>

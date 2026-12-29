@@ -46,7 +46,7 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                 ))}
             </div>
 
-            <div className={styles.grid} data-category={category} role="radiogroup" aria-label={CATEGORIES.find((c) => c.key === category)?.label}>
+            <div className={styles.grid} data-category={category} data-small={stage < 3 && category !== "palette"} role="radiogroup" aria-label={CATEGORIES.find((c) => c.key === category)?.label}>
                 {LOOK_ITEMS.filter((item) => item.category === category).map((item) => {
                     const locked = isLocked(item);
                     const selected = shown[category] === item.id;
@@ -60,7 +60,7 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                                 onChange={() => choose(item)}
                                 aria-label={locked ? `${item.name} (bloqueado)` : item.name}
                             />
-                            <PetPortrait stage={stage} size={112} look={withItem(look, item)} />
+                            <PetPortrait stage={category === "palette" ? 5 : stage} size={112} look={withItem(look, item)} />
                             <span className={styles.name}>{item.name}</span>
                             {(locked || selected) && <span className={styles.mark} data-locked={locked} aria-hidden><PomyoIcon name={locked ? "lock" : "check"} /></span>}
                         </label>

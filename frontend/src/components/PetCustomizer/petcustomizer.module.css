@@ -227,7 +227,8 @@
 }
 
 /* aproxima o bichinho nas miniaturas; o fundo (cenário) não é ampliado */
-.customizer .option > div > * { transform: scale(1.7); transform-origin: 50% 78%; }
+.customizer .option > div > * { transform: scale(1.06); transform-origin: 50% 78%; }
+.customizer [data-small="true"] .option > div > * { transform: scale(1.28); }
 
 /* celular: as categorias continuam à mão enquanto os itens rolam */
 @media (max-width: 768px) {
