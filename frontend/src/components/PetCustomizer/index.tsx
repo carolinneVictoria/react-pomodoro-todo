@@ -68,11 +68,11 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                     <div className={styles.note}>
                         <PomyoIcon name="eye" />
                         <div>
-                            <strong>Prévia de {preview.name}.</strong>
+                            <strong>Prévia de {preview.name}.</strong>{" "}
                             {preview.unlock === "pro" ? (
-                                <button type="button" onClick={openPaywall}>Desbloquear com o Pomyo Pro</button>
+                                <button type="button" onClick={openPaywall}>Desbloquear<span className={styles.extra}> com o Pomyo Pro</span></button>
                             ) : (
-                                <span>{missing === 1 ? "Falta 1 pomodoro" : `Faltam ${missing} pomodoros`} para liberar.</span>
+                                <span>{missing === 1 ? "Falta 1 pomodoro" : `Faltam ${missing} pomodoros`}<span className={styles.extra}> para liberar</span>.</span>
                             )}
                         </div>
                     </div>
