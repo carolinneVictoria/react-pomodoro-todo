@@ -10,6 +10,7 @@ import { AccountSettings, CloudAccount, Preferences, TimeSettings } from "./comp
 import { Stats } from "./components/Stats";
 import { PetScreen } from "./components/PetScreen";
 import { EvolutionDialog } from "./components/EvolutionDialog";
+import { ReturnDialog } from "./components/ReturnDialog";
 import { NotificationPrompt } from "./components/NotificationPrompt";
 import { ProScreen } from "./components/ProScreen";
 import { usePro } from "./hooks/usePro";
@@ -157,6 +158,7 @@ function App() {
       <UndoToast />
       <UpdateNotices onboarded={onboarded} busy={timer.isRunning} />
       <EvolutionDialog />
+      <ReturnDialog />
       <NotificationPrompt />
       {!onboarded && (
         <Onboarding

@@ -168,3 +168,9 @@
     .home:has(> aside) .stage { grid-area: 1 / 1; min-height: 0; position: relative; }
     .home:has(> aside) .panel { grid-area: 2 / 1; position: relative; justify-self: center; width: calc(100% - 32px); }
 }
+
+/* modo tamagotchi: bichinho fugido */
+.away { margin: auto; padding: 10px 16px; text-align: center; font-weight: 700; color: var(--color-title); background: var(--cream-face); border-radius: var(--radius-md); }
+.speech { position: relative; z-index: 1; align-self: center; max-width: min(320px, 90%); margin: 0 auto -48px; padding: 8px 12px; text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--color-title); background: var(--cream-face); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.stage:has(.speech) { flex-direction: column; justify-content: flex-end; align-items: center; }
+.speech::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--color-border); }

@@ -1128,6 +1128,7 @@ export function createPet(
       yawn = 0,
       read = 0,
       bookTime = 0,
+      fx = null,
     ) => {
       // Pause at each sight line. The eyes lead the head.
       function gaze(ms) {
@@ -1177,6 +1178,11 @@ export function createPet(
       }
       if (volume) volume.visible = read > 0;
       if (yawn) up = 0.167 * yawn;
+      if (fx) {
+        eyeX = fx.eyeX;
+        eyeY = fx.eyeY;
+        yaw = eyeX * 0.4;
+      }
       let swing = Math.sin(t * 4.8),
         stroke = Math.sin(t * 7),
         breath = Math.sin(t * (sleep ? 1.5 : 2.55));
@@ -1213,6 +1219,7 @@ export function createPet(
         (0.018 - 0.013 * read) * Math.sin(t) +
         (state === "shortBreak" ? 0.061 * Math.sin(t * 2.6) : 0);
       body.position.x = -body.rotation.z * 0.61;
+      body.position.y += fx?.hop || 0;
       top.rotation.z =
         -0.043 * Math.sin(3 * t) -
         0.075 * patting * stroke -
@@ -1274,6 +1281,12 @@ export function createPet(
       open.scale.y = yawn ? 0.157 * yawn : sleep ? 0.062 : 0.102;
       tongue.visible = showMouth && (!!cheer || yawn > 0.74);
       tongue.position.y = yawn ? -0.192 : -0.159;
+      if (fx?.chew) {
+        mouth.visible = false;
+        open.visible = showMouth;
+        open.scale.x = 0.11;
+        open.scale.y = fx.chew;
+      }
     };
     {
       poseModel(0, 0, 0, 0, 0, 1);
@@ -1542,6 +1555,8 @@ export function createPet(
     }
     const age = (now() - actionStart) / 1000;
     if (age > (gesture === "read" ? 12 : 3.25)) gesture = "";
+    const fx =
+      gesture === "eat" ? eatFx(age) : gesture === "play" ? playFx(age) : null;
     const directLook = now() - curiousAt < 4710;
     if (gesture || directLook) auto = null;
     const ageAuto = auto ? (elapsed - auto.start) / 1000 : 0;
@@ -1577,6 +1592,7 @@ export function createPet(
     if (sleep && !asleep && !still && !host.hidden) sound.play("sleep");
     asleep = sleep;
     let sad =
+      !fx &&
       !read &&
       !yawn &&
       curiosity < 0 &&
@@ -1607,12 +1623,16 @@ export function createPet(
       yawn,
       read,
       bookTime,
+      fx,
     );
+    showCare(fx, age);
     if (opts.expression === 1 && !sleep && !cheer && !patting)
       wink.scale.y = 0.11;
     if (opts.expression === 1 && !sleep && !cheer && !patting)
       wink.children[1].visible = false;
-    showPat(patting);
+    // corações ao terminar de comer, sem a luva
+    const fed = gesture === "eat" && age > 2.2;
+    showPat(patting || fed, patting ? (now() - patStart) / 1000 : age - 2.2, patting ? (love - now()) / 1000 : 3.25 - age, patting);
     let msg = cheer ? "✦" : "";
     if (bubble.textContent !== msg) bubble.textContent = msg;
     renderer.render();
@@ -1659,14 +1679,14 @@ export function createPet(
     });
     return {cloud,glove,hearts};
   }
-  function showPat(on){
+  function showPat(on, age, remaining, hand){
     const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
     if(!on){if(affection)affection.cloud.visible=false;return}
     affection??=makeAffection();
     const {cloud,glove,hearts}=affection;
     cloud.visible=true;
+    glove.visible=hand;
     const k=opts.stage,s=[.555,.605,.65,.77,.888,1][k],base=-1.19*(1-s)+(k<3?.715*s:0);
-    const age=(now()-patStart)/1000,remaining=(love-now())/1000;
     const calm=reduced(),phase=calm?0:age*7;
     const fade=calm?1:ease(age/.19)*ease(remaining/.24);
     glove.scale.setScalar((.48+.52*s)*fade);
@@ -1684,12 +1704,91 @@ export function createPet(
       h.rotation.set(.12,.55*Math.sin(6*u+j),side*(-.26+.23*Math.cos(5*u)));
     });
   }
+  // Alimentar e brincar: 3 s cada. Semente, broto e mudinha recebem água.
+  const smooth = (x) => {
+    const u = Math.max(0, Math.min(x, 1));
+    return u * u * (3 - 2 * u);
+  };
+  function eatFx(age) {
+    const chewing = age > 0.8 && age < 2.3;
+    return {
+      eyeX: 0,
+      eyeY: age < 0.8 && !reduced() ? 0.3 * (1 - smooth(age / 0.8)) : 0,
+      chew: chewing ? 0.035 + 0.085 * Math.abs(Math.sin((age - 0.8) * 9)) : age < 0.8 ? 0.13 : 0,
+      hop: 0,
+    };
+  }
+  const ballX = (age) => (reduced() ? 0.6 : 0.95 * Math.cos((age * Math.PI) / 0.8));
+  const ballUp = (age) => (reduced() ? 0 : Math.abs(Math.cos((age * Math.PI) / 0.8)));
+  function playFx(age) {
+    return {
+      eyeX: ballX(age) * 0.4,
+      eyeY: ballUp(age) * 0.25 - 0.2,
+      chew: 0,
+      // pula por cima quando a bola passa pela frente
+      hop: reduced() ? 0 : 0.16 * Math.sin((age * Math.PI) / 0.8) ** 2,
+    };
+  }
+  let props;
+  function makeProps() {
+    const food = group(scene),
+      water = group(scene),
+      toy = group(scene);
+    ball(food, 0xd99a52, 0, 0, 0, 0.25, 0.25, 0.09);
+    for (const [x, y] of [[-0.1, 0.08], [0.09, 0.11], [0.02, -0.04], [-0.08, -0.12], [0.13, -0.08]])
+      ball(food, 0x5a3420, x, y, 0.085, 0.042, 0.042, 0.03);
+    for (let i = 0; i < 3; i++) {
+      const drop = group(water);
+      ball(drop, 0x63b8ee, 0, 0, 0, 0.085, 0.095, 0.085, 0.3);
+      ball(drop, 0x63b8ee, 0, 0.085, 0, 0.04, 0.075, 0.04, 0.3);
+    }
+    ball(toy, 0xf5f0e6, 0, 0, 0, 0.27, 0.27, 0.27, 0.2);
+    ball(toy, 0xe5484d, 0, 0, 0, 0.278, 0.085, 0.278, 0.2);
+    ball(toy, 0x3f7fd9, 0, 0, 0, 0.085, 0.279, 0.279, 0.2);
+    return { food, water, toy };
+  }
+  const bite = new T.Vector3();
+  function showCare(fx, age) {
+    if (!fx) {
+      if (props) props.food.visible = props.water.visible = props.toy.visible = false;
+      return;
+    }
+    props ??= makeProps();
+    const { food, water, toy } = props;
+    const playing = gesture === "play",
+      plant = opts.stage < 3;
+    food.visible = !playing && !plant && age < 2.1;
+    water.visible = !playing && plant;
+    toy.visible = playing;
+    if (playing) {
+      const r = smooth(age / 0.2) * smooth((3.2 - age) / 0.25);
+      toy.scale.setScalar(r);
+      // o chão fica na mesma altura em todos os estágios
+      toy.position.set(ballX(age), -1.19 + 0.28 + 0.62 * ballUp(age), 1.55);
+      toy.rotation.set(age * 2, 0, -ballX(age) * 3);
+      return;
+    }
+    sleepFace.updateWorldMatrix(true, false);
+    bite.set(0, -0.2, 1.3).applyMatrix4(sleepFace.matrixWorld);
+    if (plant) {
+      water.children.forEach((drop, i) => {
+        const u = (age - i * 0.45) / 0.8;
+        drop.visible = u > 0 && u < 1;
+        drop.position.set(bite.x + (i - 1) * 0.16, bite.y + 0.9 * (1 - u * u), bite.z);
+      });
+      return;
+    }
+    const fall = reduced() ? 1 : smooth(age / 0.8);
+    food.position.set(bite.x + 0.5 * (1 - fall), bite.y + 0.85 * (1 - fall), bite.z + 0.1);
+    // some em três mordidas
+    food.scale.setScalar(age < 0.95 ? 1 : age < 1.45 ? 0.72 : age < 1.95 ? 0.46 : 0.25);
+  }
   function clear() {
     scene.traverse((o) => {
       o.geometry?.dispose();
       o.material?.dispose();
     });
-    scene.clear(); affection=undefined;
+    scene.clear(); affection=props=undefined;
   }
   let wink, bookMesh;
   function drawPuff(age, departing=false) {
@@ -1968,6 +2067,8 @@ export function createPet(
   return {
     yawn: () => action("yawn"),
     read: () => action("read"),
+    eat: () => action("eat"),
+    play: () => action("play"),
     wondering,
     setMuted: sound.setMuted,
     setState,

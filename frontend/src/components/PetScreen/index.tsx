@@ -2,6 +2,7 @@ import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "../Settings/settings.module.css";
 import pet from "./petscreen.module.css";
 import { Pomi } from "../Pomi";
+import { Narrator } from "../Narrator";
 import { PetPortrait } from "../Pomi/PetPortrait";
 import { PetCustomizer } from "../PetCustomizer";
 import Dialog from "../Dialog";
@@ -13,7 +14,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 export const PetScreen = () => {
     const {
-        name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
+        care, gesture, takeCare, name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
         tab, openLook, openStages, close, photo, generating, takePhoto, closePhoto, share,
     } = usePetScreen();
     // no desktop o painel divide a tela com o bichinho; no celular abre em tela cheia
@@ -43,18 +44,29 @@ export const PetScreen = () => {
         <div className={pet.layout} data-split={wide || undefined}>
         <div className={pet.main}>
         <div className={`${styles.form} ${pet.screen} ${pet.hero}`}>
-            <button type="button" className={pet.share} onClick={takePhoto} disabled={generating} aria-label="Gerar foto para compartilhar">
-                <IconShare />
-            </button>
-            <div className={pet.world} style={worldStyle(shownLook.scene, "tall")}>
-                <Pomi
-                    className={pet.portrait}
-                    size={900}
-                    stage={stage}
-                    look={shownLook}
-                    label={`Fazer carinho em ${name}`}
-                />
-            </div>
+            {care.away ? (
+                <div className={pet.world} style={worldStyle(shownLook.scene, "tall")}>
+                    <p className={pet.away}>{care.awayMessage}</p>
+                </div>
+            ) : (
+                <>
+                    <button type="button" className={pet.share} onClick={takePhoto} disabled={generating} aria-label="Gerar foto para compartilhar">
+                        <IconShare />
+                    </button>
+                    <div className={pet.world} style={worldStyle(shownLook.scene, "tall")}>
+                        {care.speech && <Narrator text={care.speech} className={pet.speech} />}
+                        <Pomi
+                            className={pet.portrait}
+                            size={900}
+                            stage={stage}
+                            look={shownLook}
+                            state={care.sad ? "sad" : "idle"}
+                            gesture={gesture}
+                            label={`Fazer carinho em ${name}`}
+                        />
+                    </div>
+                </>
+            )}
             <h2 className={pet.name}>{name}</h2>
             <p className={styles.hint}>{summary}</p>
 
@@ -67,6 +79,20 @@ export const PetScreen = () => {
                 </small>
             </div>
         </div>
+
+        {care.enabled && !care.away && (
+            <div className={pet.care}>
+                {care.needs.map((need) => (
+                    <div key={need.key}>
+                        <small className={pet.small}>{need.label}</small>
+                        <div className={pet.bar} role="meter" aria-label={need.label} aria-valuenow={need.value} aria-valuemin={0} aria-valuemax={100}>
+                            <div style={{ width: `${need.value}%` }} />
+                        </div>
+                        <button type="button" onClick={() => takeCare(need)} disabled={!need.ready}>{need.action}</button>
+                    </div>
+                ))}
+            </div>
+        )}
 
         <div className={`${styles.form} ${pet.screen} ${pet.actions}`}>
             <button type="button" aria-haspopup="dialog" aria-current={side ? side === "look" : undefined} onClick={openLook}><PomyoIcon name="palette" /> Personalizar</button>
@@ -85,9 +111,11 @@ export const PetScreen = () => {
             {!wide && tab === "stages" && stagesPanel}
             {!wide && tab === "look" && (
                 <div className={`${pet.editorContent} ${pet.editorLook}`}>
-                    <div className={`${pet.world} ${pet.preview}`} style={worldStyle(shownLook.scene)}>
-                        <Pomi className={pet.portrait} size={600} stage={stage} look={shownLook} label={`Fazer carinho em ${name}`} />
-                    </div>
+                    {!care.away && (
+                        <div className={`${pet.world} ${pet.preview}`} style={worldStyle(shownLook.scene)}>
+                            <Pomi className={pet.portrait} size={600} stage={stage} look={shownLook} label={`Fazer carinho em ${name}`} />
+                        </div>
+                    )}
                     {customizer}
                 </div>
             )}

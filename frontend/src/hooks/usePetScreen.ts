@@ -4,13 +4,17 @@ import { isUnlocked, withItem, type LookItem } from "../lib/petLook";
 import { STAGES, petDisplayName, petProgress } from "../lib/pet";
 import { usePetLook } from "./usePetLook";
 import { useSettings } from "./useSettings";
+import { useTamagotchi } from "./useTamagotchi";
 import { useTimer } from "./useTimer";
+import type { PomiGesture } from "../lib/pomi/pomi.js";
 
 export function usePetScreen() {
     const { petName } = useSettings();
     const { totalPomodoros } = useTimer();
     const progress = petProgress(totalPomodoros);
     const { stage } = progress;
+    const care = useTamagotchi();
+    const [gesture, setGesture] = useState<PomiGesture | null>(null);
     const name = petDisplayName(petName);
 
     const { look, saved: savedLook, context, apply } = usePetLook();
@@ -56,6 +60,12 @@ export function usePetScreen() {
     const plural = remaining === 1 ? "pomodoro" : "pomodoros";
 
     return {
+        care,
+        gesture,
+        takeCare: (need: (typeof care.needs)[number]) => {
+            need.act();
+            setGesture({ name: need.gesture, key: Date.now() });
+        },
         name,
         stage,
         pct: progress.pct,

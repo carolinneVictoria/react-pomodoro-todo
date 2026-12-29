@@ -1,5 +1,5 @@
 import { usePomi } from '../../hooks/usePomi';
-import type { PomiState } from '../../lib/pomi/pomi.js';
+import type { PomiGesture, PomiState } from '../../lib/pomi/pomi.js';
 import type { PetLook } from '../../lib/petLook';
 
 type PomiProps = {
@@ -11,10 +11,11 @@ type PomiProps = {
     celebrateKey?: number; // comemora quando o valor aumenta
     className?: string;
     onPet?: () => void;
+    gesture?: PomiGesture | null;
 };
 
-export const Pomi = ({ state = 'idle', stage, look, label, celebrateKey = 0, size, className, onPet }: PomiProps) => {
-    const { wrapper, host } = usePomi({ state, stage, look, label, celebrateKey, size });
+export const Pomi = ({ state = 'idle', stage, look, label, celebrateKey = 0, size, className, onPet, gesture }: PomiProps) => {
+    const { wrapper, host } = usePomi({ state, stage, look, label, celebrateKey, size, gesture });
 
     // a altura mínima reserva o espaço enquanto o motor carrega
     return (

@@ -1,0 +1,62 @@
+import { useEffect, useState } from "react";
+import { sessionRepository, type FocusSession } from "../data";
+import { petDisplayName } from "../lib/pet";
+import { NEEDS, RETURN_POMODOROS, isSad, meter, narration, ranAwayAt, returnProgress } from "../lib/tamagotchi";
+import { useSettings } from "./useSettings";
+import { useTimer } from "./useTimer";
+
+const REFRESH_MS = 60_000;
+
+export function useTamagotchi() {
+    const { tamagotchi: care, petName, update } = useSettings();
+    const { totalPomodoros } = useTimer();
+    // null até carregar: sem o histórico não dá para saber se fugiu
+    const [data, setData] = useState<{ sessions: FocusSession[]; now: number } | null>(null);
+    const enabled = care !== null;
+
+    useEffect(() => {
+        if (!enabled) return;
+        let alive = true;
+        const refresh = () => {
+            void sessionRepository.list().then((sessions) => {
+                if (alive) setData({ sessions, now: Date.now() });
+            });
+        };
+        refresh();
+        const id = setInterval(refresh, REFRESH_MS);
+        document.addEventListener("visibilitychange", refresh);
+        return () => {
+            alive = false;
+            clearInterval(id);
+            document.removeEventListener("visibilitychange", refresh);
+        };
+    }, [enabled, totalPomodoros]);
+
+    // o relógio da leitura pode ser anterior ao último cuidado
+    const now = data ? Math.max(data.now, care ? Date.parse(care.fedAt) : 0, care ? Date.parse(care.playedAt) : 0) : 0;
+    const awayAt = care && data ? care.awayAt ?? ranAwayAt(care, data.sessions, now) : null;
+    const back = awayAt && data ? Math.min(RETURN_POMODOROS, returnProgress(awayAt, data.sessions)) : 0;
+
+    return {
+        enabled,
+        care,
+        awayAt,
+        returned: back >= RETURN_POMODOROS,
+        away: awayAt !== null,
+        awayMessage: `${petDisplayName(petName)} fugiu. Complete ${RETURN_POMODOROS} pomodoros para ele voltar (${back}/${RETURN_POMODOROS}).`,
+        sad: care !== null && data !== null && isSad(care, data.sessions, now),
+        speech: care && data && !awayAt ? narration(care, data.sessions, petDisplayName(petName), now) : null,
+        needs: care && data
+            ? NEEDS.map((need) => ({
+                ...need,
+                value: meter(care[need.key], now),
+                ready: now - Date.parse(care[need.key]) >= need.cooldown,
+                act: () => {
+                    const at = new Date().toISOString();
+                    update({ tamagotchi: { ...care, [need.key]: at } });
+                    setData({ ...data, now: Date.parse(at) });
+                },
+            }))
+            : [],
+    };
+}

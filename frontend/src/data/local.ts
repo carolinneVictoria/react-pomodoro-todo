@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
     dailyGoalMinutes: 0,
     petName: "",
     petLook: DEFAULT_LOOK,
+    tamagotchi: null,
     reminders: true,
     dailyReminderTime: "",
     taskReminders: true,
