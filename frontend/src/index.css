@@ -362,7 +362,8 @@ main {
 }
 
 @media (min-width: 961px) {
-  .principal-app .viewSettings.viewPet { max-width: 1140px; }
+  .principal-app .viewSettings.viewPet,
+  .principal-app .viewSettings.viewStats { max-width: 1140px; }
 }
 
 /* Pomyo • superfícies compartilhadas. Os temas continuam controlando as cores. */
@@ -380,6 +381,7 @@ main {
   --color-fill-hover: #a52649;
   --color-glass: rgba(255, 248, 237, 0.94);
   --radius-md: clamp(16px, 4.7vw, 20px);
+  --text-inset: 16px;
   --inset: clamp(10px, 2.6vw, 14px);
   --radius-lg: calc(var(--radius-md) + var(--inset) + 3px);
   --edge: color-mix(in srgb, var(--color-fill) 78%, #410c22);

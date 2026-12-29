@@ -108,7 +108,7 @@ function App() {
             </Card>
           </div>
 
-          <div className={`view viewSettings ${view === "stats" ? "viewActive" : ""}`}>
+          <div className={`view viewSettings viewStats ${view === "stats" ? "viewActive" : ""}`}>
             <Card>
               <Stats active={view === "stats"} />
             </Card>
