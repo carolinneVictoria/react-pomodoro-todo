@@ -19,9 +19,16 @@ export function useMusic() {
         if (track === 'off') return player.pause();
         player.dataset.pomyoMusic = 'true';
         player.volume = 0.42;
-        player.play().catch(() => setChoice('off'));
+        let active = true;
+        player.play().catch(() => {
+            if (active) setChoice('off');
+        });
+        return () => {
+            active = false;
+            player.pause();
+        };
     }, [track]);
 
-    const src = track === 'off' ? undefined : `${import.meta.env.BASE_URL}music/${track}.mp3`;
+    const src = track === 'off' ? undefined : `${import.meta.env.BASE_URL}music/${track}.mp3?v=2`;
     return { audio, choice, setChoice, src, playing: track !== 'off' };
 }
