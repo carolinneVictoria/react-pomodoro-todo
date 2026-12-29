@@ -164,7 +164,7 @@ const NotificationsStatus = () => {
 };
 
 export const Preferences = () => {
-    const { cyclesUntilLong, autoStart, sound, vibration, reminders, keepAwake, alarm, theme, update } = useSettings();
+    const { cyclesUntilLong, autoStart, sound, vibration, reminders, keepAwake, alarm, theme, dailyReminderTime, taskReminders, streakAlerts, update } = useSettings();
     const { isPro, openPaywall } = usePro();
     const preview = useThemePreview();
     // quem assina enquanto vê a prévia fica com o tema escolhido
@@ -224,6 +224,41 @@ export const Preferences = () => {
                     />
                 </label>
             ))}
+
+            <label className={styles.switchRow}>
+                <span>Lembrete diário para focar</span>
+                <input
+                    type="checkbox"
+                    role="switch"
+                    checked={dailyReminderTime !== ""}
+                    onChange={(e) => {
+                        update({ dailyReminderTime: e.target.checked ? "09:00" : "" });
+                        if (e.target.checked) void requestNotificationPermission();
+                    }}
+                />
+            </label>
+            {dailyReminderTime && (
+                <label>
+                    Horário do lembrete
+                    <input
+                        type="time"
+                        value={dailyReminderTime}
+                        onChange={(e) => {
+                            if (e.target.value) update({ dailyReminderTime: e.target.value });
+                        }}
+                    />
+                </label>
+            )}
+            <label className={styles.switchRow}>
+                <span>Aviso de sequência em risco e meta diária (20h)</span>
+                <input type="checkbox" role="switch" checked={streakAlerts} onChange={(e) => update({ streakAlerts: e.target.checked })} />
+            </label>
+            {isPro && (
+                <label className={styles.switchRow}>
+                    <span>Lembrete das tarefas do dia (9h)</span>
+                    <input type="checkbox" role="switch" checked={taskReminders} onChange={(e) => update({ taskReminders: e.target.checked })} />
+                </label>
+            )}
 
             <Select
                 label="Tema"
