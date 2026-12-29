@@ -145,7 +145,8 @@
     width: 100%;
     flex: 1;
     min-height: 0;
-    max-height: 340px;
+    /* cresce com a janela; o desconto é o que sobra do cartão e do topo */
+    max-height: max(340px, calc(100dvh - 432px));
     overflow-y: auto;
     padding-right: var(--space-3);
 }
