@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "./bottomnav.module.css";
 import { NAV_ITEMS, type View } from "../TopBar/items";
 
@@ -12,7 +13,7 @@ export const BottomNav = ({ view, onSelect }: Props) => (
                 aria-current={view === item.key ? "page" : undefined}
                 onClick={() => onSelect(item.key)}
             >
-                <span aria-hidden>{item.icon}</span>
+                <span aria-hidden><PomyoIcon name={item.key} /></span>
                 <small>{item.label}</small>
             </button>
         ))}

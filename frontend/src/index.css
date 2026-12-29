@@ -1,55 +1,10 @@
 :root {
-  /* Pomyo Design System */
-  --cream: #fffafb;
-  --blush-100: #fff0f4;
-  --blush-200: #fbd5df;
-  --rose-500: #d46b8f;
-  --wine-700: #bd4d76;
-  --wine-900: #8a3556;
-  --ink-muted: #a2587a;
-  --tomato: #ea5d58;
-  --tomato-deep: #cc4552;
-  --tomato-shadow: color-mix(in srgb, var(--color-accent) 80%, black);
-  --leaf: #4aa564;
-  --leaf-soft: #a9e3b8;
-  --plum: #b565a0;
-  --butter: #ffd98a;
-
-  --color-primary: var(--wine-700);
-  --color-title: var(--wine-900);
-  --color-accent: var(--tomato-deep);
-  --color-accent-hover: #b83a47;
-  --color-bg-soft: var(--blush-100);
-  --color-bg-card: #ffffff;
-  --color-border: var(--blush-200);
-  --color-control-border: var(--rose-500);
-  --color-text-muted: var(--ink-muted);
-  --color-fill: var(--wine-700);
-  --color-fill-hover: var(--wine-900);
-  --color-on-fill: #ffffff;
-  --color-page: var(--cream);
-  --color-stripe: rgba(251, 213, 223, 0.5);
-  --color-glass: rgba(255, 255, 255, 0.82);
-  --color-card-mobile: #ffffff;
-  --color-veil: rgba(255, 255, 255, 0.6);
-  --icon-filter: none;
-  color-scheme: light;
-
   --radius-sm: 12px;
   --radius-md: 20px;
   --radius-lg: 28px;
   --radius-pill: 999px;
-  --shadow-card: 0 12px 32px color-mix(in srgb, var(--color-fill) 12%, transparent);
   --shadow-soft: 0 6px 18px color-mix(in srgb, var(--color-fill) 10%, transparent);
   --shadow-lift: 0 12px 32px color-mix(in srgb, var(--color-fill) 18%, transparent);
-  --shadow-button: 0 6px 0 var(--tomato-shadow), 0 16px 24px color-mix(in srgb, var(--color-accent) 28%, transparent);
-  --shadow-button-pressed: 0 2px 0 var(--tomato-shadow), 0 6px 12px color-mix(in srgb, var(--color-accent) 28%, transparent);
-  --shadow-tomato: 0 18px 28px color-mix(in srgb, var(--mode-pomodoro) 35%, transparent);
-
-  --mode-pomodoro: var(--tomato);
-  --mode-short: var(--leaf);
-  --mode-long: var(--plum);
-
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -95,39 +50,12 @@ body {
   color: var(--color-primary);
 }
 
-body {
-  background-color: var(--color-page);
-  background-image:
-    repeating-linear-gradient(0deg, var(--color-stripe) 0 24px, transparent 24px 48px),
-    repeating-linear-gradient(90deg, var(--color-stripe) 0 24px, transparent 24px 48px);
-  background-attachment: fixed;
-}
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
   color: var(--color-title);
-}
-
-.floaties {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.floaties span {
-  position: absolute;
-  font-size: 28px;
-  opacity: 0.35;
-  animation: floaty 9s ease-in-out infinite;
-}
-
-@keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(-6deg); }
-  50% { transform: translateY(-14px) rotate(6deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -301,7 +229,7 @@ main {
 /* Desktop: barra lateral fixa + painel. Cronômetro e tarefas lado a lado; as demais telas ao centro */
 @media (min-width: 769px) {
   main.appContainer {
-    padding-top: 96px;
+    padding-top: 80px;
   }
 
   .principal-app {
@@ -346,56 +274,254 @@ main {
   width: 100%;
 }
 
-/* Temas Pro: só sobrescrevem as variáveis de cor */
-:root[data-theme="dark"] {
-  --color-primary: #f3c9d8; --color-title: #ffe3ec; --color-accent: #ff7a78; --color-accent-hover: #ff9694;
-  --color-bg-soft: #2a1f27; --color-bg-card: #342631; --color-border: #4a3643;
-  --color-control-border: #b565a0; --color-text-muted: #c9a3b5;
-  --color-fill: #d46b8f; --color-fill-hover: #e486a6; --color-on-fill: #1f1419;
-  --color-page: #1f1419; --color-stripe: rgba(74, 54, 67, 0.5); --color-glass: rgba(52, 38, 49, 0.85);
-  --color-card-mobile: #342631; --color-veil: rgba(31, 20, 25, 0.6);
-  color-scheme: dark;
-}
-:root[data-theme="matcha"] {
-  --color-primary: #3f7a52; --color-title: #2c5a3b; --color-accent: #3f9a5f; --color-accent-hover: #2f7d4a;
-  --color-bg-soft: #eef8f0; --color-border: #cfe8d6; --color-control-border: #6dbb86;
-  --color-text-muted: #5f8f6f; --color-fill: #3f7a52; --color-fill-hover: #2c5a3b;
-  --color-page: #f8fdf9; --color-stripe: rgba(207, 232, 214, 0.5);
-  --mode-pomodoro: #3f9a5f; --mode-short: #6dbb86; --mode-long: #4a8fa5;
-}
-:root[data-theme="lavender"] {
-  --color-primary: #7a5aa6; --color-title: #583e80; --color-accent: #8b5fc7; --color-accent-hover: #6f48a8;
-  --color-bg-soft: #f4effb; --color-border: #ddd0f0; --color-control-border: #a98bd4;
-  --color-text-muted: #8a72ad; --color-fill: #7a5aa6; --color-fill-hover: #583e80;
-  --color-page: #fbf9fe; --color-stripe: rgba(221, 208, 240, 0.5);
-  --mode-pomodoro: #8b5fc7; --mode-short: #5fa8c7; --mode-long: #c75f9e;
-}
-:root[data-theme="night"] {
-  --color-primary: #bcd0f5; --color-title: #e3ecff; --color-accent: #6ea0ff; --color-accent-hover: #8fb7ff;
-  --color-bg-soft: #151d33; --color-bg-card: #1c2744; --color-border: #2c3a5f;
-  --color-control-border: #5c78b8; --color-text-muted: #8da2cf;
-  --color-fill: #4f78d6; --color-fill-hover: #6b90e6; --color-on-fill: #ffffff;
-  --color-page: #0e1426; --color-stripe: rgba(44, 58, 95, 0.5); --color-glass: rgba(28, 39, 68, 0.85);
-  --color-card-mobile: #1c2744; --color-veil: rgba(14, 20, 38, 0.6);
-  --mode-pomodoro: #6ea0ff; --mode-short: #5fc7a0; --mode-long: #b08cff;
-  color-scheme: dark;
-}
-
 /* a lista de tarefas ocupa a tela sozinha; o cronômetro fica no início */
 .principal-app[data-pane="main"] { max-width: 640px; margin: 0 auto; }
 
 @media (min-width: 769px) and (max-width: 960px) {
-  main.appContainer { padding-top: 140px; }
+  main.appContainer { padding-top: 116px; }
 }
 
 @media (min-width: 961px) {
-  .principal-app .viewSettings.viewPet,
+  .principal-app .viewSettings.viewPet { max-width: 720px; }
+  .principal-app .viewSettings.viewPet:has([data-split]) { max-width: 1140px; }
   .principal-app .viewSettings.viewStats { max-width: 1140px; }
 }
 
-/* tela do bichinho no celular: não tem o botão flutuante, o cartão usa esse espaço */
+/* As paletas usam as mesmas funções para derivar os tons de cada superfície. */
+:root {
+  --color-page: #f9eee0;
+  --color-bg-card: #fffaf4;
+  --color-bg-soft: #faebd8;
+  --color-border: #e7cead;
+  --color-title: #5e2b2b;
+  --color-fill: #a73d40;
+  --selected: #f8c173;
+  --leaf: #44703b;
+}
+
+:root[data-theme="dark"] {
+  --color-page: #261813;
+  --color-bg-card: #3c2821;
+  --color-bg-soft: #4d332b;
+  --color-border: #6e4c40;
+  --color-title: #fbe8e2;
+  --color-fill: #eda97c;
+  --selected: #794538;
+  --leaf: #a3d7a3;
+}
+
+:root[data-theme="matcha"] {
+  --color-page: #eef3e2;
+  --color-bg-card: #fafcf4;
+  --color-bg-soft: #ebf1db;
+  --color-border: #ced8b2;
+  --color-title: #28461d;
+  --color-fill: #447433;
+  --selected: #c1db96;
+  --leaf: #44703b;
+}
+
+:root[data-theme="lavender"] {
+  --color-page: #f3edfc;
+  --color-bg-card: #fcf9ff;
+  --color-bg-soft: #f2e9fe;
+  --color-border: #dacbef;
+  --color-title: #46325c;
+  --color-fill: #794da5;
+  --selected: #e2c1f2;
+  --leaf: #44703b;
+}
+
+:root[data-theme="lovely"] {
+  --color-page: #feeaef;
+  --color-bg-card: #fff8fa;
+  --color-bg-soft: #ffe6ec;
+  --color-border: #f1c5d1;
+  --color-title: #5c2b3a;
+  --color-fill: #a33c60;
+  --selected: #fcbacd;
+  --leaf: #44703b;
+}
+
+/* xadrez rosa do layout anterior */
+:root[data-theme="lovely"] body {
+  --stripe: color-mix(in srgb, var(--color-border) 50%, transparent);
+  background:
+    repeating-linear-gradient(0deg, var(--stripe) 0 24px, transparent 24px 48px),
+    repeating-linear-gradient(90deg, var(--stripe) 0 24px, transparent 24px 48px),
+    var(--color-page);
+  background-attachment: fixed;
+}
+
+:root[data-theme="night"] {
+  --color-page: #141c27;
+  --color-bg-card: #232f3e;
+  --color-bg-soft: #2c3c4f;
+  --color-border: #425771;
+  --color-title: #e3eefc;
+  --color-fill: #72c7ee;
+  --selected: #e7c681;
+  --leaf: #a3d7a3;
+  --on-selected: var(--color-page);
+}
+
+:root[data-theme="dark"],
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --color-on-fill: var(--color-page);
+  /* A borda clara delimita o controle. A base fica sempre abaixo da luz. */
+  --shade: color-mix(in srgb, var(--color-page) 55%, black);
+  --base-shadow: color-mix(in srgb, var(--color-page) 78%, black);
+  --accent-base: var(--edge);
+  --soft-shadow: color-mix(in srgb, var(--shade) 45%, transparent);
+  --cream-face: linear-gradient(
+    color-mix(in srgb, var(--color-bg-soft) 65%, var(--color-border)),
+    var(--color-bg-soft) 60%, var(--color-bg-card)
+  );
+  --paper: linear-gradient(var(--color-bg-soft), var(--color-bg-card) 70%);
+  --shadow-card:
+    inset 0 1px var(--shine), inset 0 -3px var(--soft-shadow),
+    0 4px var(--base-shadow), 0 10px 22px var(--soft-shadow);
+  --relief: inset 0 1px var(--shine), 0 4px var(--base-shadow), 0 6px 7px var(--soft-shadow);
+  --well: inset 0 2px 4px var(--soft-shadow);
+  --selected-edge: color-mix(in srgb, var(--selected) 62%, var(--shade));
+  --shine: #ffffff17;
+  --highlight: 86%;
+  --icon-ink: var(--color-page);
+}
+
+:root {
+  --color-on-fill: white;
+  --on-selected: var(--color-title);
+  --color-primary: color-mix(in srgb, var(--color-title) 90%, var(--color-fill));
+  --color-text-muted: color-mix(in srgb, var(--color-title) 80%, var(--color-bg-card));
+  --color-accent: var(--color-fill);
+  --mode-pomodoro: var(--color-fill);
+  --color-fill-hover: color-mix(in srgb, var(--color-fill) 88%, var(--color-title));
+  --color-accent-hover: var(--color-fill-hover);
+  --color-control-border: color-mix(in srgb, var(--color-title) 52%, var(--color-border));
+  --color-glass: color-mix(in srgb, var(--color-bg-card) 94%, transparent);
+  --color-veil: color-mix(in srgb, var(--shade) 56%, transparent);
+  --color-card-mobile: var(--color-bg-card);
+  --shade: var(--color-title);
+  --base-shadow: var(--color-border);
+  --accent-base: var(--color-fill);
+  --shine: #ffffff52;
+  --highlight: 93%;
+  --icon-ink: var(--color-title);
+  --icon-tint: color-mix(in srgb, var(--color-fill) 50%, white);
+  --icon-light: color-mix(in srgb, var(--selected) 30%, white);
+  --icon-gold: color-mix(in srgb, var(--selected) 67%, white);
+  --icon-leaf: color-mix(in srgb, var(--leaf) 55%, white);
+  --selected-edge: color-mix(in srgb, var(--selected) 77%, var(--shade));
+  --soft-shadow: color-mix(in srgb, var(--shade) 12%, transparent);
+  --edge: color-mix(in srgb, var(--color-fill) 66%, var(--shade));
+  --shadow-button-pressed: 0 2px var(--edge);
+  --radius-md: clamp(16px, 4.7vw, 20px);
+  --text-inset: 16px;
+  --inset: clamp(10px, 2.6vw, 14px);
+  --radius-lg: 28px;
+  --cream-face: linear-gradient(var(--color-bg-card), var(--color-bg-soft));
+  --paper: linear-gradient(
+    var(--color-bg-card),
+    color-mix(in srgb, var(--color-bg-card) 58%, var(--color-bg-soft))
+  );
+  --berry: linear-gradient(color-mix(in srgb, var(--color-fill) var(--highlight), white), var(--color-fill));
+  --honey: linear-gradient(color-mix(in srgb, var(--selected) 90%, white), var(--selected));
+  --shadow-card:
+    inset 0 -5px color-mix(in srgb, var(--color-border) 55%, transparent),
+    0 4px var(--soft-shadow), 0 10px 26px var(--soft-shadow);
+  --relief: inset 0 2px var(--shine), 0 4px var(--color-border), 0 7px 9px var(--soft-shadow);
+  --shadow-button: inset 0 2px var(--shine), 0 4px var(--edge), 0 7px 10px var(--soft-shadow);
+  --gold-shadow: inset 0 2px var(--shine), 0 4px var(--selected-edge), 0 7px 9px var(--soft-shadow);
+  --well: inset 0 2px 4px var(--soft-shadow), 0 1px var(--shine);
+}
+body {
+  background: radial-gradient(ellipse at 50% 20%, var(--color-bg-card), var(--color-page) 75%) fixed;
+}
+.pomyo-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.23em;
+  pointer-events: none;
+}
+/* Ilustrações têm contorno próprio. Os ícones lineares herdam a cor do texto. */
+.pomyo-icon:has(> [fill]):not([data-icon="settings"], [data-icon="lock"], [data-icon="sun"]) {
+  stroke: var(--icon-ink);
+}
+button {
+  transition:
+    box-shadow 0.13s ease-out,
+    transform 0.13s ease-out,
+    filter 0.13s;
+}
+body button:enabled:active:not([data-landscape]) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 3px var(--soft-shadow),
+    0 1px var(--base-shadow);
+}
+body :is(button, input, a, select):focus-visible {
+  outline: 3px solid var(--color-fill);
+  outline-offset: 2px;
+}
+body :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  box-shadow: var(--well);
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
+body :is(dialog, [popover]) {
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+  border: 3px solid var(--color-bg-card);
+  border-radius: var(--radius-lg);
+}
+body :is(main, dialog, [popover]) h2:not(:empty) {
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+body :is(main, dialog, [popover]) h2:has(> .pomyo-icon),
+body [popover] h2 {
+  color: var(--color-title);
+  font-size: 1.25rem;
+}
+body .adicionarTarefa {
+  display: grid;
+  place-items: center;
+  background: var(--berry);
+  box-shadow: var(--shadow-button);
+  font-size: 1.3rem;
+}
+html:has(header[data-home="true"]),
+body:has(header[data-home="true"]) {
+  overflow: hidden;
+}
+body:has(header[data-home="true"]) main.appContainer {
+  display: none;
+}
+@media (max-width: 768px) {
+  :root {
+    --nav-h: 64px;
+  }
+  main.appContainer {
+    padding: calc(64px + env(safe-area-inset-top)) 16px
+      calc(var(--nav-h) + 24px + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+  }
+  main:has(.viewActive .adicionarTarefa) {
+    padding-bottom: calc(var(--nav-h) + 80px + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+  }
+}
+@media (hover: hover) {
+  button:enabled:hover:not([data-landscape]) {
+    filter: brightness(1.035);
+  }
+}
+
 @media (max-width: 768px) {
   main.appContainer:has(.viewPet.viewActive) {
-    padding-bottom: calc(24px + var(--nav-h, 0px) + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--nav-h) + 12px + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+  }
+  .viewPet.viewActive > section {
+    padding: 10px 10px 14px;
   }
 }

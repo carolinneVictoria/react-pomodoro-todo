@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useState } from "react";
 import styles from "./to-do-form.module.css";
 import type { Todo } from "../../contexts/types";
@@ -22,7 +23,7 @@ export function ToDoForm({ onSubmit, defaultValue, todo }: ToDoFormProps) {
                 setRecurrence("");
             }}
         >
-            <span className={styles.emoji} aria-hidden="true">{defaultValue ? "✏️" : "🍅"}</span>
+            <span className={styles.emoji} aria-hidden="true"><PomyoIcon name={defaultValue ? "edit" : "tomato"} /></span>
             <h2 className={styles.title}>{defaultValue ? "Editar Tarefa" : "Nova Tarefa"}</h2>
             <p className={styles.hint}>
                 {defaultValue ? "Ajuste o que precisar, com calma" : "O que vamos fazer juntos?"}
@@ -73,7 +74,7 @@ export function ToDoForm({ onSubmit, defaultValue, todo }: ToDoFormProps) {
 
             {!isPro && (
                 <p className={styles.proNote}>
-                    🔒 Tags, estimativa, data e repetição são do Pomyo Pro
+                    <PomyoIcon name="lock" /> Tags, estimativa, data e repetição são do Pomyo Pro
                 </p>
             )}
         </form>

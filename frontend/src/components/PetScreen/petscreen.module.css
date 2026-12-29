@@ -1,47 +1,92 @@
+/* tela do Pomyo: o bichinho ocupa o espaço que sobra */
+.layout {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: calc(100dvh - 190px);
+    min-height: 420px;
+}
 .screen { position: relative; align-items: stretch; }
-.portrait { width: min(100%, 420px); margin: auto; }
-.name { text-align: center; font-family: var(--font-display); font-size: 1.5rem !important; color: var(--color-title) !important; }
+.hero.screen { flex: 1; min-height: 0; gap: 7px; }
 .screen > p { text-align: center; }
-.small { font-size: 0.75rem; color: var(--color-text-muted); }
-.bar { height: 12px; background: var(--color-bg-soft); border: 1px solid var(--color-border); border-radius: var(--radius-pill); overflow: hidden; }
+
+.world {
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    background: radial-gradient(ellipse at 50% 30%, var(--color-bg-card), var(--color-bg-soft));
+    box-shadow: var(--well);
+}
+.hero .world { flex: 1; min-height: 180px; container-type: size; padding-bottom: 4cqh; }
+.hero .portrait { flex-shrink: 0; width: min(135cqw, 140cqh); }
+/* o desenho 3D tem muita folga em volta: aproxima o bichinho sem cortar os chapéus */
+.portrait > div { transform: scale(1.4); transform-origin: 50% 82%; }
+
+.hero.screen .name { align-self: center; text-align: center; font-family: var(--font-display); font-size: 1.5rem !important; color: var(--color-title) !important; }
+.small { display: block; text-align: center; margin-top: 3px; font-size: 0.75rem; color: var(--color-text-muted); }
+.bar { height: 9px; background: var(--color-bg-soft); border: 1px solid var(--color-border); border-radius: var(--radius-pill); overflow: hidden; box-shadow: var(--well); }
 .bar div { height: 100%; background: var(--leaf); transition: width 0.3s ease; }
-.stages { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0; }
-.stages li { display: flex; flex-direction: column; align-items: center; padding: 8px; color: var(--color-text-muted); background: var(--color-bg-card); border: 2px solid var(--color-border); border-radius: var(--radius-md); }
-.stages li.reached { color: var(--color-primary); font-weight: 700; border-color: var(--color-control-border); }
 
-.world { border-radius: var(--radius-lg); background: var(--color-bg-soft); overflow: hidden; }
+.actions.screen { flex-direction: row; gap: 10px; }
+.actions.screen button { flex: 1; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; min-height: 44px; font-weight: 800; font-size: 0.9rem; border-radius: var(--radius-pill); }
+.actions.screen button:first-child { background: var(--berry); color: var(--color-on-fill); border: 1px solid var(--color-fill); box-shadow: var(--shadow-button); }
+.actions.screen button[type="button"]:last-child { background: var(--cream-face); color: var(--color-title); border: 1px solid var(--color-border); box-shadow: var(--relief); }
 
-.screen .tabs { display: flex; gap: 4px; padding: 4px; background: var(--color-bg-soft); border-radius: var(--radius-pill); }
-.screen .tabs button { flex: 1; min-height: 44px; font-weight: 800; color: var(--color-text-muted); background: transparent; border: none; box-shadow: none; border-radius: var(--radius-pill); }
-.screen .tabs button[aria-pressed="true"] { color: var(--color-on-fill); background: var(--color-fill); }
-
-.screen .share {
+.hero .share {
     position: absolute;
     top: 8px;
+    right: 8px;
     z-index: 1;
-    width: 48px;
-    height: 48px;
-    min-height: 48px;
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
     padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-primary);
-    background: var(--color-bg-card);
-    border: 3px solid var(--color-control-border);
+    color: var(--color-title);
+    background: var(--cream-face);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-soft);
+    box-shadow: var(--relief);
 }
 
-.screen .share { right: 8px; }
+/* tela à parte: personalização e estágios */
+dialog.editor { width: min(560px, calc(100vw - 32px)); }
+.editorContent { width: 100%; min-width: 0; }
+.editorLook { display: flex; flex-direction: column; gap: 14px; }
+.preview { height: clamp(180px, 30dvh, 260px); flex-shrink: 0; container-type: size; padding-bottom: 4cqh; }
+.preview .portrait { flex-shrink: 0; width: min(100cqw, 140cqh); }
+.stages { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; padding: 0; }
+.stages li { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; text-align: center; font-size: 0.78rem; color: var(--color-text-muted); background: var(--paper); border: 2px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--relief); }
+.stages li.reached { color: var(--color-primary); font-weight: 700; background: var(--color-bg-soft); border-color: var(--color-fill); box-shadow: 0 3px var(--accent-base); }
 
 .photo { align-self: center; max-width: 100%; max-height: 65dvh; border-radius: var(--radius-md); }
-
 dialog.sheet { width: min(520px, calc(100vw - 32px)); }
 .sheetContent { align-items: stretch; }
-/* no celular abre em tela cheia */
+
+.main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+
+/* desktop: bichinho à esquerda, painel à direita */
+.layout[data-split] { flex-direction: row; gap: 28px; }
+.side { width: clamp(340px, 38%, 420px); flex-shrink: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 0 8px 8px; }
+.side > * { flex-shrink: 0; }
+
+/* com o painel ao lado, o destaque acompanha o que está aberto */
+.actions.screen button[type="button"][aria-current="false"] { background: var(--cream-face); color: var(--color-title); border: 1px solid var(--color-border); box-shadow: var(--relief); }
+.actions.screen button[type="button"][aria-current="true"] { background: var(--berry); color: var(--color-on-fill); border: 1px solid var(--color-fill); box-shadow: var(--shadow-button); }
+
+/* no celular os diálogos abrem em tela cheia */
 @media (max-width: 768px) {
-    dialog.sheet {
+    .layout {
+        height: calc(100dvh - 106px - var(--nav-h) - var(--banner-h, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    .screen.hero { padding: 0; }
+    dialog.sheet,
+    dialog.editor {
         width: 100vw;
         max-width: 100vw;
         height: 100dvh;
@@ -50,35 +95,4 @@ dialog.sheet { width: min(520px, calc(100vw - 32px)); }
         border: none;
         border-radius: 0;
     }
-}
-
-.layout, .side { width: 100%; display: flex; flex-direction: column; gap: var(--space-4); }
-
-/* desktop: bichinho à esquerda ocupando tudo, personalização e estágios à direita */
-@media (min-width: 961px) {
-    .layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
-        height: calc(100dvh - 190px);
-        min-height: 420px;
-    }
-    .hero { min-height: 0; }
-    .hero .world { flex: 1; min-height: 0; container-type: size; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4cqh; }
-    .hero .portrait { width: min(100cqw, 140cqh); margin: 0; }
-    .side { min-height: 0; overflow-y: auto; padding-right: 4px; }
-    .side > * { flex-shrink: 0; }
-}
-
-/* celular: bichinho fixo no topo; só a personalização e os estágios rolam */
-@media (max-width: 768px) {
-    .layout {
-        height: calc(100dvh - 222px - var(--banner-h, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-        min-height: 440px;
-        gap: var(--space-3);
-    }
-    .hero { flex-shrink: 0; gap: 6px !important; }
-    .hero .world { height: 24dvh; container-type: size; display: flex; align-items: flex-end; justify-content: center; }
-    .hero .portrait { width: min(100cqw, 140cqh); margin: 0; }
-    .side { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: var(--space-3); }
-    .side > * { flex-shrink: 0; }
 }

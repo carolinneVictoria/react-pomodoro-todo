@@ -3,7 +3,7 @@ import { usePetLook } from './usePetLook';
 import type { PetLook } from '../lib/petLook';
 
 const SCENE_TRACK: Record<PetLook['scene'], string> = {
-    none: 'outono', garden: 'summer', living: 'outono', bedroom: 'inverno', beach: 'summer', winter: 'inverno',
+    none: 'outono', garden: 'summer', living: 'outono', bedroom: 'inverno', beach: 'summer', winter: 'inverno', night: 'noite',
 };
 
 // começa sempre desligada: o navegador só libera áudio após um toque

@@ -1,3 +1,4 @@
+import { PomyoIcon, BenefitIcon } from "../Icons/PomyoIcon";
 import { Browser } from "@capacitor/browser";
 import styles from "./proscreen.module.css";
 import { BENEFITS } from "../../lib/proBenefits";
@@ -15,7 +16,7 @@ export const ProScreen = () => {
     return (
         <div className={styles.pro}>
             <div className={styles.hero}>
-                <span className={styles.emoji} aria-hidden>🍅⭐</span>
+                <span className={styles.emoji} aria-hidden><PomyoIcon name="star" /></span>
                 <h2>{isPro ? "Você é Pomyo Pro" : "Pomyo Pro"}</h2>
                 <p>{isPro ? "Obrigado por apoiar o app!" : "Mais foco, mais controle, sem anúncios."}</p>
             </div>
@@ -32,7 +33,7 @@ export const ProScreen = () => {
             <ul className={styles.list}>
                 {BENEFITS.map((b) => (
                     <li key={b.title}>
-                        <span className={styles.icon} aria-hidden>{b.icon}</span>
+                        <span className={styles.icon} aria-hidden><BenefitIcon id={b.icon} /></span>
                         <div>
                             <strong>{b.title}{b.soon && <span className={styles.badge}>em breve</span>}</strong>
                             <span>{b.desc}</span>

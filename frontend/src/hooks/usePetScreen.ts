@@ -15,7 +15,7 @@ export function usePetScreen() {
 
     const { look, saved: savedLook, context, apply } = usePetLook();
     const [picked, setPicked] = useState<LookItem | null>(null);
-    const [tab, setTab] = useState<"look" | "stages">("look");
+    const [tab, setTab] = useState<"look" | "stages" | null>(null);
     const [generating, setGenerating] = useState(false);
     const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
     const takePhoto = async () => {
@@ -48,8 +48,8 @@ export function usePetScreen() {
         if (earned && savedLook[earned.category] !== earned.id) apply(earned);
     });
 
-    const openStages = () => {
-        setTab("stages");
+    const openSection = (next: "stages" | null) => {
+        setTab(next);
         setPicked(null); // a prévia não continua fora do personalizador
     };
     const { next, remaining } = progress;
@@ -66,7 +66,8 @@ export function usePetScreen() {
         setPicked,
         tab,
         openLook: () => setTab("look"),
-        openStages,
+        openStages: () => openSection("stages"),
+        close: () => openSection(null),
         photo,
         generating,
         takePhoto,

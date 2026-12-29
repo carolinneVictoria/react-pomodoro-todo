@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useEffect, useState } from "react";
 import styles from "./settings.module.css";
 import { useSettings } from "../../hooks/useSettings";
@@ -17,7 +18,7 @@ import { setThemePreview, useThemePreview } from "../../lib/themePreview";
 import { POMODORO_MODES, type Durations, type PomodoroMode } from "../Timer/Timer";
 
 const THEMES: [ThemeId, string][] = [
-    ["classic", "Clássico"], ["dark", "Escuro"], ["matcha", "Matcha"], ["lavender", "Lavanda"], ["night", "Noite"],
+    ["classic", "Clássico"], ["dark", "Escuro"], ["matcha", "Matcha"], ["lavender", "Lavanda"], ["night", "Noite"], ["lovely", "Lovely"],
 ];
 
 const clamp = (n: number) => Math.min(180, Math.max(1, Math.round(n) || 1));
@@ -52,7 +53,7 @@ export const TimeSettings = ({ durations, onSave }: TimeProps) => {
     return (
         <>
         <form className={styles.form} onSubmit={submit}>
-            <h2>⚙️ Configurações de tempo</h2>
+            <h2><PomyoIcon name="settings" /> Configurações de tempo</h2>
             <p className={styles.hint}>Duração em minutos (1 a 180).</p>
             {(Object.keys(POMODORO_MODES) as PomodoroMode[]).map((key) => (
                 <label key={key}>
@@ -103,7 +104,7 @@ export const AccountSettings = ({ userName, petName, onSave }: AccountProps) => 
                 setSaved(true);
             }}
         >
-            <h2>👤 Configurações de conta</h2>
+            <h2><PomyoIcon name="user" /> Configurações de conta</h2>
             <p className={styles.hint}>Os dados ficam salvos apenas neste dispositivo.</p>
             <label>
                 Nome de exibição
@@ -140,12 +141,12 @@ const NotificationsStatus = () => {
     const { status } = useNotificationPermission();
 
     if (status === "granted") {
-        return <p className={styles.ok}>🔔 Notificações ativadas. Você será avisado quando o tempo acabar{isNative ? "" : " (mantenha a aba aberta)"}.</p>;
+        return <p className={styles.ok}><PomyoIcon name="bell" /> Notificações ativadas. Você será avisado quando o tempo acabar{isNative ? "" : " (mantenha a aba aberta)"}.</p>;
     }
     if (status === "denied") {
         return (
             <div className={styles.warn} role="status">
-                <strong>🔕 Notificações bloqueadas</strong>
+                <strong><PomyoIcon name="bell" /> Notificações bloqueadas</strong>
                 <p>
                     {isNative
                         ? "Sem elas, você não será avisado quando o tempo acabar com o app fechado. Para ativar: Configurações do Android → Apps → Pomyo → Notificações."
@@ -156,7 +157,7 @@ const NotificationsStatus = () => {
     }
     return (
         <div className={styles.warn} role="status">
-            <strong>🔕 Notificações desativadas</strong>
+            <strong><PomyoIcon name="bell" /> Notificações desativadas</strong>
             <p>Sem notificações, você não será avisado quando o tempo acabar{isNative ? " com o app fechado" : ""}.</p>
             <button type="button" onClick={() => void requestNotificationPermission()}>Ativar notificações</button>
         </div>
@@ -185,7 +186,7 @@ export const Preferences = () => {
 
     return (
         <div className={styles.form}>
-            <h2>🎛️ Preferências</h2>
+            <h2><PomyoIcon name="settings" /> Preferências</h2>
 
             {(isNative || webNotificationsSupported) && <NotificationsStatus />}
 
@@ -272,9 +273,9 @@ export const Preferences = () => {
             {!isPro && preview && (
                 <>
                     <p className={styles.hint}>
-                        👀 Prévia do tema {THEMES.find(([id]) => id === preview)?.[1]}. Ela não é salva: ao sair desta tela, volta ao Clássico.
+                        <PomyoIcon name="eye" /> Prévia do tema {THEMES.find(([id]) => id === preview)?.[1]}. Ela não é salva: ao sair desta tela, volta ao Clássico.
                     </p>
-                    <button type="button" onClick={openPaywall}>⭐ Salvar com o Pomyo Pro</button>
+                    <button type="button" onClick={openPaywall}><PomyoIcon name="star" /> Salvar com o Pomyo Pro</button>
                 </>
             )}
         </div>
@@ -297,7 +298,7 @@ export const CloudAccount = () => {
     if (!available) {
         return (
             <div className={styles.form}>
-                <h2>☁️ Sincronização</h2>
+                <h2><PomyoIcon name="cloud" /> Sincronização</h2>
                 <p className={styles.hint}>Indisponível nesta versão. Seus dados ficam neste aparelho.</p>
             </div>
         );
@@ -308,7 +309,7 @@ export const CloudAccount = () => {
     if (user) {
         return (
             <div className={styles.form}>
-                <h2>☁️ Sincronização</h2>
+                <h2><PomyoIcon name="cloud" /> Sincronização</h2>
                 <p className={styles.hint}>Conectado como {user.email}</p>
                 <p className={styles.ok} role="status">
                     {SYNC_LABEL[status]}
@@ -340,7 +341,7 @@ export const CloudAccount = () => {
                 void run(() => signInWithEmail(email.trim()), "Enviamos um link de acesso para o seu e-mail.");
             }}
         >
-            <h2>☁️ Sincronização (opcional)</h2>
+            <h2><PomyoIcon name="cloud" /> Sincronização (opcional)</h2>
             <p className={styles.hint}>
                 Entre para fazer backup e usar suas tarefas em outros aparelhos. Sem conta, tudo continua funcionando neste aparelho.
             </p>

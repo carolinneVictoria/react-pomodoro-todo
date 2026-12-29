@@ -40,3 +40,8 @@
         bottom: calc(16px + var(--nav-h, 0px) + var(--banner-h, 0px) + env(safe-area-inset-bottom));
     }
 }
+
+.toast {
+    box-shadow: var(--shadow-card);
+    border-radius: var(--radius-md);
+}

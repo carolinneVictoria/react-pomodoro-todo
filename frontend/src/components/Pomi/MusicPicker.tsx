@@ -1,12 +1,14 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useMusic } from '../../hooks/useMusic';
 import styles from './musicpicker.module.css';
 
 const OPTIONS = [
-    { key: 'off', icon: '🔇', label: 'Sem música' },
-    { key: 'auto', icon: '✨', label: 'Acompanhar cenário' },
-    { key: 'summer', icon: '☀️', label: 'Verão' },
-    { key: 'outono', icon: '🍂', label: 'Outono' },
-    { key: 'inverno', icon: '❄️', label: 'Inverno' },
+    { key: 'off', icon: <PomyoIcon name="mute" />, label: 'Sem música' },
+    { key: 'auto', icon: <PomyoIcon name="sparkle" />, label: 'Acompanhar cenário' },
+    { key: 'summer', icon: <PomyoIcon name="sun" />, label: 'Verão' },
+    { key: 'outono', icon: <PomyoIcon name="leaf" />, label: 'Outono' },
+    { key: 'inverno', icon: <PomyoIcon name="winter" />, label: 'Inverno' },
+    { key: 'noite', icon: <PomyoIcon name="moon" />, label: 'Noite' },
 ];
 
 export const MusicPicker = ({ className }: { className?: string }) => {
@@ -15,7 +17,7 @@ export const MusicPicker = ({ className }: { className?: string }) => {
     return (
         <>
             <button type="button" className={className} popoverTarget="music-menu" aria-label="Música" title="Música" data-playing={playing}>
-                🎵
+                <PomyoIcon name="music" />
             </button>
             {/* popover nativo: fecha com Esc ou toque fora */}
             <div id="music-menu" popover="auto" className={styles.menu}>

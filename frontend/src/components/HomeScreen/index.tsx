@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "./homescreen.module.css";
 import card from "../Card/card.module.css";
 import { Pomi } from "../Pomi";
@@ -38,7 +39,7 @@ export const HomeScreen = ({ active }: { active: boolean }) => {
                     {MODES.map((key) => (
                         <button key={key} type="button" role="tab" aria-selected={timer.mode === key}
                             onClick={() => changeMode(key)}>
-                            {timer.modes[key].label}
+                            {key === "pomodoro" ? "Foco" : key === "short" ? "Pausa curta" : "Pausa longa"}
                         </button>
                     ))}
                 </div>
@@ -57,13 +58,13 @@ export const HomeScreen = ({ active }: { active: boolean }) => {
 
                 {focusTodo && (
                     <button type="button" className={card.chip} onClick={() => timer.setActiveTodoId(null)} aria-label="Tirar a tarefa do foco">
-                        🎯 {focusTodo.description.slice(0, 40)} ✕
+                        <PomyoIcon name="target" /> {focusTodo.description.slice(0, 40)} <PomyoIcon name="close" />
                     </button>
                 )}
 
                 <div className={styles.cycle}>
                     {Array.from({ length: timer.cyclesUntilLong }, (_, i) => (
-                        <span key={i} className={i < timer.cycle ? undefined : styles.off} aria-hidden>🍅</span>
+                        <span key={i} className={i < timer.cycle ? undefined : styles.off} aria-hidden><PomyoIcon name="tomato" /></span>
                     ))}
                     <span>{timer.cycle} de {timer.cyclesUntilLong} focos</span>
                 </div>

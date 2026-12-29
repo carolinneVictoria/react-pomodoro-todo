@@ -39,3 +39,11 @@ summary.heading {
         font-size: 0.9375rem;
     }
 }
+
+.emptyState {
+    padding: 24px 14px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-soft);
+    box-shadow: var(--well);
+    line-height: 1.6;
+}

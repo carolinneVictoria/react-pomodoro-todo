@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useState } from "react";
 import styles from "./onboarding.module.css";
 import type { AgeGroup } from "../../data";
@@ -6,9 +7,9 @@ import { PetPortrait } from "../Pomi/PetPortrait";
 import { PET_NAME_MAX } from "../../lib/pet";
 
 const SLIDES = [
-    { icon: "🍅", title: "Foque no que importa", text: "Ciclos de foco e descanso no método Pomodoro, com aviso quando o tempo acabar." },
-    { icon: "📝", title: "Organize suas tarefas", text: "Anote, conclua e acompanhe o que precisa ser feito no dia." },
-    { icon: "📊", title: "Veja seu progresso", text: "Acompanhe seus minutos de foco e sua sequência de dias." },
+    { icon: <PomyoIcon name="tomato" />, title: "Foque no que importa", text: "Ciclos de foco e descanso no método Pomodoro, com aviso quando o tempo acabar." },
+    { icon: <PomyoIcon name="todo" />, title: "Organize suas tarefas", text: "Anote, conclua e acompanhe o que precisa ser feito no dia." },
+    { icon: <PomyoIcon name="stats" />, title: "Veja seu progresso", text: "Acompanhe seus minutos de foco e sua sequência de dias." },
 ];
 
 type Props = {
@@ -36,7 +37,7 @@ export const Onboarding = ({ blocked, onUnderAge, onFinish }: Props) => {
         return (
             <div className={styles.screen} role="dialog" aria-modal="true" aria-label="Idade mínima">
                 <div className={styles.content}>
-                    <div className={styles.icon}>🙏</div>
+                    <div className={styles.icon}><PomyoIcon name="pet" /></div>
                     <h1>Este app é para maiores de 13 anos</h1>
                     <p>Peça ajuda a um responsável para encontrar um app adequado para você.</p>
                 </div>
@@ -55,7 +56,7 @@ export const Onboarding = ({ blocked, onUnderAge, onFinish }: Props) => {
             <div className={styles.content}>
                 {ageStep ? (
                     <>
-                        <div className={styles.icon}>🎂</div>
+                        <div className={styles.icon}><PomyoIcon name="calendar" /></div>
                         <h1>Qual a sua idade?</h1>
                         <p>Usamos isso apenas para adequar anúncios e termos. Não guardamos a data de nascimento.</p>
                         <div className={styles.options}>
@@ -93,13 +94,13 @@ export const Onboarding = ({ blocked, onUnderAge, onFinish }: Props) => {
                     </>
                 ) : !last ? (
                     <>
-                        <div className={styles.icon}>{SLIDES[step].icon}</div>
+                        <div className={styles.icon}>{step === 0 ? <PetPortrait stage={5} size={194} /> : SLIDES[step].icon}</div>
                         <h1>{SLIDES[step].title}</h1>
                         <p>{SLIDES[step].text}</p>
                     </>
                 ) : (
                     <>
-                        <div className={styles.icon}>🔒</div>
+                        <div className={styles.icon}><PomyoIcon name="lock" /></div>
                         <h1>Sua privacidade</h1>
                         <p>
                             Sem criar conta, seus dados ficam apenas neste aparelho.

@@ -2,6 +2,8 @@
     position: fixed;
     inset: calc(76px + env(safe-area-inset-top)) 16px auto auto;
     width: min(260px, calc(100vw - 32px));
+    max-height: calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
     margin: 0;
     padding: 12px;
     color: var(--color-primary);
@@ -25,3 +27,29 @@
     cursor: pointer;
 }
 .menu button[aria-pressed="true"] { color: var(--color-on-fill); background: var(--color-fill); }
+
+.menu button {
+    background: var(--cream-face);
+    box-shadow: var(--relief);
+    color: var(--color-title);
+    border: 1px solid var(--color-border);
+    font-weight: 800;
+}
+.menu button[aria-pressed="true"] {
+    background: var(--berry);
+    color: var(--color-on-fill);
+    border: 1px solid var(--color-fill);
+    box-shadow: var(--shadow-button);
+    font-weight: 800;
+}
+.menu:popover-open {
+    gap: 11px;
+    padding: 15px 15px 20px;
+}
+.menu button {
+    border-radius: var(--radius-md);
+}
+.menu svg {
+    width: 21px;
+    height: 21px;
+}

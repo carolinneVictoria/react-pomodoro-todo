@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useEffect, useState } from "react";
 import styles from "./stats.module.css";
 import { sessionRepository, type FocusSession } from "../../data";
@@ -72,7 +73,7 @@ export const Stats = ({ active }: { active: boolean }) => {
 
     return (
         <div className={styles.stats}>
-            <h2>📊 Estatísticas</h2>
+            <h2><PomyoIcon name="stats" /> Estatísticas</h2>
 
             <div className={styles.column}>
             <div className={`${styles.tiles} ${styles.summary}`}>
@@ -92,19 +93,20 @@ export const Stats = ({ active }: { active: boolean }) => {
                         className={effective === p.value ? styles.periodActive : ""}
                         onClick={() => choose(p.value)}
                     >
-                        {p.label}{p.value !== 7 && !isPro ? " 🔒" : ""}
+                        {p.label}{p.value !== 7 && !isPro ? <PomyoIcon name="lock" /> : null}
                     </button>
                 ))}
             </div>
 
             <div
                 className={styles.chart}
+                data-dense={bars.length > 13 || undefined}
                 role="img"
                 aria-label={`Minutos de foco, últimos ${effective} dias: ${bars.map((d) => d.minutes).join(", ")}`}
             >
                 {bars.map((d, i) => (
                     <div key={i} className={styles.col}>
-                        {bars.length <= 13 && <span className={styles.value}>{d.minutes || ""}</span>}
+                        {bars.length <= 13 && <span className={styles.value}>{d.minutes >= 1000 ? `${(d.minutes / 1000).toFixed(1).replace(".", ",")}k` : d.minutes || ""}</span>}
                         <div className={styles.bar} style={{ height: `${(d.minutes / max) * 100}%` }} />
                         <span className={styles.day}>{d.label}</span>
                     </div>
@@ -149,7 +151,7 @@ export const Stats = ({ active }: { active: boolean }) => {
                                 <div style={{ width: `${goalPct}%` }} />
                             </div>
                             <small className={styles.hintSmall}>
-                                {todayMinutes} de {goal} min hoje{goalPct >= 100 ? " — meta batida! 🍅" : ""}
+                                {todayMinutes} de {goal} min hoje{goalPct >= 100 ? " — meta batida!" : ""}
                             </small>
                         </div>
                     )}
@@ -189,7 +191,7 @@ export const Stats = ({ active }: { active: boolean }) => {
                 </>
             ) : (
                 <button type="button" className={styles.teaser} onClick={openPaywall}>
-                    <strong>⭐ Estatísticas avançadas</strong>
+                    <strong><PomyoIcon name="star" /> Estatísticas avançadas</strong>
                     <span>30 dias, 90 dias e 12 meses, média diária, meta, mapa de calor e exportação CSV.</span>
                 </button>
             )}
