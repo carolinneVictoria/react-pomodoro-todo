@@ -1,0 +1,27 @@
+.menu {
+    position: fixed;
+    inset: calc(76px + env(safe-area-inset-top)) 16px auto auto;
+    width: min(260px, calc(100vw - 32px));
+    margin: 0;
+    padding: 12px;
+    color: var(--color-primary);
+    background: var(--color-bg-card);
+    border: 3px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lift);
+}
+.menu:popover-open { display: flex; flex-direction: column; gap: 6px; }
+.menu h2 { margin: 0 8px 4px; font-size: 1.0625rem; }
+.menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 0.875rem;
+    font-weight: 800;
+    background: var(--color-bg-soft);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+}
+.menu button[aria-pressed="true"] { color: var(--color-on-fill); background: var(--color-fill); }

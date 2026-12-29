@@ -60,7 +60,7 @@ public class TimerNotificationPlugin extends Plugin {
             .setColor(color)
             .setColorized(true)
             .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.drawable.ic_app_icon))
-            .setContentTitle(call.getString("title", "Tomatinho"))
+            .setContentTitle(call.getString("title", "Pomyo"))
             .setContentText(call.getString("body", ""))
             .setContentIntent(contentIntent)
             .setOngoing(true)

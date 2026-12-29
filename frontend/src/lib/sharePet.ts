@@ -1,45 +1,39 @@
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
-import { SCENE_VIEWBOX } from "./petLook";
+import type { PetLook } from "./petLook";
+import { toAppearance, worldUrl } from "../components/Pomi/appearance";
 
 // stories 9:16
 const WIDTH = 1080;
 const HEIGHT = 1920;
 const INK = "#6b2a45";
-const PET_VIEWBOX = { x: 20, y: 0, w: 240, h: 250 }; // folga para chapéus
-const FILE_NAME = "tomatinho.png";
+const FILE_NAME = "pomyo.png";
 
-// O SVG isolado perde o CSS da página: grava no clone as cores já resolvidas
-async function svgToImage(svg: SVGSVGElement, width: number, viewBox = PET_VIEWBOX) {
-    const clone = svg.cloneNode(true) as SVGSVGElement;
-    const originals = svg.querySelectorAll("*");
-    clone.querySelectorAll<SVGElement>("*").forEach((el, i) => {
-        const css = getComputedStyle(originals[i]);
-        el.style.fill = css.fill;
-        el.style.stroke = css.stroke;
-        if (el.tagName === "stop") el.style.stopColor = css.stopColor;
-    });
-    clone.querySelector("[data-scene]")?.remove(); // o cenário é desenhado à parte, em tela cheia
-    const { x, y, w, h } = viewBox;
-    const height = (width * h) / w;
-    clone.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
-    clone.setAttribute("width", String(width));
-    clone.setAttribute("height", String(height));
-
+async function loadImage(src: string) {
     const img = new Image();
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`;
+    img.src = src;
     await img.decode();
-    return { img, width, height };
+    return img;
 }
 
-type Card = { svg: SVGSVGElement; scene: SVGSVGElement | null; name: string; stage: string; total: number };
+// retrato 3D desenhado fora da tela, em alta resolução
+async function renderPet(stage: number, look: PetLook) {
+    const { createPet } = await import("../components/Pomi/pomi.js");
+    const host = document.createElement("div");
+    const pet = createPet(host, { still: true, size: 900, appearance: toAppearance(stage, look) });
+    return { canvas: host.querySelector("canvas")!, destroy: pet.destroy };
+}
 
-export async function createPetCard({ svg, scene, name, stage, total }: Card): Promise<Blob> {
+type Card = { look: PetLook; stageIndex: number; name: string; stage: string; total: number };
+
+export async function createPetCard({ look, stageIndex, name, stage, total }: Card): Promise<Blob> {
     const display = (size: number) => `700 ${size}px "Fredoka Variable", sans-serif`;
     const body = (size: number) => `700 ${size}px "Nunito Variable", sans-serif`;
-    const [pet] = await Promise.all([
-        svgToImage(svg, 900),
+    const url = worldUrl(look.scene, "tall");
+    const [pet, scene] = await Promise.all([
+        renderPet(stageIndex, look),
+        url ? loadImage(url) : null,
         document.fonts.load(display(100)),
         document.fonts.load(body(48)),
     ]);
@@ -55,9 +49,15 @@ export async function createPetCard({ svg, scene, name, stage, total }: Card): P
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-    if (scene) ctx.drawImage((await svgToImage(scene, WIDTH, SCENE_VIEWBOX)).img, 0, 0, WIDTH, HEIGHT);
+    if (scene) {
+        // cobre o 9:16 sem distorcer
+        const k = Math.max(WIDTH / scene.width, HEIGHT / scene.height);
+        ctx.drawImage(scene, (WIDTH - scene.width * k) / 2, (HEIGHT - scene.height * k) / 2, scene.width * k, scene.height * k);
+    }
 
-    ctx.drawImage(pet.img, (WIDTH - pet.width) / 2, 330, pet.width, pet.height);
+    const petHeight = (900 * pet.canvas.height) / pet.canvas.width;
+    ctx.drawImage(pet.canvas, (WIDTH - 900) / 2, 450, 900, petHeight);
+    pet.destroy();
 
     if (scene) {
         // faixa clara para o texto continuar legível sobre qualquer cenário
@@ -74,7 +74,7 @@ export async function createPetCard({ svg, scene, name, stage, total }: Card): P
     ctx.font = body(48);
     ctx.fillText(`${stage} · ${total} ${total === 1 ? "pomodoro" : "pomodoros"}`, WIDTH / 2, 1530, WIDTH - 120);
     ctx.font = display(56);
-    ctx.fillText("Tomatinho 🍅", WIDTH / 2, 1760);
+    ctx.fillText("Pomyo 🍅", WIDTH / 2, 1760);
 
     return new Promise((resolve, reject) =>
         canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Falha ao gerar a imagem"))), "image/png")

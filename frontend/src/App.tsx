@@ -1,9 +1,10 @@
 import { use, useEffect, useState } from "react";
 import Card from "./components/Card"
-import { TitleHeader } from "./components/TitleHeader"
+import { HomeScreen } from "./components/HomeScreen";
 import Dialog from "./components/Dialog";
 import ToDoForm from "./components/ToDoForm";
-import { MobileMenu, type View } from "./components/MobileMenu";
+import { TopBar, SettingsTabs } from "./components/TopBar";
+import { isSettings, type View } from "./components/TopBar/items";
 import { AccountSettings, CloudAccount, Preferences, TimeSettings } from "./components/Settings";
 import { Stats } from "./components/Stats";
 import { PetScreen } from "./components/PetScreen";
@@ -32,15 +33,6 @@ function App() {
   }
 
   const [view, setView] = useState<View>("timer");
-  const [menuOpen, setMenuOpen] = useState(false);
-  // barra lateral do desktop: aberta por padrão, com opção de recolher (lembra a escolha)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("tomatinho:sidebar") === "collapsed");
-  const toggleSidebar = () => {
-    setSidebarCollapsed((c) => {
-      localStorage.setItem("tomatinho:sidebar", c ? "open" : "collapsed");
-      return !c;
-    });
-  };
   const { durations, userName, petName, onboarded, ageGroup, theme, keepAwake, update } = useSettings();
 
   const timer = useTimer();
@@ -58,15 +50,13 @@ function App() {
 
   useEffect(() => {
     const label = timer.mode === "pomodoro" ? "Foco" : "Descanso";
-    document.title = timer.isRunning ? `${timer.formattedTime} · ${label}` : "Tomatinho";
+    document.title = timer.isRunning ? `${timer.formattedTime} · ${label}` : "Pomyo";
   }, [timer.isRunning, timer.formattedTime, timer.mode]);
 
   useKeepAwake(keepAwake && timer.isRunning);
 
   useBackButton({
     onboarded,
-    menuOpen,
-    closeMenu: () => setMenuOpen(false),
     atHome: view === "timer",
     goHome: () => setView("timer"),
   });
@@ -89,29 +79,11 @@ function App() {
           <span key={i} style={{ left, top, animationDelay: `${i * 1.3}s` }}>🍅</span>
         ))}
       </div>
-      <MobileMenu
-        open={menuOpen}
-        view={view}
-        userName={userName}
-        collapsed={sidebarCollapsed}
-        onToggleCollapsed={toggleSidebar}
-        onOpen={() => setMenuOpen(true)}
-        onClose={() => setMenuOpen(false)}
-        onSelect={(v) => {
-          setView(v);
-          setMenuOpen(false);
-        }}
-      />
-      <main className="appContainer" data-sidebar={sidebarCollapsed ? "collapsed" : "open"}>
-        <TitleHeader />
+      <TopBar view={view} onSelect={setView} />
+      <main className="appContainer">
+        {isSettings(view) && <SettingsTabs view={view} onSelect={setView} />}
 
         <section className="principal-app" data-pane={view === "timer" || view === "todo" ? "main" : "settings"}>
-          <div className={`view ${view === "timer" ? "viewActive" : ""}`}>
-            <Card>
-              <Card.Pomodoro />
-            </Card>
-          </div>
-
           <div className={`view ${view === "todo" ? "viewActive" : ""}`}>
           <Card>
             <Card.Add>
@@ -133,7 +105,7 @@ function App() {
           </Card>
           </div>
 
-          <div className={`view viewSettings ${view === "pet" ? "viewActive" : ""}`}>
+          <div className={`view viewSettings viewPet ${view === "pet" ? "viewActive" : ""}`}>
             <Card>
               {/* a key descarta a prévia de visual ao sair da tela */}
               <PetScreen key={view === "pet" ? "open" : "closed"} />
@@ -173,16 +145,13 @@ function App() {
               <AccountSettings userName={userName} petName={petName} onSave={(names) => update(names)} />
               <hr className="sectionDivider" />
               <CloudAccount />
-            </Card>
-          </div>
-
-          <div className={`view viewSettings ${view === "privacy" ? "viewActive" : ""}`}>
-            <Card>
+              <hr className="sectionDivider" />
               <Privacy />
             </Card>
           </div>
         </section>
       </main>
+      <HomeScreen active={view === "timer"} />
       <BottomNav view={view} onSelect={setView} />
       <UndoToast />
       <UpdateNotices onboarded={onboarded} busy={timer.isRunning} />

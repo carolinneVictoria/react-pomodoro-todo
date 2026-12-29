@@ -98,7 +98,7 @@ export async function scheduleTimerEnd({ endsAt, endingMode, end, invite, alarm 
             iconColor: "#cc4552",
         };
         await LocalNotifications.cancel({ notifications: [{ id: TIMER_NOTIFICATION_ID }, { id: INVITE_NOTIFICATION_ID }] });
-        await TimerNotification.show({ title: RUNNING_TITLE[endingMode], body: "Toque para abrir o Tomatinho", endsAt, color: themeAccent() }).catch(() => {});
+        await TimerNotification.show({ title: RUNNING_TITLE[endingMode], body: "Toque para abrir o Pomyo", endsAt, color: themeAccent() }).catch(() => {});
         // se o alarme falhar (ou estiver desligado), vale a notificação comum
         let ringing = false;
         if (alarm) {

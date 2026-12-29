@@ -1,6 +1,6 @@
 import { useState } from "react";
 import styles from "./petcustomizer.module.css";
-import { PetPortrait } from "../Pet";
+import { PetPortrait } from "../Pomi/PetPortrait";
 import { usePro } from "../../hooks/usePro";
 import { usePetLook } from "../../hooks/usePetLook";
 import { useSettings } from "../../hooks/useSettings";
@@ -38,20 +38,19 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
     };
 
     return (
-        <section className={styles.customizer} aria-labelledby="pet-customizer-title">
-            <h3 id="pet-customizer-title">Personalizar</h3>
+        <section className={styles.customizer} aria-label="Personalizar">
             <div role="status">
                 {preview && (
                     <p className={styles.note}>
                         👀 Prévia de {preview.name}.{" "}
                         {preview.unlock === "pro"
-                            ? "Exclusivo do Tomatinho Pro."
+                            ? "Exclusivo do Pomyo Pro."
                             : `${missing === 1 ? "Falta 1 pomodoro" : `Faltam ${missing} pomodoros`} para liberar.`}
                     </p>
                 )}
             </div>
             {preview?.unlock === "pro" && (
-                <button type="button" onClick={openPaywall}>⭐ Desbloquear com o Tomatinho Pro</button>
+                <button type="button" onClick={openPaywall}>⭐ Desbloquear com o Pomyo Pro</button>
             )}
 
             <div className={styles.tabs} role="tablist" aria-label="O que personalizar">

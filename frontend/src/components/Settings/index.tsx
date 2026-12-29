@@ -118,7 +118,7 @@ export const AccountSettings = ({ userName, petName, onSave }: AccountProps) => 
                 />
             </label>
             <label>
-                Nome do seu tomatinho
+                Nome do seu Pomyo
                 <input
                     type="text"
                     maxLength={PET_NAME_MAX}
@@ -148,7 +148,7 @@ const NotificationsStatus = () => {
                 <strong>🔕 Notificações bloqueadas</strong>
                 <p>
                     {isNative
-                        ? "Sem elas, você não será avisado quando o tempo acabar com o app fechado. Para ativar: Configurações do Android → Apps → Tomatinho → Notificações."
+                        ? "Sem elas, você não será avisado quando o tempo acabar com o app fechado. Para ativar: Configurações do Android → Apps → Pomyo → Notificações."
                         : "Sem elas, você não será avisado quando o tempo acabar. Para ativar, libere as notificações nas permissões do site, no navegador."}
                 </p>
             </div>
@@ -239,7 +239,7 @@ export const Preferences = () => {
                     <p className={styles.hint}>
                         👀 Prévia do tema {THEMES.find(([id]) => id === preview)?.[1]}. Ela não é salva: ao sair desta tela, volta ao Clássico.
                     </p>
-                    <button type="button" onClick={openPaywall}>⭐ Salvar com o Tomatinho Pro</button>
+                    <button type="button" onClick={openPaywall}>⭐ Salvar com o Pomyo Pro</button>
                 </>
             )}
         </div>

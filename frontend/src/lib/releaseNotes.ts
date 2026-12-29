@@ -4,14 +4,14 @@ export const RELEASES = [
     {
         version: 5,
         notes: [
-            "Personalize o cenário do seu tomatinho",
+            "Personalize o cenário do seu Pomyo",
             "Compartilhe seu progresso com amigos",
         ],
     },
     {
         version: 3,
         notes: [
-            "Dê um nome ao seu tomatinho",
+            "Dê um nome ao seu Pomyo",
             "Tarefas separadas por data",
             "Barra de navegação para chegar mais rápido às telas",
             "Excluiu sem querer? Agora dá para desfazer",

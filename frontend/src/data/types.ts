@@ -17,7 +17,7 @@ export type Settings = {
     theme: ThemeId;
     // meta diária de foco em minutos (Pro); 0 = sem meta
     dailyGoalMinutes: number;
-    // nome do bichinho (vazio = "Tomatinho")
+    // nome do bichinho (vazio = "Pomyo")
     petName: string;
     // visual escolhido; itens bloqueados são ignorados só na exibição
     petLook: PetLook;

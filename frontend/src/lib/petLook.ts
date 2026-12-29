@@ -3,7 +3,7 @@ export type PetLook = {
     face: "none" | "glasses" | "mustache" | "sunglasses";
     palette: "classic" | "peach" | "lavender" | "autumn";
     expression: "default" | "wink" | "sleepy" | "determined";
-    scene: "none" | "garden" | "living" | "bedroom" | "beach";
+    scene: "none" | "garden" | "living" | "bedroom" | "beach" | "winter";
 };
 export type LookCategory = keyof PetLook;
 
@@ -39,14 +39,8 @@ export const LOOK_ITEMS: LookItem[] = [
     { category: "scene", id: "living", name: "Sala", unlock: "free" },
     { category: "scene", id: "bedroom", name: "Quarto", unlock: "free" },
     { category: "scene", id: "beach", name: "Praia", unlock: "pro" },
+    { category: "scene", id: "winter", name: "Inverno", unlock: "pro" },
 ];
-
-export const PALETTES: Record<PetLook["palette"], { leaf: string; stem: string; cheek: string; cheekHappy: string }> = {
-    classic: { leaf: "#a9e3b8", stem: "#4aa564", cheek: "#fbd5df", cheekHappy: "#f8b5c8" },
-    peach: { leaf: "#cfe59a", stem: "#7d9f3f", cheek: "#ffc9a3", cheekHappy: "#ffb07d" },
-    lavender: { leaf: "#cdbcf2", stem: "#8468bd", cheek: "#e3ccff", cheekHappy: "#d0aefc" },
-    autumn: { leaf: "#f2b35e", stem: "#a8602c", cheek: "#ffb59e", cheekHappy: "#ff9a7c" },
-};
 
 export const isUnlocked = ({ unlock }: LookItem, { isPro, total }: LookContext) =>
     unlock === "free" || (unlock === "pro" ? isPro : total >= unlock.pomodoros);
@@ -62,6 +56,3 @@ export function resolveLook(look: PetLook, context: LookContext): PetLook {
 
 export const itemUnlockedAt = (total: number) =>
     LOOK_ITEMS.find(({ unlock }) => typeof unlock === "object" && unlock.pomodoros === total);
-
-// Área da foto 9:16 nas coordenadas do bichinho; o retrato mostra só o miolo (30 20 220 230)
-export const SCENE_VIEWBOX = { x: -4, y: -88, w: 288, h: 512 };

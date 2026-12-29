@@ -1,5 +1,5 @@
 import Dialog from "../Dialog";
-import { PetPortrait } from "../Pet";
+import { PetPortrait } from "../Pomi/PetPortrait";
 import { useSettings } from "../../hooks/useSettings";
 import { useTimer } from "../../hooks/useTimer";
 import { usePetLook } from "../../hooks/usePetLook";

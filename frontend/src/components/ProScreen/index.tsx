@@ -16,7 +16,7 @@ export const ProScreen = () => {
         <div className={styles.pro}>
             <div className={styles.hero}>
                 <span className={styles.emoji} aria-hidden>🍅⭐</span>
-                <h2>{isPro ? "Você é Tomatinho Pro" : "Tomatinho Pro"}</h2>
+                <h2>{isPro ? "Você é Pomyo Pro" : "Pomyo Pro"}</h2>
                 <p>{isPro ? "Obrigado por apoiar o app!" : "Mais foco, mais controle, sem anúncios."}</p>
             </div>
 

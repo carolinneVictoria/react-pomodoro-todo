@@ -52,7 +52,7 @@ export async function exportSessionsCsv() {
             return [d.toLocaleDateString("pt-BR"), d.toLocaleTimeString("pt-BR"), s.mode, Math.round(s.durationS / 60)].join(";");
         });
     const content = "\uFEFF" + ["data;hora;modo;minutos", ...rows].join("\n");
-    const fileName = `tomatinho-foco-${new Date().toISOString().slice(0, 10)}.csv`;
+    const fileName = `pomyo-foco-${new Date().toISOString().slice(0, 10)}.csv`;
 
     if (Capacitor.isNativePlatform()) {
         const { uri } = await Filesystem.writeFile({

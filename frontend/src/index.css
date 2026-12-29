@@ -1,5 +1,5 @@
 :root {
-  /* Tomatinho Design System */
+  /* Pomyo Design System */
   --cream: #fffafb;
   --blush-100: #fff0f4;
   --blush-200: #fbd5df;
@@ -263,15 +263,10 @@ main {
     display: flex;
   }
 
-  /* espaço para a app bar fixa e para o botão flutuante */
+  /* espaço para a barra do topo e para o botão flutuante */
   main.appContainer {
-    padding-top: calc(64px + env(safe-area-inset-top));
+    padding-top: calc(80px + env(safe-area-inset-top));
     padding-bottom: calc(84px + var(--nav-h, 0px) + var(--banner-h, 0px) + env(safe-area-inset-bottom));
-  }
-
-  /* o título grande vira a app bar no mobile */
-  main.appContainer > div:first-child {
-    display: none;
   }
 
   /* só opacidade: transform na view prenderia o botão flutuante (position: fixed) durante a animação */
@@ -306,14 +301,7 @@ main {
 /* Desktop: barra lateral fixa + painel. Cronômetro e tarefas lado a lado; as demais telas ao centro */
 @media (min-width: 769px) {
   main.appContainer {
-    max-width: none;
-    width: calc(100% - 232px);
-    margin: 0 0 0 232px;
-  }
-
-  main.appContainer[data-sidebar="collapsed"] {
-    width: calc(100% - 64px);
-    margin-left: 64px;
+    padding-top: 96px;
   }
 
   .principal-app {
@@ -391,4 +379,15 @@ main {
   --color-card-mobile: #1c2744; --color-veil: rgba(14, 20, 38, 0.6);
   --mode-pomodoro: #6ea0ff; --mode-short: #5fc7a0; --mode-long: #b08cff;
   color-scheme: dark;
+}
+
+/* a lista de tarefas ocupa a tela sozinha; o cronômetro fica no início */
+.principal-app[data-pane="main"] { max-width: 640px; margin: 0 auto; }
+
+@media (min-width: 769px) and (max-width: 960px) {
+  main.appContainer { padding-top: 140px; }
+}
+
+@media (min-width: 961px) {
+  .principal-app .viewSettings.viewPet { max-width: 1140px; }
 }

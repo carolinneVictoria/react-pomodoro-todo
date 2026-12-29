@@ -37,7 +37,7 @@ export function IconClose() {
         </svg>
     );
 }
-// Ícones do Tomatinho: traço de 2px, pontas redondas, herdam a cor (wine-700)
+// Ícones do Pomyo: traço de 2px, pontas redondas, herdam a cor (wine-700)
 const stroke = {
     width: 24,
     height: 24,

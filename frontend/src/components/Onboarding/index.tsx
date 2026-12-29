@@ -2,7 +2,7 @@ import { useState } from "react";
 import styles from "./onboarding.module.css";
 import type { AgeGroup } from "../../data";
 import { PRIVACY_URL, TERMS_URL } from "../../lib/legal";
-import { PetPortrait } from "../Pet";
+import { PetPortrait } from "../Pomi/PetPortrait";
 import { PET_NAME_MAX } from "../../lib/pet";
 
 const SLIDES = [
@@ -77,14 +77,14 @@ export const Onboarding = ({ blocked, onUnderAge, onFinish }: Props) => {
                 ) : nameStep ? (
                     <>
                         <PetPortrait stage={0} size={150} />
-                        <h1>Como vai se chamar o seu tomatinho?</h1>
+                        <h1>Como vai se chamar o seu Pomyo?</h1>
                         <p>Ele cresce a cada pomodoro que você concluir.</p>
                         <input
                             type="text"
                             className={styles.nameInput}
                             maxLength={PET_NAME_MAX}
-                            placeholder="Tomatinho"
-                            aria-label="Nome do seu tomatinho (opcional)"
+                            placeholder="Pomyo"
+                            aria-label="Nome do seu Pomyo (opcional)"
                             enterKeyHint="next"
                             value={petName}
                             onChange={(e) => setPetName(e.target.value)}

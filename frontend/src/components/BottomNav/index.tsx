@@ -1,11 +1,11 @@
 import styles from "./bottomnav.module.css";
-import { ITEMS, SHORT_LABEL, type View } from "../MobileMenu/items";
+import { NAV_ITEMS, type View } from "../TopBar/items";
 
 type Props = { view: View; onSelect: (view: View) => void };
 
 export const BottomNav = ({ view, onSelect }: Props) => (
     <nav className={styles.nav} aria-label="Atalhos">
-        {ITEMS.filter((item) => item.key in SHORT_LABEL).map((item) => (
+        {NAV_ITEMS.map((item) => (
             <button
                 key={item.key}
                 type="button"
@@ -13,7 +13,7 @@ export const BottomNav = ({ view, onSelect }: Props) => (
                 onClick={() => onSelect(item.key)}
             >
                 <span aria-hidden>{item.icon}</span>
-                <small>{SHORT_LABEL[item.key]}</small>
+                <small>{item.label}</small>
             </button>
         ))}
     </nav>

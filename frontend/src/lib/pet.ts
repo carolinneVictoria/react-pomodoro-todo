@@ -16,7 +16,7 @@ export const STAGES: Stage[] = [
     { name: "Tomatão", min: 20, kind: "tomato", r: 100, color: null },
 ];
 
-export const DEFAULT_PET_NAME = "Tomatinho";
+export const DEFAULT_PET_NAME = "Pomyo";
 export const PET_NAME_MAX = 20;
 export const petDisplayName = (name: string) => name.trim() || DEFAULT_PET_NAME;
 

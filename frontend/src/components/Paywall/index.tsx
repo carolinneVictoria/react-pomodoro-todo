@@ -42,7 +42,7 @@ export const Paywall = () => {
     return (
         <Dialog isOpen={paywallOpen} onClose={closePaywall}>
             <div className={styles.paywall}>
-                <h2>⭐ Tomatinho Pro</h2>
+                <h2>⭐ Pomyo Pro</h2>
                 <ul className={styles.benefits}>
                     {BENEFITS.map((b) => (
                         <li key={b.title}>{b.icon} {b.title}{b.soon && <em className={styles.soon}> (em breve)</em>}</li>
@@ -50,7 +50,7 @@ export const Paywall = () => {
                 </ul>
 
                 {!available ? (
-                    <p className={styles.soon}>Disponível no app Android do Tomatinho.</p>
+                    <p className={styles.soon}>Disponível no app Android do Pomyo.</p>
                 ) : isPro ? (
                     <p className={styles.msg}>Você já é Pro. Obrigado! 🍅</p>
                 ) : sorted.length === 0 ? (

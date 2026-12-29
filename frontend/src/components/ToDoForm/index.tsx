@@ -73,7 +73,7 @@ export function ToDoForm({ onSubmit, defaultValue, todo }: ToDoFormProps) {
 
             {!isPro && (
                 <p className={styles.proNote}>
-                    🔒 Tags, estimativa, data e repetição são do Tomatinho Pro
+                    🔒 Tags, estimativa, data e repetição são do Pomyo Pro
                 </p>
             )}
         </form>
