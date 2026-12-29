@@ -392,3 +392,10 @@ main {
   .principal-app .viewSettings.viewPet,
   .principal-app .viewSettings.viewStats { max-width: 1140px; }
 }
+
+/* tela do bichinho no celular: não tem o botão flutuante, o cartão usa esse espaço */
+@media (max-width: 768px) {
+  main.appContainer:has(.viewPet.viewActive) {
+    padding-bottom: calc(24px + var(--nav-h, 0px) + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+  }
+}

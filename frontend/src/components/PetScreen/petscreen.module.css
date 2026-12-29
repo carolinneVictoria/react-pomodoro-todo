@@ -68,3 +68,17 @@ dialog.sheet { width: min(520px, calc(100vw - 32px)); }
     .side { min-height: 0; overflow-y: auto; padding-right: 4px; }
     .side > * { flex-shrink: 0; }
 }
+
+/* celular: bichinho fixo no topo; só a personalização e os estágios rolam */
+@media (max-width: 768px) {
+    .layout {
+        height: calc(100dvh - 222px - var(--banner-h, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        min-height: 440px;
+        gap: var(--space-3);
+    }
+    .hero { flex-shrink: 0; gap: 6px !important; }
+    .hero .world { height: 24dvh; container-type: size; display: flex; align-items: flex-end; justify-content: center; }
+    .hero .portrait { width: min(100cqw, 140cqh); margin: 0; }
+    .side { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: var(--space-3); }
+    .side > * { flex-shrink: 0; }
+}

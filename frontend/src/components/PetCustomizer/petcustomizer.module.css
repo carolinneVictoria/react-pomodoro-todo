@@ -100,3 +100,8 @@
 
 /* rótulos das categorias centralizados dentro de cada aba */
 .customizer .tab { display: flex; align-items: center; justify-content: center; text-align: center; }
+
+/* celular: as categorias continuam à mão enquanto os itens rolam */
+@media (max-width: 768px) {
+    .customizer .tabs { position: sticky; top: 0; z-index: 2; }
+}
