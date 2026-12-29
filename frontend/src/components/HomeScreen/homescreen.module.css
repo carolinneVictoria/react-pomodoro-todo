@@ -32,7 +32,7 @@
     box-shadow: var(--shadow-card);
 }
 .modes { display: flex; gap: 8px; width: 100%; }
-.modes button { flex: 1; min-height: 44px; text-align: center; font-size: 0.8125rem; font-weight: 800; color: var(--color-title); border: 2px solid var(--color-border); border-radius: var(--radius-md); box-shadow: 0 3px 0 var(--color-border); cursor: pointer; }
+.modes button { flex: 1; min-height: 44px; text-align: center; font-size: 0.8125rem; font-weight: 800; color: var(--color-title); border: 2px solid var(--color-border); border-radius: var(--radius-md); box-shadow: 0 3px 0 var(--base-shadow); cursor: pointer; }
 .modes button[aria-selected="true"] { background: var(--selected); border-color: var(--selected-edge); box-shadow: 0 3px 0 var(--selected-edge); color: var(--on-selected); }
 .time { font-family: var(--font-display); font-size: clamp(3.5rem, 11dvh, 6rem); font-weight: 700; line-height: 1.1; color: var(--color-title); font-variant-numeric: tabular-nums; }
 .home .start { min-width: 220px; justify-content: center; }
@@ -99,7 +99,7 @@
     font-weight: 900;
     letter-spacing: -0.055em;
     line-height: 1.07;
-    text-shadow: 0 3px var(--color-border);
+    text-shadow: 0 3px var(--base-shadow);
 }
 .home .start {
     min-width: 0;

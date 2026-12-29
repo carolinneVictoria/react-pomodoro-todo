@@ -20,7 +20,7 @@
     background: var(--color-bg-card);
     border: 2px solid var(--color-border);
     border-radius: var(--radius-pill);
-    box-shadow: 0 4px 0 var(--color-border);
+    box-shadow: 0 4px 0 var(--base-shadow);
 }
 .logo { justify-self: start; padding: 6px 16px; font-size: 1.25rem; white-space: nowrap; }
 .nav { display: flex; gap: 10px; }

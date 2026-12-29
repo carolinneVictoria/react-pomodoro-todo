@@ -129,7 +129,7 @@ dialog.sheet { width: min(520px, calc(100vw - 32px)); }
 .stages li.reached {
     background: var(--color-bg-soft);
     border-color: var(--color-fill);
-    box-shadow: 0 3px var(--color-fill);
+    box-shadow: 0 3px var(--accent-base);
 }
 @media (max-width: 960px) {
     .hero .portrait {
