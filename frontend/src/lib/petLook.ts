@@ -1,9 +1,9 @@
 export type PetLook = {
     head: "none" | "bow" | "straw" | "flower" | "crown" | "beanie" | "headphones";
-    face: "none" | "glasses" | "mustache" | "sunglasses";
+    face: "none" | "glasses" | "mustache" | "sunglasses" | "mask";
     palette: "classic" | "peach" | "lavender" | "autumn";
     expression: "default" | "wink" | "sleepy" | "determined";
-    scene: "none" | "garden" | "living" | "bedroom" | "beach" | "winter";
+    scene: "none" | "garden" | "living" | "bedroom" | "beach" | "winter" | "night";
 };
 export type LookCategory = keyof PetLook;
 
@@ -26,6 +26,7 @@ export const LOOK_ITEMS: LookItem[] = [
     { category: "face", id: "glasses", name: "Óculos redondos", unlock: "free" },
     { category: "face", id: "mustache", name: "Bigode", unlock: { pomodoros: 15 } },
     { category: "face", id: "sunglasses", name: "Óculos escuros", unlock: "pro" },
+    { category: "face", id: "mask", name: "Máscara", unlock: "free" },
     { category: "palette", id: "classic", name: "Clássica", unlock: "free" },
     { category: "palette", id: "peach", name: "Pêssego", unlock: "free" },
     { category: "palette", id: "lavender", name: "Lavanda", unlock: { pomodoros: 2 } },
@@ -40,6 +41,7 @@ export const LOOK_ITEMS: LookItem[] = [
     { category: "scene", id: "bedroom", name: "Quarto", unlock: "free" },
     { category: "scene", id: "beach", name: "Praia", unlock: "pro" },
     { category: "scene", id: "winter", name: "Inverno", unlock: "pro" },
+    { category: "scene", id: "night", name: "Noite", unlock: "free" },
 ];
 
 export const isUnlocked = ({ unlock }: LookItem, { isPro, total }: LookContext) =>

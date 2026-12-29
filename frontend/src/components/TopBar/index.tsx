@@ -11,7 +11,11 @@ export const TopBar = ({ view, onSelect }: Props) => {
 
     return (
         <header className={styles.top} data-home={view === "timer"}>
-            <h1 className={styles.logo}><PomyoIcon name="tomato" /> Pomyo</h1>
+            <h1>
+                <button className={styles.logo} type="button" aria-label="Pomyo • Voltar ao foco" onClick={() => onSelect("timer")}>
+                    <PomyoIcon name="tomato" /> Pomyo
+                </button>
+            </h1>
             <nav className={styles.nav} aria-label="Menu principal">
                 {NAV_ITEMS.map((item) => (
                     <button key={item.key} type="button" aria-current={view === item.key ? "page" : undefined} onClick={() => onSelect(item.key)}>

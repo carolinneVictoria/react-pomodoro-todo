@@ -92,6 +92,7 @@ const art = {
   check: <path d="m5 12 5 5L20 6" strokeWidth="3" />,
   sparkle: <path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M19 2v6m-3-3h6" fill="var(--icon-gold)" />,
   leaf: <path d="M4 18Q0 8 21 3q-1 19-15 16M3 22l12-12" fill="#ffb06c" />,
+  moon: <path d="M20.8 14A9.4 9.4 0 0 1 10 3.2 9.5 9.5 0 1 0 20.8 14Z" fill="var(--icon-gold)" />,
   winter: (
     <path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 11l3-2-1-4m12 14-1-4 3-2M4 13l3 2-1 4m12-14-1 4 3 2" />
   ),

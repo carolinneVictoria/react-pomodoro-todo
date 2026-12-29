@@ -22,7 +22,8 @@
     border-radius: var(--radius-pill);
     box-shadow: 0 4px 0 var(--base-shadow);
 }
-.logo { justify-self: start; padding: 6px 16px; font-size: 1.25rem; white-space: nowrap; }
+.top h1 { justify-self: start; }
+.logo { cursor: pointer; font-family: var(--font-display); padding: 6px 16px; font-size: 1.25rem; white-space: nowrap; }
 .nav { display: flex; gap: 10px; }
 .nav button { padding: 10px 18px; font-weight: 800; color: var(--color-title); cursor: pointer; }
 .nav button[aria-current="page"] { background: var(--color-fill); border-color: var(--color-fill); color: var(--color-on-fill); box-shadow: 0 4px 0 var(--color-fill-hover); }

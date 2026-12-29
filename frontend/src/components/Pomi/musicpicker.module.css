@@ -2,6 +2,8 @@
     position: fixed;
     inset: calc(76px + env(safe-area-inset-top)) 16px auto auto;
     width: min(260px, calc(100vw - 32px));
+    max-height: calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
     margin: 0;
     padding: 12px;
     color: var(--color-primary);

@@ -8,6 +8,7 @@ const OPTIONS = [
     { key: 'summer', icon: <PomyoIcon name="sun" />, label: 'Verão' },
     { key: 'outono', icon: <PomyoIcon name="leaf" />, label: 'Outono' },
     { key: 'inverno', icon: <PomyoIcon name="winter" />, label: 'Inverno' },
+    { key: 'noite', icon: <PomyoIcon name="moon" />, label: 'Noite' },
 ];
 
 export const MusicPicker = ({ className }: { className?: string }) => {

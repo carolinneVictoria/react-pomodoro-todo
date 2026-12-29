@@ -3,10 +3,10 @@ import { DEFAULT_LOOK, type LookCategory, type PetLook } from '../petLook';
 // a posição de cada id é o índice no catálogo do motor 3D (pomi.js)
 const ORDER: { [C in LookCategory]: PetLook[C][] } = {
     head: ['none', 'bow', 'straw', 'flower', 'crown', 'beanie', 'headphones'],
-    face: ['none', 'glasses', 'mustache', 'sunglasses'],
+    face: ['none', 'glasses', 'mustache', 'sunglasses', 'mask'],
     palette: ['classic', 'peach', 'lavender', 'autumn'],
     expression: ['default', 'wink', 'sleepy', 'determined'],
-    scene: ['none', 'garden', 'living', 'bedroom', 'beach', 'winter'],
+    scene: ['none', 'garden', 'living', 'bedroom', 'beach', 'winter', 'night'],
 };
 const index = <C extends LookCategory>(category: C, look: PetLook) => Math.max(0, ORDER[category].indexOf(look[category]));
 
