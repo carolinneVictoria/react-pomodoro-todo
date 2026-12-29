@@ -100,12 +100,13 @@ export const Stats = ({ active }: { active: boolean }) => {
 
             <div
                 className={styles.chart}
+                data-dense={bars.length > 13 || undefined}
                 role="img"
                 aria-label={`Minutos de foco, últimos ${effective} dias: ${bars.map((d) => d.minutes).join(", ")}`}
             >
                 {bars.map((d, i) => (
                     <div key={i} className={styles.col}>
-                        {bars.length <= 13 && <span className={styles.value}>{d.minutes || ""}</span>}
+                        {bars.length <= 13 && <span className={styles.value}>{d.minutes >= 1000 ? `${(d.minutes / 1000).toFixed(1).replace(".", ",")}k` : d.minutes || ""}</span>}
                         <div className={styles.bar} style={{ height: `${(d.minutes / max) * 100}%` }} />
                         <span className={styles.day}>{d.label}</span>
                     </div>

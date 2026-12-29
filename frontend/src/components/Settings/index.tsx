@@ -18,7 +18,7 @@ import { setThemePreview, useThemePreview } from "../../lib/themePreview";
 import { POMODORO_MODES, type Durations, type PomodoroMode } from "../Timer/Timer";
 
 const THEMES: [ThemeId, string][] = [
-    ["classic", "Clássico"], ["dark", "Escuro"], ["matcha", "Matcha"], ["lavender", "Lavanda"], ["night", "Noite"],
+    ["classic", "Clássico"], ["dark", "Escuro"], ["matcha", "Matcha"], ["lavender", "Lavanda"], ["night", "Noite"], ["lovely", "Lovely"],
 ];
 
 const clamp = (n: number) => Math.min(180, Math.max(1, Math.round(n) || 1));

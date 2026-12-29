@@ -2,7 +2,7 @@ import type { Todo } from "../contexts/types";
 import type { Durations, PomodoroMode } from "../components/Timer/Timer";
 import type { PetLook } from "../lib/petLook";
 
-export type ThemeId = "classic" | "dark" | "matcha" | "lavender" | "night";
+export type ThemeId = "classic" | "dark" | "matcha" | "lavender" | "night" | "lovely";
 
 export type AgeGroup = "under13" | "teen" | "adult";
 

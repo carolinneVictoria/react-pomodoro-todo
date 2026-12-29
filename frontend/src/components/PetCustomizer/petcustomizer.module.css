@@ -225,3 +225,6 @@
     .customizer .grid { row-gap: 10px; }
     .customizer .option { gap: 2px; }
 }
+
+/* aproxima o bichinho nas miniaturas; o fundo (cenário) não é ampliado */
+.customizer .option > div > * { transform: scale(1.7); transform-origin: 50% 78%; }

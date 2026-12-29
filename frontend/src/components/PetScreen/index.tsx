@@ -13,7 +13,7 @@ import { usePetScreen } from "../../hooks/usePetScreen";
 export const PetScreen = () => {
     const {
         name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
-        tab, openLook, openStages, photo, generating, takePhoto, closePhoto, share,
+        tab, openLook, openStages, close, photo, generating, takePhoto, closePhoto, share,
     } = usePetScreen();
 
     return (
@@ -45,30 +45,38 @@ export const PetScreen = () => {
             </div>
         </div>
 
-        <div className={pet.side}>
-        <div className={`${styles.form} ${pet.screen}`}>
-            <div className={pet.tabs}>
-                <button type="button" aria-pressed={tab === "look"} onClick={openLook}><PomyoIcon name="palette" /> Personalizar</button>
-                <button type="button" aria-pressed={tab === "stages"} onClick={openStages}><PomyoIcon name="pet" /> Estágios</button>
-            </div>
+        <div className={`${styles.form} ${pet.screen} ${pet.actions}`}>
+            <button type="button" aria-haspopup="dialog" onClick={openLook}><PomyoIcon name="palette" /> Personalizar</button>
+            <button type="button" aria-haspopup="dialog" onClick={openStages}><PomyoIcon name="pet" /> Estágios</button>
+        </div>
+        </div>
 
+        <Dialog isOpen={tab !== null} onClose={close} className={pet.editor}>
             {tab === "stages" && (
-                <ol className={pet.stages}>
-                    {STAGES.map((s, i) => (
-                        <li key={s.name} className={i <= stage ? pet.reached : ""}>
-                            <PetPortrait stage={i} size={96} />
-                            <span>{i <= stage ? s.name : "???"}</span>
-                            <small>{s.min === 0 ? "início" : `${s.min} pomodoros`}</small>
-                        </li>
-                    ))}
-                </ol>
+                <div className={`${styles.form} ${pet.screen} ${pet.editorContent}`}>
+                    <h2><PomyoIcon name="pet" /> Estágios</h2>
+                    <ol className={pet.stages}>
+                        {STAGES.map((s, i) => (
+                            <li key={s.name} className={i <= stage ? pet.reached : ""}>
+                                <PetPortrait stage={i} size={96} />
+                                <span>{i <= stage ? s.name : "???"}</span>
+                                <small>{s.min === 0 ? "início" : `${s.min} pomodoros`}</small>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
             )}
-        </div>
 
-        {/* fora do .form: os estilos dele alterariam as abas do personalizador */}
-        {tab === "look" && <PetCustomizer stage={stage} preview={preview} onPreview={setPicked} />}
-        </div>
-        </div>
+            {/* fora do .form: os estilos dele alterariam as abas do personalizador */}
+            {tab === "look" && (
+                <div className={`${pet.editorContent} ${pet.editorLook}`}>
+                    <div className={`${pet.world} ${pet.preview}`} style={worldStyle(shownLook.scene)}>
+                        <Pomi className={pet.portrait} size={600} stage={stage} look={shownLook} label={`Fazer carinho em ${name}`} />
+                    </div>
+                    <PetCustomizer stage={stage} preview={preview} onPreview={setPicked} />
+                </div>
+            )}
+        </Dialog>
 
         <Dialog isOpen={photo !== null} onClose={closePhoto} className={pet.sheet}>
             <div className={`${styles.form} ${pet.sheetContent}`}>

@@ -95,7 +95,7 @@
 }
 .time {
     font-family: inherit;
-    font-size: clamp(3.4rem, min(9.4svh, 20vw), 5.5rem);
+    font-size: clamp(3rem, 7svh, 3.5rem);
     font-weight: 900;
     letter-spacing: -0.055em;
     line-height: 1.07;
@@ -103,9 +103,8 @@
 }
 .home .start {
     min-width: 0;
-    width: 68%;
-    max-width: 270px;
-    min-height: 46px;
+    min-width: 140px;
+    min-height: 48px;
     border-radius: var(--radius-md);
 }
 .cycle {
@@ -137,10 +136,19 @@
         margin: 0;
     }
     .time {
-        font-size: 3.35rem;
+        font-size: 3rem;
     }
 }
 .stage {
     overflow: clip;
     overflow-clip-margin: 10px;
+}
+
+/* alturas acompanham a barra compacta */
+.home { padding-top: calc(68px + env(safe-area-inset-top)); }
+@media (min-width: 769px) and (max-width: 960px) {
+    .home { padding-top: calc(112px + env(safe-area-inset-top)); }
+}
+@media (max-width: 768px) {
+    .home { padding-top: calc(60px + env(safe-area-inset-top)); }
 }

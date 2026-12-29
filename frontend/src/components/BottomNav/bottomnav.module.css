@@ -4,7 +4,7 @@
     position:fixed;bottom:0;left:0;right:0;z-index:30;
     display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.8vw,10px);
     height:calc(var(--nav-h) + var(--banner-h,0px) + env(safe-area-inset-bottom));
-    padding:9px 10px calc(13px + var(--banner-h,0px) + env(safe-area-inset-bottom));
+    padding:6px 8px calc(8px + var(--banner-h,0px) + env(safe-area-inset-bottom));
     background:var(--paper);box-shadow:0 -3px 12px var(--soft-shadow),inset 0 2px var(--shine);
  }
  .nav button {
@@ -12,8 +12,8 @@
     gap:2px;cursor:pointer;border-radius:var(--radius-md);font-weight:850;
     background:var(--cream-face);border:1px solid var(--color-border);color:var(--color-title);box-shadow:var(--relief)
  }
- .nav span {display:grid;font-size:19px;color:var(--color-title)}
- .nav small {font-size:clamp(10px,2.8vw,12px);line-height:1.24}
+ .nav span {display:grid;font-size:18px;color:var(--color-title)}
+ .nav small {font-size:11px;line-height:1.24}
  .nav button[aria-current=page]{background:var(--berry);color:var(--color-on-fill);box-shadow:var(--shadow-button);border-color:var(--color-fill)}
  .nav button[aria-current=page] span {color:var(--icon-ink)}
 }

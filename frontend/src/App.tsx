@@ -15,6 +15,7 @@ import { ProScreen } from "./components/ProScreen";
 import { usePro } from "./hooks/usePro";
 import { setThemePreview, useThemePreview } from "./lib/themePreview";
 import { Privacy } from "./components/Privacy";
+import { Credits } from "./components/Credits";
 import { Onboarding } from "./components/Onboarding";
 import { useSettings } from "./hooks/useSettings";
 import { useAds } from "./hooks/useAds";
@@ -143,6 +144,8 @@ function App() {
               <CloudAccount />
               <hr className="sectionDivider" />
               <Privacy />
+              <hr className="sectionDivider" />
+              <Credits />
             </Card>
           </div>
         </section>

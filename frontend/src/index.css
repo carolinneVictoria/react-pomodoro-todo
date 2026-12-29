@@ -229,7 +229,7 @@ main {
 /* Desktop: barra lateral fixa + painel. Cronômetro e tarefas lado a lado; as demais telas ao centro */
 @media (min-width: 769px) {
   main.appContainer {
-    padding-top: 96px;
+    padding-top: 80px;
   }
 
   .principal-app {
@@ -278,68 +278,89 @@ main {
 .principal-app[data-pane="main"] { max-width: 640px; margin: 0 auto; }
 
 @media (min-width: 769px) and (max-width: 960px) {
-  main.appContainer { padding-top: 140px; }
+  main.appContainer { padding-top: 116px; }
 }
 
 @media (min-width: 961px) {
-  .principal-app .viewSettings.viewPet,
+  .principal-app .viewSettings.viewPet { max-width: 720px; }
   .principal-app .viewSettings.viewStats { max-width: 1140px; }
 }
 
 /* As paletas usam as mesmas funções para derivar os tons de cada superfície. */
 :root {
-  --color-page: #ffefdb;
-  --color-bg-card: #fffaf0;
-  --color-bg-soft: #ffedd5;
-  --color-border: #ecc6a3;
-  --color-title: #642f2d;
-  --color-fill: #b73542;
-  --selected: #ffc264;
-  --leaf: #497743;
+  --color-page: #f9eee0;
+  --color-bg-card: #fffaf4;
+  --color-bg-soft: #faebd8;
+  --color-border: #e7cead;
+  --color-title: #5e2b2b;
+  --color-fill: #a73d40;
+  --selected: #f8c173;
+  --leaf: #44703b;
 }
 
 :root[data-theme="dark"] {
-  --color-page: #271b1a;
-  --color-bg-card: #402c29;
-  --color-bg-soft: #4d3530;
-  --color-border: #63423b;
-  --color-title: #ffe9d7;
-  --color-fill: #f6ad76;
-  --selected: #77464a;
-  --leaf: #b5d791;
+  --color-page: #261813;
+  --color-bg-card: #3c2821;
+  --color-bg-soft: #4d332b;
+  --color-border: #6e4c40;
+  --color-title: #fbe8e2;
+  --color-fill: #eda97c;
+  --selected: #794538;
+  --leaf: #a3d7a3;
 }
 
 :root[data-theme="matcha"] {
-  --color-page: #edf2de;
-  --color-bg-card: #fbfced;
-  --color-bg-soft: #eaf0d4;
-  --color-border: #cad5ad;
-  --color-title: #354b2a;
-  --color-fill: #48673a;
-  --selected: #bbd58e;
-  --leaf: #4c7037;
+  --color-page: #eef3e2;
+  --color-bg-card: #fafcf4;
+  --color-bg-soft: #ebf1db;
+  --color-border: #ced8b2;
+  --color-title: #28461d;
+  --color-fill: #447433;
+  --selected: #c1db96;
+  --leaf: #44703b;
 }
 
 :root[data-theme="lavender"] {
-  --color-page: #f4edfb;
-  --color-bg-card: #fffaff;
-  --color-bg-soft: #f2e7fc;
-  --color-border: #dbcaee;
-  --color-title: #533859;
-  --color-fill: #755197;
-  --selected: #f5b6ca;
-  --leaf: #486a65;
+  --color-page: #f3edfc;
+  --color-bg-card: #fcf9ff;
+  --color-bg-soft: #f2e9fe;
+  --color-border: #dacbef;
+  --color-title: #46325c;
+  --color-fill: #794da5;
+  --selected: #e2c1f2;
+  --leaf: #44703b;
+}
+
+:root[data-theme="lovely"] {
+  --color-page: #feeaef;
+  --color-bg-card: #fff8fa;
+  --color-bg-soft: #ffe6ec;
+  --color-border: #f1c5d1;
+  --color-title: #5c2b3a;
+  --color-fill: #a33c60;
+  --selected: #fcbacd;
+  --leaf: #44703b;
+}
+
+/* xadrez rosa do layout anterior */
+:root[data-theme="lovely"] body {
+  --stripe: color-mix(in srgb, var(--color-border) 50%, transparent);
+  background:
+    repeating-linear-gradient(0deg, var(--stripe) 0 24px, transparent 24px 48px),
+    repeating-linear-gradient(90deg, var(--stripe) 0 24px, transparent 24px 48px),
+    var(--color-page);
+  background-attachment: fixed;
 }
 
 :root[data-theme="night"] {
-  --color-page: #111c2d;
-  --color-bg-card: #1e3046;
-  --color-bg-soft: #253b52;
-  --color-border: #334e65;
-  --color-title: #e2f4ff;
-  --color-fill: #82d8ca;
-  --selected: #f6cc84;
-  --leaf: #98debb;
+  --color-page: #141c27;
+  --color-bg-card: #232f3e;
+  --color-bg-soft: #2c3c4f;
+  --color-border: #425771;
+  --color-title: #e3eefc;
+  --color-fill: #72c7ee;
+  --selected: #e7c681;
+  --leaf: #a3d7a3;
   --on-selected: var(--color-page);
 }
 
@@ -398,7 +419,7 @@ main {
   --radius-md: clamp(16px, 4.7vw, 20px);
   --text-inset: 16px;
   --inset: clamp(10px, 2.6vw, 14px);
-  --radius-lg: calc(var(--radius-md) + var(--inset) + 3px);
+  --radius-lg: 28px;
   --cream-face: linear-gradient(var(--color-bg-card), var(--color-bg-soft));
   --paper: linear-gradient(
     var(--color-bg-card),
@@ -460,16 +481,8 @@ body :is(main, dialog, [popover]) h2:not(:empty) {
 }
 body :is(main, dialog, [popover]) h2:has(> .pomyo-icon),
 body [popover] h2 {
-  width: fit-content;
-  max-width: 100%;
-  padding: 7px 15px;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
-  background: var(--cream-face);
-  box-shadow: var(--relief);
   color: var(--color-title);
-  font-size: clamp(1rem, 3vw, 1.2rem);
-  margin-bottom: 4px;
+  font-size: 1.25rem;
 }
 body .adicionarTarefa {
   display: grid;
@@ -487,10 +500,10 @@ body:has(header[data-home="true"]) main.appContainer {
 }
 @media (max-width: 768px) {
   :root {
-    --nav-h: 78px;
+    --nav-h: 64px;
   }
   main.appContainer {
-    padding: calc(78px + env(safe-area-inset-top)) 12px
+    padding: calc(64px + env(safe-area-inset-top)) 16px
       calc(var(--nav-h) + 24px + var(--banner-h, 0px) + env(safe-area-inset-bottom));
   }
   main:has(.viewActive .adicionarTarefa) {

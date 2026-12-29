@@ -310,3 +310,14 @@
         min-height: 96px;
     }
 }
+
+/* muitas barras (30/90/12 meses): as colunas encolhem em vez de estourar a tela */
+.col { min-width: 0; }
+.value, .day { white-space: nowrap; }
+/* legenda vazia ocupa a mesma altura, senão as barras desalinham */
+.day { min-height: 1.4em; line-height: 1.4; }
+.chart[data-dense] { gap: 2px; }
+@media (max-width: 768px) {
+    .chart { gap: 4px; padding-inline: 10px; }
+    .value, .day { font-size: 0.625rem; }
+}
