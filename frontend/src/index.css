@@ -308,6 +308,8 @@ main {
   --color-fill: #eda97c;
   --selected: #794538;
   --leaf: #a3d7a3;
+  /* o vinho de --selected some no marrom; o dourado parte da cor de destaque */
+  --icon-gold: color-mix(in srgb, var(--color-fill) 67%, white);
 }
 
 :root[data-theme="matcha"] {
