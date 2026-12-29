@@ -1,0 +1,15 @@
+{
+  "name": "pomi-pet",
+  "private": true,
+  "version": "20.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node bake.mjs && esbuild src/pomi.js --bundle --minify --global-name=Pomi --outfile=pomi.min.js"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
