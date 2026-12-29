@@ -19,3 +19,24 @@
 }
 .legal { color: var(--color-text-muted); font-size: 0.75rem; line-height: 1.4; }
 .msg { color: var(--color-primary); font-weight: 600; }
+
+.plan {
+    background: var(--cream-face);
+    box-shadow: var(--relief);
+    color: var(--color-title);
+    border: 1px solid var(--color-border);
+    font-weight: 800;
+}
+.plan.best {
+    background: var(--honey);
+    color: var(--on-selected);
+    border-color: var(--selected-edge);
+    box-shadow: var(--gold-shadow);
+}
+.benefits,
+.plans {
+    gap: 12px;
+}
+.plan {
+    font-weight: 700;
+}

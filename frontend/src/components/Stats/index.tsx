@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useEffect, useState } from "react";
 import styles from "./stats.module.css";
 import { sessionRepository, type FocusSession } from "../../data";
@@ -72,9 +73,10 @@ export const Stats = ({ active }: { active: boolean }) => {
 
     return (
         <div className={styles.stats}>
-            <h2>📊 Estatísticas</h2>
+            <h2><PomyoIcon name="stats" /> Estatísticas</h2>
 
-            <div className={styles.tiles}>
+            <div className={styles.column}>
+            <div className={`${styles.tiles} ${styles.summary}`}>
                 <div className={styles.tile}><strong>{todayMinutes}</strong><span>min hoje</span></div>
                 <div className={styles.tile}><strong>{weekTotal}</strong><span>min na semana</span></div>
                 <div className={styles.tile}><strong>{streak(byDay)}</strong><span>dias seguidos</span></div>
@@ -91,24 +93,56 @@ export const Stats = ({ active }: { active: boolean }) => {
                         className={effective === p.value ? styles.periodActive : ""}
                         onClick={() => choose(p.value)}
                     >
-                        {p.label}{p.value !== 7 && !isPro ? " 🔒" : ""}
+                        {p.label}{p.value !== 7 && !isPro ? <PomyoIcon name="lock" /> : null}
                     </button>
                 ))}
             </div>
 
             <div
                 className={styles.chart}
+                data-dense={bars.length > 13 || undefined}
                 role="img"
                 aria-label={`Minutos de foco, últimos ${effective} dias: ${bars.map((d) => d.minutes).join(", ")}`}
             >
                 {bars.map((d, i) => (
                     <div key={i} className={styles.col}>
-                        {bars.length <= 13 && <span className={styles.value}>{d.minutes || ""}</span>}
+                        {bars.length <= 13 && <span className={styles.value}>{d.minutes >= 1000 ? `${(d.minutes / 1000).toFixed(1).replace(".", ",")}k` : d.minutes || ""}</span>}
                         <div className={styles.bar} style={{ height: `${(d.minutes / max) * 100}%` }} />
                         <span className={styles.day}>{d.label}</span>
                     </div>
                 ))}
             </div>
+
+            </div>
+
+            <div className={styles.column}>
+                        <h3>Meta diária</h3>
+                        <label className={styles.goal}>
+                            <span>Minutos de foco por dia (0 = sem meta)</span>
+                            <input
+                                type="number"
+                                inputMode="numeric"
+                                min={0}
+                                max={720}
+                                value={goalDraft ?? String(goal)}
+                                onChange={(e) => setGoalDraft(e.target.value)}
+                                onBlur={() => {
+                                    if (goalDraft === null) return;
+                                    update({ dailyGoalMinutes: Math.min(720, Math.max(0, Math.round(Number(goalDraft)) || 0)) });
+                                    setGoalDraft(null);
+                                }}
+                            />
+                        </label>
+                        {goal > 0 && (
+                            <div>
+                                <div className={styles.progress} role="progressbar" aria-label="Meta diária" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100}>
+                                    <div style={{ width: `${goalPct}%` }} />
+                                </div>
+                                <small className={styles.hintSmall}>
+                                    {todayMinutes} de {goal} min hoje{goalPct >= 100 ? " — meta batida!" : ""}
+                                </small>
+                            </div>
+                        )}
 
             {isPro ? (
                 <>
@@ -121,34 +155,6 @@ export const Stats = ({ active }: { active: boolean }) => {
                             </span>
                         </div>
                     </div>
-
-                    <h3>Meta diária</h3>
-                    <label className={styles.goal}>
-                        <span>Minutos de foco por dia (0 = sem meta)</span>
-                        <input
-                            type="number"
-                            inputMode="numeric"
-                            min={0}
-                            max={720}
-                            value={goalDraft ?? String(goal)}
-                            onChange={(e) => setGoalDraft(e.target.value)}
-                            onBlur={() => {
-                                if (goalDraft === null) return;
-                                update({ dailyGoalMinutes: Math.min(720, Math.max(0, Math.round(Number(goalDraft)) || 0)) });
-                                setGoalDraft(null);
-                            }}
-                        />
-                    </label>
-                    {goal > 0 && (
-                        <div>
-                            <div className={styles.progress} role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100}>
-                                <div style={{ width: `${goalPct}%` }} />
-                            </div>
-                            <small className={styles.hintSmall}>
-                                {todayMinutes} de {goal} min hoje{goalPct >= 100 ? " — meta batida! 🍅" : ""}
-                            </small>
-                        </div>
-                    )}
 
                     <h3>Quando você mais foca</h3>
                     <div className={styles.heat} role="img" aria-label="Mapa de calor de foco por dia da semana e hora">
@@ -185,10 +191,11 @@ export const Stats = ({ active }: { active: boolean }) => {
                 </>
             ) : (
                 <button type="button" className={styles.teaser} onClick={openPaywall}>
-                    <strong>⭐ Estatísticas avançadas</strong>
-                    <span>30 dias, 90 dias e 12 meses, média diária, meta, mapa de calor e exportação CSV.</span>
+                    <strong><PomyoIcon name="star" /> Estatísticas avançadas</strong>
+                    <span>30 dias, 90 dias e 12 meses, média diária, mapa de calor e exportação CSV.</span>
                 </button>
             )}
+            </div>
         </div>
     );
 };

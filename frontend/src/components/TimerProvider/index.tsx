@@ -30,6 +30,7 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
     // a tarefa em foco só vale para Pro e enquanto estiver pendente
     const activeTodoId = isPro && todos.some((t) => t.id === activeId && !t.completed) ? activeId : null;
     const [totalPomodoros, setTotalPomodoros] = useState(0);
+    const [completedFocuses, setCompletedFocuses] = useState(0);
     const [evolvedTo, setEvolvedTo] = useState<number | null>(null);
     // o fim de fase só é processado depois de carregar o histórico, para a contagem não se perder
     const [countsReady, setCountsReady] = useState(false);
@@ -130,6 +131,7 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
                 const before = totalRef.current;
                 totalRef.current = before + 1;
                 setTotalPomodoros(before + 1);
+                setCompletedFocuses(n => n + 1);
                 if (stageIndex(before + 1) > stageIndex(before)) setEvolvedTo(stageIndex(before + 1));
                 const todoId = activeRef.current ?? undefined;
                 void sessionRepository.add({
@@ -288,6 +290,7 @@ const TimerProvider = ({ children }: { children: ReactNode }) => {
         cycle,
         cyclesUntilLong,
         totalPomodoros,
+        completedFocuses,
         evolvedTo,
         dismissEvolution: () => setEvolvedTo(null),
         activeTodoId,

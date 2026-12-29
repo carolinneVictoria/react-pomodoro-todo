@@ -144,3 +144,24 @@
     font-size: 0.875rem;
     color: var(--color-text-muted);
 }
+
+.form button:not(.danger):not([aria-haspopup]):not([aria-pressed]):not([aria-label]) {
+    background: var(--berry);
+    color: var(--color-on-fill);
+    border: 1px solid var(--color-fill);
+    box-shadow: var(--shadow-button);
+    font-weight: 800;
+}
+.form .switchRow {
+    gap: 14px;
+    min-height: 44px;
+}
+.form input:not([type="checkbox"]) {
+    font-weight: 700;
+}
+.form h2 {
+    align-self: flex-start;
+}
+.form button:disabled {
+    opacity: 0.6;
+}

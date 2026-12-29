@@ -19,7 +19,9 @@
 }
 .list strong { display: block; color: var(--color-primary); }
 .list span { font-size: 0.8125rem; color: var(--color-text-muted); }
-.badge {
+/* seletor específico: estilos da lista não podem sobrescrever a cor */
+strong .badge {
+    display: inline-block; white-space: nowrap;
     margin-left: 6px; padding: 1px 8px; font-size: 0.6875rem; font-weight: 700;
     color: var(--color-on-fill); background: var(--color-fill); border-radius: var(--radius-pill);
 }
@@ -29,3 +31,34 @@
 .cta { color: var(--color-on-fill); background: var(--color-accent); font-weight: 700; box-shadow: var(--shadow-button); }
 .secondary { color: var(--color-primary); border: 2px solid var(--color-control-border); }
 .note { font-size: 0.75rem; text-align: center; color: var(--color-text-muted); }
+
+.secondary {
+    background: var(--cream-face);
+    box-shadow: var(--relief);
+    color: var(--color-title);
+    border: 1px solid var(--color-border);
+    font-weight: 800;
+}
+.cta {
+    background: var(--berry);
+    color: var(--color-on-fill);
+    border: 1px solid var(--color-fill);
+    box-shadow: var(--shadow-button);
+    font-weight: 800;
+}
+.hero {
+    background: var(--berry);
+    box-shadow: var(--shadow-button);
+    border-radius: var(--radius-md);
+}
+.hero .emoji {
+    color: var(--on-selected);
+}
+.list .icon {
+    background: var(--cream-face);
+    box-shadow: var(--relief);
+    color: var(--color-title);
+}
+.list {
+    gap: 18px;
+}

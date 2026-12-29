@@ -118,7 +118,7 @@
     align-items: center;
     justify-content: center;
     background: var(--color-accent);
-    color: #fff;
+    color: var(--color-on-fill);
     border-radius: 999px;
     font-size: 1.0625rem;
     font-weight: 700;
@@ -170,4 +170,62 @@
     background: var(--color-bg-card);
     border: 2px solid var(--color-control-border);
     border-radius: 999px;
+}
+
+.skip,
+.option {
+    background: var(--cream-face);
+    box-shadow: var(--relief);
+    color: var(--color-title);
+    border: 1px solid var(--color-border);
+    font-weight: 800;
+}
+.primary {
+    background: var(--berry);
+    color: var(--color-on-fill);
+    border: 1px solid var(--color-fill);
+    box-shadow: var(--shadow-button);
+    font-weight: 800;
+}
+.optionOn {
+    background: var(--honey);
+    color: var(--on-selected);
+    border-color: var(--selected-edge);
+    box-shadow: var(--gold-shadow);
+}
+
+.screen {
+    background: radial-gradient(ellipse at 50% 32%, var(--color-bg-card), var(--color-bg-soft));
+    overflow: auto;
+    gap: 20px;
+}
+.screen .skip {
+    border-radius: var(--radius-pill);
+    padding: 6px 20px;
+    min-height: 40px;
+}
+.content {
+    padding: 12px 0;
+    gap: 16px;
+}
+.content p {
+    line-height: 1.55;
+}
+.icon {
+    color: var(--color-title);
+    filter: drop-shadow(0 5px 0 var(--soft-shadow));
+}
+.icon > svg {
+    stroke-width: 1.35;
+}
+.footer .primary {
+    border-radius: var(--radius-md);
+}
+.option,
+.optionOn {
+    border-radius: var(--radius-md);
+    min-height: 46px;
+}
+.options {
+    gap: 14px;
 }

@@ -1,0 +1,247 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background:
+    radial-gradient(ellipse at top left, #ffe1db, transparent 52%), #fff6e9;
+  color: #632b3c;
+  font:
+    750 15px "Nunito Variable",
+    sans-serif;
+  max-width: 1150px;
+  margin: auto;
+  padding: 20px 24px 32px;
+  accent-color: #bd365c;
+}
+header,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  margin: 0 6px 20px;
+}
+strong,
+h1,
+h2,
+b {
+  font:
+    650 28px "Fredoka Variable",
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+strong {
+  font-size: 40px;
+  letter-spacing: -0.045em;
+}
+b {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  border-radius: 18px;
+  background: #f9cdd1;
+  padding: 6px 11px;
+}
+header button,
+h1 + button {
+  margin-left: auto;
+}
+main {
+  display: grid;
+  grid-template-columns: 1.27fr 1fr;
+  gap: 22px;
+}
+section,
+aside {
+  background: #fffdf7;
+  border: 1px solid #f2d6c3;
+  box-shadow:
+    0 5px #efd1bb,
+    0 12px 28px #a75a3914;
+  padding: 20px;
+  border-radius: 34px;
+  min-width: 0;
+}
+#stage {
+  border-radius: 19px;
+  overflow: hidden;
+  background-color: #ffe4d9;
+  box-shadow: inset 0 2px 6px #5e272a33;
+}
+.bar {
+  margin: 18px 0;
+  gap: 8px;
+}
+h1 {
+  font-size: 23px;
+}
+h2 {
+  font-size: 25px;
+  margin: 0 0 14px;
+}
+button,
+select {
+  color: inherit;
+  background: linear-gradient(white, #fff0d9);
+  border: 1px solid #e9c7ab;
+  border-radius: 16px;
+  box-shadow:
+    0 3px #e9c3a8,
+    inset 0 2px #fff9;
+  padding: 9px 12px;
+  font:
+    850 14px "Nunito Variable",
+    sans-serif;
+  cursor: pointer;
+  min-height: 41px;
+}
+button:hover,
+select:hover {
+  border-color: #cd596e;
+}
+button:active:not([data-landscape]) {
+  transform: translateY(2px);
+  box-shadow: 0 1px #dfaf97;
+}
+button[aria-pressed="true"],
+#again {
+  background: linear-gradient(#db5076, #be315b);
+  border-color: #b63158;
+  box-shadow:
+    0 3px #8b2548,
+    inset 0 2px #fff3;
+  color: white;
+}
+#actions,
+#looks,
+.meters,
+.care {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px 9px;
+}
+#actions {
+  margin-bottom: 24px;
+}
+#actions button {
+  padding: 8px 2px;
+  font-size: clamp(12px, 1.4vw, 15px);
+}
+label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 14px;
+}
+select {
+  width: 100%;
+  padding: 8px;
+}
+small {
+  display: block;
+  margin: 17px 0 0;
+  text-align: center;
+  color: #865764;
+}
+.meters,
+.care {
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.meters label {
+  grid-template-columns: auto auto;
+}
+output {
+  text-align: right;
+  color: #ae3258;
+}
+input {
+  width: 100%;
+  grid-column: 1/-1;
+  margin: 3px 0 14px;
+  cursor: pointer;
+}
+.care button {
+  background: linear-gradient(#ffe2a1, #ffc271);
+  box-shadow: 0 3px #df9357;
+  border-color: #eaa262;
+}
+@media (max-width: 880px) {
+  main {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  body {
+    max-width: 630px;
+    padding: 12px;
+  }
+  header {
+    margin: 0 0 12px;
+  }
+  section,
+  aside {
+    padding: 14px;
+    border-radius: 29px;
+  }
+  header,
+  .bar {
+    gap: 6px;
+  }
+  strong {
+    font-size: 30px;
+  }
+  button,
+  select {
+    font-size: 12px;
+    padding: 7px;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  b {
+    font-size: 10px;
+    padding: 5px 7px;
+  }
+  #looks {
+    gap: 10px 6px;
+  }
+  #stage {
+    border-radius: 16px;
+  }
+  #actions button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 375px) {
+  #looks {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bar {
+    flex-wrap: wrap;
+  }
+  h1 {
+    width: 100%;
+  }
+  h1 + button {
+    margin-left: 0;
+  }
+}
+
+:is(#actions, .care, .bar) button:disabled:not([aria-pressed="true"]) {
+  opacity: .62;
+  cursor: default;
+}
+
+#pet button:disabled {
+  opacity: 1;
+  cursor: default !important;
+}
+
+.meters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.meters label { font-size: .78rem; min-width: 0; }
+.meters input { min-width: 0; }
+@media (max-width: 420px), (min-width: 761px) and (max-width: 1050px) {
+  .meters label { grid-template-columns: 1fr; }
+  .meters output { text-align: left; }
+}

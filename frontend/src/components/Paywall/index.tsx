@@ -1,3 +1,4 @@
+import { PomyoIcon, BenefitIcon } from "../Icons/PomyoIcon";
 import { useState } from "react";
 import { Browser } from "@capacitor/browser";
 import type { PurchasesPackage } from "@revenuecat/purchases-capacitor";
@@ -42,17 +43,17 @@ export const Paywall = () => {
     return (
         <Dialog isOpen={paywallOpen} onClose={closePaywall}>
             <div className={styles.paywall}>
-                <h2>⭐ Tomatinho Pro</h2>
+                <h2><PomyoIcon name="star" /> Pomyo Pro</h2>
                 <ul className={styles.benefits}>
                     {BENEFITS.map((b) => (
-                        <li key={b.title}>{b.icon} {b.title}{b.soon && <em className={styles.soon}> (em breve)</em>}</li>
+                        <li key={b.title}><BenefitIcon id={b.icon} /> {b.title}</li>
                     ))}
                 </ul>
 
                 {!available ? (
-                    <p className={styles.soon}>Disponível no app Android do Tomatinho.</p>
+                    <p className={styles.soon}>Disponível no app Android do Pomyo.</p>
                 ) : isPro ? (
-                    <p className={styles.msg}>Você já é Pro. Obrigado! 🍅</p>
+                    <p className={styles.msg}>Você já é Pro. Obrigado! <PomyoIcon name="tomato" /></p>
                 ) : sorted.length === 0 ? (
                     <p className={styles.soon}>Carregando planos… verifique sua conexão.</p>
                 ) : (

@@ -11,12 +11,15 @@ const SYNCED_USER_KEY = "pomodoro:synced-user";
 const DEBOUNCE_MS = 2000;
 
 const SyncProvider = ({ children }: { children: ReactNode }) => {
-    const { user } = useAuth();
+    const { user, loading } = useAuth();
     const { allTodos, replaceAllTodos } = useTodo();
     const settings = useSettings();
 
     const [status, setStatus] = useState<SyncStatus>("idle");
     const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
+
+    // usuário cujo sync terminou desde a última vez que o app mudou de visibilidade
+    const [freshFor, setFreshFor] = useState<string | null>(null);
 
     // sempre os dados mais recentes, sem recriar o callback a cada mudança
     const latest = useRef({ allTodos, settings, replaceAllTodos });
@@ -57,6 +60,7 @@ const SyncProvider = ({ children }: { children: ReactNode }) => {
 
             localStorage.setItem(SYNCED_USER_KEY, userId);
             setLastSyncAt(new Date().toISOString());
+            setFreshFor(userId);
             setStatus("ok");
         } catch (error) {
             const { code, message } = error as { code?: string; message?: string };
@@ -83,15 +87,18 @@ const SyncProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         if (!userId) return;
         const onVisible = () => {
+            setFreshFor(null);
             if (document.visibilityState === "visible") void sync();
         };
         document.addEventListener("visibilitychange", onVisible);
         return () => document.removeEventListener("visibilitychange", onVisible);
     }, [userId, sync]);
 
+    const fresh = !loading && (!supabase || !userId || freshFor === userId);
+
     const value = useMemo(
-        () => ({ status, lastSyncAt, syncNow: () => void sync() }),
-        [status, lastSyncAt, sync]
+        () => ({ status, lastSyncAt, fresh, syncNow: () => void sync() }),
+        [status, lastSyncAt, fresh, sync]
     );
 
     return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;

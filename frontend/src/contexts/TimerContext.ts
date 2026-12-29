@@ -16,6 +16,7 @@ export type TimerContextType = {
     reset: () => void;
     // tarefa em foco (Pro) e pomodoros concluídos por tarefa
     totalPomodoros: number;
+    completedFocuses: number;
     // estágio recém-alcançado (para a comemoração); null = nada a mostrar
     evolvedTo: number | null;
     dismissEvolution: () => void;

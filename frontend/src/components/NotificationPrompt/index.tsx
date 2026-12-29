@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import Dialog from "../Dialog";
 import styles from "../Settings/settings.module.css";
 import {
@@ -12,7 +13,7 @@ export const NotificationPrompt = () => {
     return (
         <Dialog isOpen={promptOpen} onClose={closeNotificationPrompt}>
             <div className={styles.form} style={{ textAlign: "center", alignItems: "center" }}>
-                <span aria-hidden style={{ fontSize: "2.5rem" }}>🔔</span>
+                <span aria-hidden style={{ fontSize: "2.5rem" }}><PomyoIcon name="bell" /></span>
                 <h2>Quer ser avisado quando o tempo acabar?</h2>
                 <p className={styles.hint}>
                     {isNative

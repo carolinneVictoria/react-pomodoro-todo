@@ -1,3 +1,4 @@
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useEffect, useState } from "react";
 import Dialog from "../Dialog";
 import styles from "../Settings/settings.module.css";
@@ -58,7 +59,7 @@ export const UpdateNotices = ({ onboarded, busy }: Props) => {
         <>
             <Dialog isOpen={showNotes} onClose={() => { if (showNotes) closeNotes(); }}>
                 <div className={styles.form}>
-                    <h2>✨ O que há de novo</h2>
+                    <h2><PomyoIcon name="sparkle" /> O que há de novo</h2>
                     <ul style={{ paddingLeft: 20 }}>
                         {notes.map((note) => <li key={note}>{note}</li>)}
                     </ul>
@@ -68,7 +69,7 @@ export const UpdateNotices = ({ onboarded, busy }: Props) => {
 
             <Dialog isOpen={showUpdate} onClose={() => { if (showUpdate) setDismissed(true); }}>
                 <div className={styles.form} style={{ textAlign: "center", alignItems: "center" }}>
-                    <h2>🍅 Nova versão disponível</h2>
+                    <h2><PomyoIcon name="tomato" /> Nova versão disponível</h2>
                     <p className={styles.hint}>Atualize para receber as novidades e correções.</p>
                     <button type="button" onClick={() => update?.apply()}>Atualizar</button>
                     <button type="button" className={styles.danger} onClick={() => setDismissed(true)}>Depois</button>

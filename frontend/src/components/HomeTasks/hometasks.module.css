@@ -1,0 +1,37 @@
+.panel, .show { display: none; }
+
+@media (min-width: 961px) {
+    .panel, .show {
+        background: color-mix(in srgb, var(--color-bg-card) 40%, transparent);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 2px solid var(--color-border);
+        box-shadow: var(--shadow-card);
+    }
+    .panel {
+        grid-area: 1 / 2 / 3 / 3;
+        /* a altura vem do cartão ao lado: muitas tarefas rolam aqui dentro */
+        contain: size;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 20px;
+        border-radius: var(--radius-lg);
+    }
+    .show {
+        display: block;
+        position: absolute;
+        right: 24px;
+        top: calc(84px + env(safe-area-inset-top));
+        padding: 10px 16px;
+        border-radius: var(--radius-pill);
+        font-weight: 800;
+        font-size: 0.8125rem;
+        cursor: pointer;
+    }
+}
+
+.header { display: flex; align-items: center; gap: 8px; }
+.header h2 { flex: 1; font-size: 1.25rem; }
+.header button { width: 36px; height: 36px; text-align: center; font-weight: 800; border-radius: var(--radius-pill); background: var(--color-bg-soft); cursor: pointer; }
+.body { flex: 1; min-height: 0; }

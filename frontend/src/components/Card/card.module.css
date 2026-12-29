@@ -13,87 +13,6 @@
     box-shadow: var(--shadow-card);
 }
 
-/* Abas de modo: borda rose-500 (3:1); ativa em wine-700 com texto branco */
-.tabs {
-    display: flex;
-    gap: var(--space-2);
-    width: 100%;
-}
-
-.btnoption {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    padding: 10px var(--space-3);
-    background: var(--color-bg-card);
-    color: var(--color-primary);
-    border: 2px solid var(--color-control-border);
-    border-radius: var(--radius-md);
-    font-size: 0.8125rem;
-    line-height: 1rem;
-    font-weight: 800;
-    text-align: center;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
-}
-
-.btnoption svg {
-    flex-shrink: 0;
-}
-
-.btnoption:hover {
-    background: var(--color-bg-soft);
-}
-
-.btnoption.ativo {
-    background: var(--color-fill);
-    border-color: var(--color-fill);
-    color: var(--color-on-fill);
-}
-
-.btnoption:active {
-    transform: scale(0.97);
-}
-
-/* Bolinhas do ciclo */
-.cycleDots {
-    display: flex;
-    gap: var(--space-2);
-}
-
-.dot,
-.dotOn {
-    width: 12px;
-    height: 12px;
-    border-radius: var(--radius-pill);
-    border: 2px solid var(--color-control-border);
-}
-
-.dotOn {
-    background: var(--mode-pomodoro);
-    border-color: var(--mode-pomodoro);
-}
-
-.tomatoContainer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    flex: 1;
-}
-
-.message {
-    font-size: 1rem;
-    line-height: 1.5rem;
-    font-weight: 700;
-    color: var(--color-primary);
-    text-align: center;
-}
-
 .buttonGroup {
     display: flex;
     align-items: center;
@@ -112,7 +31,7 @@
     min-height: 48px;
     padding: 10px 22px;
     background: var(--color-accent);
-    color: #fff;
+    color: var(--color-on-fill);
     border-radius: var(--radius-pill);
     font-size: 1rem;
     font-weight: 800;
@@ -226,7 +145,8 @@
     width: 100%;
     flex: 1;
     min-height: 0;
-    max-height: 340px;
+    /* cresce com a janela; o desconto é o que sobra do cartão e do topo */
+    max-height: max(340px, calc(100dvh - 432px));
     overflow-y: auto;
     padding-right: var(--space-3);
 }
@@ -272,20 +192,10 @@
 }
 
 .barra {
+    composes: track from "../progress.module.css";
     flex: 1;
-    min-width: 80px;
+    min-width: 0;
     max-width: 220px;
-    height: 12px;
-    background: var(--color-bg-soft);
-    border-radius: var(--radius-pill);
-    overflow: hidden;
-}
-
-.preenchimento {
-    height: 100%;
-    background: var(--mode-pomodoro);
-    border-radius: inherit;
-    transition: width 0.3s ease;
 }
 
 @media (max-width: 1024px) {
@@ -302,14 +212,7 @@
         gap: var(--space-3);
     }
 
-    .btnoption {
-        flex-direction: column;
-        gap: var(--space-1);
-        padding: 8px var(--space-1);
-        font-size: 0.75rem;
-    }
-
-    .text h2 {
+        .text h2 {
         font-size: 1.25rem;
         line-height: 1.5rem;
     }
@@ -351,3 +254,54 @@
     color: var(--color-on-fill);
     background: var(--color-fill);
 }
+
+.principalcard {
+    background: var(--paper);
+    border-color: var(--color-bg-card);
+    padding: 32px;
+    gap: var(--space-4);
+}
+@media (max-width: 1024px) {
+    .principalcard {
+        padding: 28px 24px;
+    }
+}
+@media (max-width: 768px) {
+    .principalcard {
+        padding: var(--space-5) var(--space-4);
+        gap: var(--space-3);
+    }
+}
+.btniniciar,
+.todoActions .active {
+    background: var(--berry);
+    box-shadow: var(--shadow-button);
+    color: var(--color-on-fill);
+    border: 1px solid var(--color-fill);
+}
+.btnreiniciar,
+.todoActions button:not(.active),
+.chip {
+    background: var(--cream-face);
+    color: var(--color-title);
+    box-shadow: var(--relief);
+    border: 1px solid var(--color-border);
+}
+.todoActions {
+    background: none;
+    border: none;
+    gap: 10px;
+    padding: 0;
+}
+.todoActions button {
+    min-height: 44px;
+    padding-inline: 6px;
+}
+/* lista dentro do painel da tela de foco: ocupa a altura disponível */
+.sideList { display: flex; flex-direction: column; gap: var(--space-3); }
+.sideList .tarefaContainer { max-height: none; overflow-y: auto; padding-right: var(--space-2); }
+.sideList .progressoContainer { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+.sideList .divisor { margin: 0; }
+/* deixa o fundo translúcido do painel aparecer entre os itens */
+.sideList ul { background: transparent; }
+.sideList li { background-color: color-mix(in srgb, var(--color-bg-card) 60%, transparent); }

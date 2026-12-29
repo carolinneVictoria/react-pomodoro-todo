@@ -1,117 +1,108 @@
-import { useEffect, useRef, useState } from "react";
+import { PetCare } from "../PetCare";
+import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "../Settings/settings.module.css";
 import pet from "./petscreen.module.css";
-import { PetPortrait } from "../Pet";
-import { Scene } from "../Pet/scenes";
+import { Pomi } from "../Pomi";
+import { Narrator } from "../Narrator";
+import { PetPortrait } from "../Pomi/PetPortrait";
 import { PetCustomizer } from "../PetCustomizer";
 import Dialog from "../Dialog";
-import { IconHanger, IconShare } from "../Icons";
-import { createPetCard, sharePetCard } from "../../lib/sharePet";
-import { usePetLook } from "../../hooks/usePetLook";
-import { SCENE_VIEWBOX, isUnlocked, withItem, type LookItem } from "../../lib/petLook";
-import { useSettings } from "../../hooks/useSettings";
-import { useTimer } from "../../hooks/useTimer";
-import { STAGES, petDisplayName, petProgress } from "../../lib/pet";
+import { IconShare } from "../Icons";
+import { worldStyle } from "../../lib/pomi/appearance";
+import { STAGES } from "../../lib/pet";
+import { usePetScreen } from "../../hooks/usePetScreen";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 export const PetScreen = () => {
-    const { petName } = useSettings();
-    const { totalPomodoros } = useTimer();
-    const { stage, next, remaining, pct } = petProgress(totalPomodoros);
-    const name = petDisplayName(petName);
+    const {
+        care, name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
+        tab, openLook, openStages, close, photo, generating, takePhoto, closePhoto, share,
+    } = usePetScreen();
+    // no desktop o painel divide a tela com o bichinho; no celular abre em tela cheia
+    const wide = useMediaQuery("(min-width: 961px)");
+    // no desktop o painel fica sempre visível, começando na personalização
+    const side = wide ? tab ?? "look" : null;
 
-    const { look, saved: savedLook, context, apply } = usePetLook();
-    const [picked, setPicked] = useState<LookItem | null>(null);
-    const [customizing, setCustomizing] = useState(false);
-    const portraitRef = useRef<HTMLDivElement>(null);
-    const sceneRef = useRef<SVGSVGElement>(null);
-    const [generating, setGenerating] = useState(false);
-    const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
-    const takePhoto = async () => {
-        const svg = portraitRef.current?.querySelector("svg");
-        if (!svg) return;
-        setGenerating(true);
-        try {
-            const blob = await createPetCard({ svg, scene: sceneRef.current, name, stage: STAGES[stage].name, total: totalPomodoros });
-            setPhoto({ blob, url: URL.createObjectURL(blob) });
-        } catch (error) {
-            console.warn("Não foi possível gerar a foto", error);
-        } finally {
-            setGenerating(false);
-        }
-    };
-    const closePhoto = () => {
-        if (photo) URL.revokeObjectURL(photo.url);
-        setPhoto(null);
-    };
-    const share = async () => {
-        if (!photo) return;
-        try {
-            await sharePetCard(photo.blob, name);
-        } catch (error) {
-            console.warn("Compartilhamento não concluído", error); // inclui o cancelamento no Android
-        }
-    };
-    const closeCustomizer = () => {
-        setCustomizing(false);
-        setPicked(null); // a prévia de item bloqueado não sobrevive ao fechamento
-    };
-    // assinou (ou completou os pomodoros) durante a prévia: o item passa a valer
-    const earned = picked && isUnlocked(picked, context) ? picked : null;
-    const preview = earned ? null : picked;
-    useEffect(() => {
-        if (earned && savedLook[earned.category] !== earned.id) apply(earned);
-    });
-
-    return (
-        <>
-        <div className={`${styles.form} ${pet.screen}`}>
-            <button type="button" className={pet.customize} onClick={() => setCustomizing(true)} aria-label="Personalizar">
-                <IconHanger />
-            </button>
-            <button type="button" className={pet.share} onClick={takePhoto} disabled={generating} aria-label="Gerar foto para compartilhar">
-                <IconShare />
-            </button>
-            <div ref={portraitRef} className={pet.portrait}>
-                <PetPortrait stage={stage} size={170} look={look} />
-            </div>
-            {/* cenário em tela cheia, usado só na foto */}
-            {look.scene !== "none" && (
-                <svg ref={sceneRef} viewBox={`${SCENE_VIEWBOX.x} ${SCENE_VIEWBOX.y} ${SCENE_VIEWBOX.w} ${SCENE_VIEWBOX.h}`} style={{ display: "none" }}>
-                    <Scene id={look.scene} />
-                </svg>
-            )}
-            <h2 className={pet.name}>{name}</h2>
-            <p className={styles.hint}>{STAGES[stage].name} · {totalPomodoros} {totalPomodoros === 1 ? "pomodoro" : "pomodoros"}</p>
-
-            <div>
-                <div className={pet.bar} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-                    <div style={{ width: `${pct}%` }} />
-                </div>
-                <small className={pet.small}>
-                    {next ? `${remaining === 1 ? "Falta" : "Faltam"} ${remaining} ${remaining === 1 ? "pomodoro" : "pomodoros"} para virar ${next.name}` : "Chegou ao tamanho máximo! 🎉"}
-                </small>
-            </div>
-
-            <h3 className={pet.small}>Estágios</h3>
+    const stagesPanel = (
+        <div className={`${styles.form} ${pet.screen} ${pet.editorContent}`}>
+            <h2><PomyoIcon name="pet" /> Estágios</h2>
             <ol className={pet.stages}>
                 {STAGES.map((s, i) => (
                     <li key={s.name} className={i <= stage ? pet.reached : ""}>
+                        <PetPortrait stage={i} size={96} />
                         <span>{i <= stage ? s.name : "???"}</span>
                         <small>{s.min === 0 ? "início" : `${s.min} pomodoros`}</small>
                     </li>
                 ))}
             </ol>
         </div>
+    );
+    // fora do .form: os estilos dele alterariam as abas do personalizador
+    const customizer = <PetCustomizer stage={stage} preview={preview} onPreview={setPicked} />;
 
-        {/* fora do .form: os estilos dele alterariam o botão de fechar */}
-        <Dialog isOpen={customizing} onClose={closeCustomizer} className={pet.sheet}>
-            <div className={`${styles.form} ${pet.sheetContent}`}>
-                <div className={pet.sheetPreview}>
-                    <PetPortrait stage={stage} size={150} look={preview ? withItem(look, preview) : look} />
+    return (
+        <>
+        <div className={pet.layout} data-split={wide || undefined}>
+        <div className={pet.main}>
+        <div className={`${pet.screen} ${pet.hero}`}>
+            {care.away ? (
+                <div className={pet.world} style={worldStyle(shownLook.scene, "tall")}>
+                    <p className={pet.away}>{care.awayMessage}</p>
                 </div>
-                <PetCustomizer stage={stage} preview={preview} onPreview={setPicked} />
-                <button type="button" className={pet.done} onClick={closeCustomizer}>Pronto</button>
+            ) : (
+                <>
+                    <div className={pet.world} style={worldStyle(shownLook.scene, "tall")}>
+                    <button type="button" className={pet.share} onClick={takePhoto} disabled={generating} aria-label="Gerar foto para compartilhar">
+                        <IconShare />
+                    </button>
+                        {care.speech && <Narrator text={care.speech} className={pet.speech} />}
+                        {(wide || tab !== "look") && <Pomi
+                            className={stage < 3 ? `${pet.portrait} ${pet.potted}` : pet.portrait}
+                            stage={stage}
+                            look={shownLook}
+                            state={care.mood}
+                            label={`Fazer carinho em ${name}`}
+                        />}
+                    </div>
+                </>
+            )}
+            <div className={pet.profile}>
+                <h2 className={pet.name}>{name}</h2>
+                <p className={pet.summary}>{summary}</p>
+                <div className={pet.bar} role="progressbar" aria-label="Evolução" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                    <div style={{ width: `${pct}%` }} />
+                </div>
+                <small className={pet.small}>{nextMessage}</small>
             </div>
+        </div>
+
+        <PetCare stage={stage} />
+
+        <div className={`${pet.screen} ${pet.actions}`}>
+            <button type="button" aria-haspopup="dialog" aria-current={side ? side === "look" : undefined} onClick={openLook}><PomyoIcon name="palette" /> Personalizar</button>
+            <button type="button" aria-haspopup="dialog" aria-current={side ? side === "stages" : undefined} onClick={openStages}><PomyoIcon name="pet" /> Estágios</button>
+        </div>
+        </div>
+
+        {side && (
+            <aside className={pet.side} aria-label={side === "look" ? "Personalizar" : "Estágios"}>
+                {side === "stages" ? stagesPanel : customizer}
+            </aside>
+        )}
+        </div>
+
+        <Dialog isOpen={!wide && tab !== null} onClose={close} className={pet.editor}>
+            {!wide && tab === "stages" && stagesPanel}
+            {!wide && tab === "look" && (
+                <div className={`${pet.editorContent} ${pet.editorLook}`}>
+                    {!care.away && (
+                        <div className={`${pet.world} ${pet.preview}`} style={worldStyle(shownLook.scene)}>
+                            <Pomi className={pet.portrait} state={care.mood} stage={stage} look={shownLook} label={`Fazer carinho em ${name}`} />
+                        </div>
+                    )}
+                    {customizer}
+                </div>
+            )}
         </Dialog>
 
         <Dialog isOpen={photo !== null} onClose={closePhoto} className={pet.sheet}>

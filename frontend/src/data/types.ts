@@ -2,9 +2,12 @@ import type { Todo } from "../contexts/types";
 import type { Durations, PomodoroMode } from "../components/Timer/Timer";
 import type { PetLook } from "../lib/petLook";
 
-export type ThemeId = "classic" | "dark" | "matcha" | "lavender" | "night";
+export type ThemeId = "classic" | "dark" | "matcha" | "lavender" | "night" | "lovely";
 
 export type AgeGroup = "under13" | "teen" | "adult";
+
+// modo tamagotchi: instantes em ISO; awayAt preenchido = fugiu
+export type Care = { since: string; fedAt: string; pattedAt?: string; playedAt: string; awayAt: string | null };
 
 export type Settings = {
     durations: Durations;
@@ -17,12 +20,20 @@ export type Settings = {
     theme: ThemeId;
     // meta diária de foco em minutos (Pro); 0 = sem meta
     dailyGoalMinutes: number;
-    // nome do bichinho (vazio = "Tomatinho")
+    // nome do bichinho (vazio = "Pomyo")
     petName: string;
     // visual escolhido; itens bloqueados são ignorados só na exibição
     petLook: PetLook;
+    // cuidados do bichinho; null = modo desligado
+    tamagotchi: Care | null;
     // convite para iniciar um novo pomodoro depois do fim de uma fase
     reminders: boolean;
+    // horário "HH:MM" do lembrete diário para focar ("" = desligado)
+    dailyReminderTime: string;
+    // aviso das tarefas com data (Pro)
+    taskReminders: boolean;
+    // aviso de sequência em risco / meta diária
+    streakAlerts: boolean;
     // mantém a tela acesa com o cronômetro rodando; fica apenas neste aparelho
     keepAwake: boolean;
     // fim de fase toca como alarme (Android); fica apenas neste aparelho
