@@ -46,7 +46,7 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                 ))}
             </div>
 
-            <div className={styles.grid} role="radiogroup" aria-label={CATEGORIES.find((c) => c.key === category)?.label}>
+            <div className={styles.grid} data-category={category} role="radiogroup" aria-label={CATEGORIES.find((c) => c.key === category)?.label}>
                 {LOOK_ITEMS.filter((item) => item.category === category).map((item) => {
                     const locked = isLocked(item);
                     const selected = shown[category] === item.id;
