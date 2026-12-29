@@ -13,7 +13,7 @@ Organize seu tempo com o método Pomodoro e acompanhe suas tarefas em um só app
 ☁️ Sincronização opcional — use sem conta (dados só no aparelho) ou entre para fazer backup e usar em vários aparelhos.
 🔒 Privacidade — exporte ou apague seus dados quando quiser.
 
-⭐ Tomatinho Pro (opcional) — remova os anúncios, escolha temas exclusivos, veja estatísticas de 30 dias a 12 meses com mapa de calor, meta diária e exportação CSV, e organize tarefas com tags, estimativa de pomodoros, data e repetição.
+⭐ Tomatinho Pro (opcional) — remova os anúncios, escolha temas exclusivos, veja estatísticas de 30 dias a 12 meses com mapa de calor e exportação CSV, e organize tarefas com tags, estimativa de pomodoros e repetição.
 
 O app é gratuito, com anúncios, e oferece compras no app (assinatura mensal, anual ou pagamento único). As assinaturas renovam automaticamente e podem ser canceladas a qualquer momento na Google Play. Indicado para maiores de 13 anos.
 
@@ -32,7 +32,7 @@ O app é gratuito, com anúncios, e oferece compras no app (assinatura mensal, a
 | `pro_yearly` | Assinatura anual, 7 dias grátis | R$ 39,90 |
 | `pro_lifetime` | Produto único | R$ 79,90 |
 
-Não prometer na ficha recursos ainda não lançados (ex.: sons de alarme e ambiente).
+Não prometer na ficha recursos ainda não lançados.
 
 ## Dados de teste para screenshots
 Use apenas tarefas fictícias (ex.: "Estudar capítulo 3"), nunca dados reais.

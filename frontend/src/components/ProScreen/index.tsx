@@ -35,7 +35,7 @@ export const ProScreen = () => {
                     <li key={b.title}>
                         <span className={styles.icon} aria-hidden><BenefitIcon id={b.icon} /></span>
                         <div>
-                            <strong>{b.title}{b.soon && <span className={styles.badge}>em breve</span>}</strong>
+                            <strong>{b.title}</strong>
                             <span>{b.desc}</span>
                         </div>
                     </li>

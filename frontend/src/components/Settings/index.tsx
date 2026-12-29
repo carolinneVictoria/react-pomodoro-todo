@@ -254,12 +254,10 @@ export const Preferences = () => {
                 <span>Aviso de sequência em risco e meta diária (20h)</span>
                 <input type="checkbox" role="switch" checked={streakAlerts} onChange={(e) => update({ streakAlerts: e.target.checked })} />
             </label>
-            {isPro && (
-                <label className={styles.switchRow}>
-                    <span>Lembrete das tarefas do dia (9h)</span>
-                    <input type="checkbox" role="switch" checked={taskReminders} onChange={(e) => update({ taskReminders: e.target.checked })} />
-                </label>
-            )}
+            <label className={styles.switchRow}>
+                <span>Lembrete das tarefas do dia (9h)</span>
+                <input type="checkbox" role="switch" checked={taskReminders} onChange={(e) => update({ taskReminders: e.target.checked })} />
+            </label>
 
             <Select
                 label="Tema"

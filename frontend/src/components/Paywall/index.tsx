@@ -46,7 +46,7 @@ export const Paywall = () => {
                 <h2><PomyoIcon name="star" /> Pomyo Pro</h2>
                 <ul className={styles.benefits}>
                     {BENEFITS.map((b) => (
-                        <li key={b.title}><BenefitIcon id={b.icon} /> {b.title}{b.soon && <em className={styles.soon}> (em breve)</em>}</li>
+                        <li key={b.title}><BenefitIcon id={b.icon} /> {b.title}</li>
                     ))}
                 </ul>
 

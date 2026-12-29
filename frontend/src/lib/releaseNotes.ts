@@ -2,6 +2,17 @@
 // (android/app/build.gradle), e escreva as novidades pensando no usuário.
 export const RELEASES = [
     {
+        version: 9,
+        notes: [
+            "O Tomatinho agora é o Pomyo, em 3D",
+            "Novo visual e menu em todas as telas",
+            "Tema Lovely",
+            "Cenário e trilha Noite, e a nova máscara",
+            "Lembretes para manter o ritmo de foco",
+            "No computador, veja suas tarefas na tela de Foco",
+        ],
+    },
+    {
         version: 5,
         notes: [
             "Personalize o cenário do seu Pomyo",

@@ -39,6 +39,13 @@ export function ToDoForm({ onSubmit, defaultValue, todo }: ToDoFormProps) {
                 required
             />
 
+            <div className={styles.proFields}>
+                <label>
+                    Data
+                    <input type="date" name="dueDate" defaultValue={todo?.dueDate ?? ""} />
+                </label>
+            </div>
+
             {isPro ? (
                 <div className={styles.proFields}>
                     <label>
@@ -61,10 +68,6 @@ export function ToDoForm({ onSubmit, defaultValue, todo }: ToDoFormProps) {
                             { value: "weekly", label: "Toda semana" },
                         ]}
                     />
-                    <label>
-                        Data
-                        <input type="date" name="dueDate" defaultValue={todo?.dueDate ?? ""} />
-                    </label>
                 </div>
             ) : null}
 
@@ -74,7 +77,7 @@ export function ToDoForm({ onSubmit, defaultValue, todo }: ToDoFormProps) {
 
             {!isPro && (
                 <p className={styles.proNote}>
-                    <PomyoIcon name="lock" /> Tags, estimativa, data e repetição são do Pomyo Pro
+                    <PomyoIcon name="lock" /> Tags, estimativa e repetição são do Pomyo Pro
                 </p>
             )}
         </form>

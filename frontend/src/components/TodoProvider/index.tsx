@@ -7,18 +7,22 @@ import { usePro } from "../../hooks/usePro";
 
 const RECURRENCES: Recurrence[] = ["daily", "weekdays", "weekly"];
 
+// a data é grátis
+function dueDateField(formData: FormData): Partial<Todo> {
+    const due = formData.get("dueDate")?.toString() ?? "";
+    return { dueDate: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null };
+}
+
 // só lê os campos Pro se o formulário os enviou (o form grátis não os renderiza)
 function proFields(formData: FormData): Partial<Todo> {
     if (!formData.has("tag")) return {};
     const tag = formData.get("tag")?.toString().trim().slice(0, 30) ?? "";
     const est = Math.round(Number(formData.get("estimatedPomodoros")));
     const rec = formData.get("recurrence")?.toString() as Recurrence;
-    const due = formData.get("dueDate")?.toString() ?? "";
     return {
         tag: tag || null,
         estimatedPomodoros: est >= 1 && est <= 20 ? est : null,
         recurrence: RECURRENCES.includes(rec) ? rec : null,
-        dueDate: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null,
     };
 }
 
@@ -83,6 +87,7 @@ const TodoProvider = ({ children }: TodoProps) => {
                 completed: false,
                 createdAt: now,
                 updatedAt: now,
+                ...dueDateField(formData),
                 ...(isPro && proFields(formData)),
             }
             return [...prevState, todo]
@@ -100,7 +105,7 @@ const TodoProvider = ({ children }: TodoProps) => {
 
     const editTodo = (formData: FormData) => {
         const description = formData.get("description")?.toString() ?? "";
-        if (selectedTodo) touch(selectedTodo.id, () => ({ description, ...(isPro && proFields(formData)) }));
+        if (selectedTodo) touch(selectedTodo.id, () => ({ description, ...dueDateField(formData), ...(isPro && proFields(formData)) }));
     };
 
     const deleteTodo = (id: string) => {

@@ -3,7 +3,6 @@ import { sessionRepository } from "../data";
 import { syncReminders } from "../lib/native";
 import { useNotificationPermission } from "../lib/notificationPermission";
 import { planReminders } from "../lib/reminders";
-import { usePro } from "./usePro";
 import { useSettings } from "./useSettings";
 import { useTimer } from "./useTimer";
 import { useTodo } from "./useTodo";
@@ -13,7 +12,6 @@ export function useReminders() {
     const { onboarded, dailyReminderTime, taskReminders, streakAlerts, dailyGoalMinutes, petName } = useSettings();
     const { todos } = useTodo();
     const { totalPomodoros } = useTimer();
-    const { isPro } = usePro();
     const { status } = useNotificationPermission();
     const [wake, setWake] = useState(0);
 
@@ -32,12 +30,9 @@ export function useReminders() {
             if (!alive) return;
             void syncReminders(planReminders({
                 dailyReminderTime,
-                // data e meta diária são Pro
-                taskReminders: isPro && taskReminders,
-                dailyGoalMinutes: isPro ? dailyGoalMinutes : 0,
-                streakAlerts, petName, todos, sessions,
+                taskReminders, dailyGoalMinutes, streakAlerts, petName, todos, sessions,
             }));
         });
         return () => { alive = false; };
-    }, [onboarded, status, dailyReminderTime, taskReminders, streakAlerts, dailyGoalMinutes, petName, todos, totalPomodoros, isPro, wake]);
+    }, [onboarded, status, dailyReminderTime, taskReminders, streakAlerts, dailyGoalMinutes, petName, todos, totalPomodoros, wake]);
 }

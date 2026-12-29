@@ -116,6 +116,34 @@ export const Stats = ({ active }: { active: boolean }) => {
             </div>
 
             <div className={styles.column}>
+                        <h3>Meta diária</h3>
+                        <label className={styles.goal}>
+                            <span>Minutos de foco por dia (0 = sem meta)</span>
+                            <input
+                                type="number"
+                                inputMode="numeric"
+                                min={0}
+                                max={720}
+                                value={goalDraft ?? String(goal)}
+                                onChange={(e) => setGoalDraft(e.target.value)}
+                                onBlur={() => {
+                                    if (goalDraft === null) return;
+                                    update({ dailyGoalMinutes: Math.min(720, Math.max(0, Math.round(Number(goalDraft)) || 0)) });
+                                    setGoalDraft(null);
+                                }}
+                            />
+                        </label>
+                        {goal > 0 && (
+                            <div>
+                                <div className={styles.progress} role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100}>
+                                    <div style={{ width: `${goalPct}%` }} />
+                                </div>
+                                <small className={styles.hintSmall}>
+                                    {todayMinutes} de {goal} min hoje{goalPct >= 100 ? " — meta batida!" : ""}
+                                </small>
+                            </div>
+                        )}
+
             {isPro ? (
                 <>
                     <div className={styles.tiles}>
@@ -127,34 +155,6 @@ export const Stats = ({ active }: { active: boolean }) => {
                             </span>
                         </div>
                     </div>
-
-                    <h3>Meta diária</h3>
-                    <label className={styles.goal}>
-                        <span>Minutos de foco por dia (0 = sem meta)</span>
-                        <input
-                            type="number"
-                            inputMode="numeric"
-                            min={0}
-                            max={720}
-                            value={goalDraft ?? String(goal)}
-                            onChange={(e) => setGoalDraft(e.target.value)}
-                            onBlur={() => {
-                                if (goalDraft === null) return;
-                                update({ dailyGoalMinutes: Math.min(720, Math.max(0, Math.round(Number(goalDraft)) || 0)) });
-                                setGoalDraft(null);
-                            }}
-                        />
-                    </label>
-                    {goal > 0 && (
-                        <div>
-                            <div className={styles.progress} role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100}>
-                                <div style={{ width: `${goalPct}%` }} />
-                            </div>
-                            <small className={styles.hintSmall}>
-                                {todayMinutes} de {goal} min hoje{goalPct >= 100 ? " — meta batida!" : ""}
-                            </small>
-                        </div>
-                    )}
 
                     <h3>Quando você mais foca</h3>
                     <div className={styles.heat} role="img" aria-label="Mapa de calor de foco por dia da semana e hora">
@@ -192,7 +192,7 @@ export const Stats = ({ active }: { active: boolean }) => {
             ) : (
                 <button type="button" className={styles.teaser} onClick={openPaywall}>
                     <strong><PomyoIcon name="star" /> Estatísticas avançadas</strong>
-                    <span>30 dias, 90 dias e 12 meses, média diária, meta, mapa de calor e exportação CSV.</span>
+                    <span>30 dias, 90 dias e 12 meses, média diária, mapa de calor e exportação CSV.</span>
                 </button>
             )}
             </div>

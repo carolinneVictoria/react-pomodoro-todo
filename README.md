@@ -1,6 +1,6 @@
-# 🍅 Tomatinho — Pomodoro To-Do
+# 🍅 Pomyo — Pomodoro To-Do
 
-Aplicativo **Android** de produtividade que une o **Método Pomodoro** a uma **Lista de Tarefas**, com um mascote (o Tomatinho) que cresce conforme você foca.
+Aplicativo **Android** de produtividade que une o **Método Pomodoro** a uma **Lista de Tarefas**, com um mascote (o Pomyo) que cresce conforme você foca.
 
 O app é construído em React + TypeScript e empacotado para Android com **Capacitor**. A versão web continua disponível para testes e uso no navegador.
 
@@ -28,7 +28,7 @@ O app é construído em React + TypeScript e empacotado para Android com **Capac
 * Notificações locais ao fim de cada fase
 * Lembrete para iniciar um novo pomodoro, com pedido de permissão de notificações
 
-### 🐾 Tomatinho (pet)
+### 🐾 Pomyo (pet)
 
 * Mascote que evolui conforme os pomodoros concluídos: Semente → Broto → Mudinha → Tomatinho bebê → Tomatinho → Tomatão
 * Tela própria do pet, com progresso até o próximo estágio
@@ -39,12 +39,14 @@ O app é construído em React + TypeScript e empacotado para Android com **Capac
 ### 📝 Lista de tarefas
 
 * Criar, editar, excluir e concluir tarefas
-* **Tomatinho Pro:** tags, estimativa de pomodoros, data, repetição (diária, dias úteis, semanal) e foco por tarefa
+* Data na tarefa e lembretes
+* **Tomatinho Pro:** tags, estimativa de pomodoros, repetição (diária, dias úteis, semanal) e foco por tarefa
 
 ### 📊 Estatísticas
 
 * Resumo dos pomodoros e do tempo de foco
-* **Pro:** períodos de 30 dias a 12 meses, mapa de calor, meta diária e exportação em CSV
+* Meta diária
+* **Pro:** períodos de 30 dias a 12 meses, mapa de calor e exportação em CSV
 
 ### ⭐ Tomatinho Pro
 
@@ -54,7 +56,6 @@ Assinatura gerenciada pelo **RevenueCat**:
 * Temas exclusivos (Escuro, Matcha, Lavanda e Noite); sem o Pro, é possível ver a **prévia** de cada tema, sem salvar
 * Estatísticas avançadas
 * Tarefas Pro
-* Sons de alarme e ambiente *(em breve)*
 
 ### 📢 Anúncios
 
