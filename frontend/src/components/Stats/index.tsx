@@ -74,7 +74,8 @@ export const Stats = ({ active }: { active: boolean }) => {
         <div className={styles.stats}>
             <h2>📊 Estatísticas</h2>
 
-            <div className={styles.tiles}>
+            <div className={styles.column}>
+            <div className={`${styles.tiles} ${styles.summary}`}>
                 <div className={styles.tile}><strong>{todayMinutes}</strong><span>min hoje</span></div>
                 <div className={styles.tile}><strong>{weekTotal}</strong><span>min na semana</span></div>
                 <div className={styles.tile}><strong>{streak(byDay)}</strong><span>dias seguidos</span></div>
@@ -110,6 +111,9 @@ export const Stats = ({ active }: { active: boolean }) => {
                 ))}
             </div>
 
+            </div>
+
+            <div className={styles.column}>
             {isPro ? (
                 <>
                     <div className={styles.tiles}>
@@ -189,6 +193,7 @@ export const Stats = ({ active }: { active: boolean }) => {
                     <span>30 dias, 90 dias e 12 meses, média diária, meta, mapa de calor e exportação CSV.</span>
                 </button>
             )}
+            </div>
         </div>
     );
 };
