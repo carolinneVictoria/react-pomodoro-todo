@@ -227,3 +227,5 @@ input {
     margin-left: 0;
   }
 }
+
+button:disabled:not([aria-pressed="true"]) { opacity: .62; cursor: default; }

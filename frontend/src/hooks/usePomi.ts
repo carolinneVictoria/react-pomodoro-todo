@@ -4,10 +4,10 @@ import { toAppearance } from '../lib/pomi/appearance';
 import type { PetLook } from '../lib/petLook';
 import { useSettings } from './useSettings';
 
-type Options = { state: PomiState; stage: number; look: PetLook; label: string; celebrateKey: number; size?: number; gesture?: PomiGesture | null };
+type Options = { onBusyChange?: (busy: boolean) => void; state: PomiState; stage: number; look: PetLook; label: string; celebrateKey: number; size?: number; gesture?: PomiGesture | null };
 
 // ciclo de vida do motor 3D; devolve as refs do contêiner
-export function usePomi({ state, stage, look, label, celebrateKey, size, gesture }: Options) {
+export function usePomi({ state, stage, look, label, celebrateKey, size, gesture, onBusyChange }: Options) {
     const wrapper = useRef<HTMLDivElement>(null);
     const host = useRef<HTMLDivElement>(null);
     const pet = useRef<ReturnType<typeof createPet>>(null);
@@ -29,7 +29,8 @@ export function usePomi({ state, stage, look, label, celebrateKey, size, gesture
         });
         import('../lib/pomi/pomi.js').then(({ createPet }) => {
             if (cancelled || !host.current) return;
-            pet.current = createPet(host.current, { size, appearance: JSON.parse(latest.current) });
+            pet.current = createPet(host.current, { size, onBusyChange, appearance: JSON.parse(latest.current) });
+            onBusyChange?.(false);
             observer.observe(wrapper.current!);
             setReady(true);
         });
@@ -39,7 +40,7 @@ export function usePomi({ state, stage, look, label, celebrateKey, size, gesture
             pet.current?.destroy();
             pet.current = null;
         };
-    }, [size]);
+    }, [size, onBusyChange]);
 
     useEffect(() => {
         pet.current?.customize(JSON.parse(appearance), { feedback: true });
@@ -49,11 +50,7 @@ export function usePomi({ state, stage, look, label, celebrateKey, size, gesture
         pet.current?.setMuted(!sound);
     }, [sound, ready]);
 
-    useEffect(() => {
-        pet.current?.setState(state);
-    }, [state, ready]);
-
-    // depois do setState, que interromperia o gesto
+    // Claim the gesture before a simultaneous meter update can trigger a stretch.
     useEffect(() => {
         if (gesture) pet.current?.[gesture.name]();
     }, [gesture]);
@@ -62,6 +59,10 @@ export function usePomi({ state, stage, look, label, celebrateKey, size, gesture
         if (celebrateKey > celebrated.current) pet.current?.celebrate();
         celebrated.current = celebrateKey;
     }, [celebrateKey]);
+
+    useEffect(() => {
+        pet.current?.setState(state);
+    }, [state, ready]);
 
     useEffect(() => {
         host.current?.querySelector('button')?.setAttribute('aria-label', label);

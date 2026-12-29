@@ -53,6 +53,7 @@ export function useTamagotchi() {
             ? NEEDS.map((need) => ({
                 ...need,
                 value: meter(care[need.key], now),
+                minutesLeft: Math.max(0, Math.ceil((Date.parse(care[need.key]) + need.cooldown - now) / 60_000)),
                 ready: now - Date.parse(care[need.key]) >= need.cooldown,
                 act: () => {
                     const at = new Date().toISOString();

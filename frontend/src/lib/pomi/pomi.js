@@ -39,6 +39,7 @@ export function createPet(
     audioContext,
     muted = false,
     backdropHost = null,
+    onBusyChange,
     idleMs = 60000,
     napMs = 8000,
     size = 620,
@@ -80,19 +81,46 @@ export function createPet(
     asleep = false;
   const reduced = () =>
     globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  function wondering() {
-    wake();
-    joy = love = 0;
-    curiousAt = last;
+  // A single clock owns manual gestures. Ignore extra input rather than queueing it.
+  const durations = { read: 12000, wondering: 4710, pat: 1900, celebrate: 3000 };
+  const recovery = 750;
+  let gesture = "", actionStart = 0, busyUntil = 0, releaseTimer;
+  function release() {
+    clearTimeout(releaseTimer);
+    busyUntil = 0;
+    pet.disabled = false;
+    onBusyChange?.(false);
   }
-  let gesture = "",
-    actionStart = 0;
   function action(name) {
+    const start = now();
+    if (still || stop || start < busyUntil) return false;
     wake();
-    joy = love = 0;
-    gesture = name;
-    actionStart = last;
+    hadBook = false;
+    puffOut = -Infinity;
+    love = joy = 0;
+    actionStart = start;
+    busyUntil = start + (durations[name] ?? 3250) + recovery;
+    // Schedule a fresh routine only after the full animation and recovery.
+    last = busyUntil;
+    pet.disabled = true;
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(release, busyUntil - start);
+    onBusyChange?.(true);
+    if (name === "pat") {
+      patStart = start;
+      love = start + durations.pat;
+      sound.play("pat");
+    } else if (name === "celebrate") {
+      joy = start + durations.celebrate;
+      sound.play("celebrate");
+    } else if (name === "wondering") {
+      curiousAt = start;
+    } else gesture = name;
+    return true;
   }
+  const wondering = () => action("wondering");
+  const pat = () => action("pat");
+  const celebrate = () => action("celebrate");
   // Build the routine once after each interaction, never once per frame.
   let routine = null,
     activeMotion = false;
@@ -100,6 +128,10 @@ export function createPet(
     const canNap = state === "idle" || state === "longBreak";
     const deadline = canNap ? (state === "idle" ? idleMs : napMs) : Infinity;
     const slots = [];
+    if (state === "hungry" || state === "bored") {
+      const kind = Math.random() < 0.5 ? "look" : "yawn";
+      return [{ kind, start: 3500, duration: kind === "look" ? 4710 : 3250 }];
+    }
     if (!canNap && state !== "focus" && state !== "shortBreak") return slots;
     if (state === "idle") {
       const favorite = ["surprise", "shy", "stretch", "sneeze", "magic", "zen"][opts.stage];
@@ -136,36 +168,18 @@ export function createPet(
     curiousAt = -Infinity;
     last = now();
   }
-  function pat() {
-    wake();
-    joy = 0;
-    if (last >= love) {patStart=last; sound.play("pat");}
-    love = last + 1900;
-  }
-  function celebrate() {
-    wake();
-    love = 0;
-    sound.play("celebrate");
-    joy = last + 3000;
-  }
   function setState(s) {
-    if (s === "wondering") {
-      wondering();
-      return;
-    }
-    tilt = pressure = 0;
+    if (s === "wondering") return wondering();
     const rising = asleep && s !== "sleep";
-    const changed = state !== s;
     state = s;
-    // A meter refresh can arrive one frame after feeding or playing.
-    if (changed && !still && now()-actionStart < 3250 &&
-        ["idle","hungry","bored","sad"].includes(s) && (gesture==="eat" || gesture==="play")) {
+    // Let the running animation finish even if a care meter changes mid-frame.
+    if (now() < busyUntil) {
       routine = null;
       return;
     }
-    love = joy = 0;
+    tilt = pressure = love = joy = 0;
     wake();
-    if (rising && !reduced()) action("stretch");
+    if (rising && !reduced() && !["hungry","bored","sad"].includes(s)) action("stretch");
   }
   if (!still) {
     pet.onpointerdown = sound.unlock;
@@ -1661,18 +1675,18 @@ export function createPet(
       patting = now() < love;
     const elapsed = now() - last;
     let auto;
-    if (!still && !reduced() && !cheer && !patting && opts.expression !== 4) {
+    if (elapsed >= 0 && !still && !reduced() && !cheer && !patting && opts.expression !== 4) {
       if (!routine) routine = plan();
       auto = routine.find(
         (a) => elapsed >= a.start && elapsed < a.start + a.duration,
       );
-      if ((state === "focus" || state === "shortBreak") && elapsed > 75000) {
+      if (["focus","shortBreak","hungry","bored"].includes(state) && elapsed > 75000) {
         last = now();
         routine = null;
       }
     }
     const age = (now() - actionStart) / 1000;
-    if (age > (gesture === "read" ? 12 : 3.25)) gesture = "";
+    if (age >= (durations[gesture] ?? 3250) / 1000) gesture = "";
     const fx =
       gesture === "eat" || gesture === "play"
         ? carePose(gesture, age, opts.stage < 3, reduced()) : null;
@@ -1709,6 +1723,7 @@ export function createPet(
       curiosity < 0 &&
       !cheer &&
       !patting &&
+      now() >= busyUntil &&
       (state === "sleep" ||
         (state === "idle" && now() - last > idleMs) ||
         (state === "longBreak" && now() - last > napMs));
@@ -2116,6 +2131,7 @@ export function createPet(
   }
   function destroy() {
     stop = true;
+    clearTimeout(releaseTimer);
     sound.destroy();
     cancelAnimationFrame(frame);
     clear();
@@ -2130,11 +2146,9 @@ export function createPet(
   if (!still) frame = requestAnimationFrame(animate);
   return {
     react(name) {
-      setState("idle");
-      if (name==="pat") pat();
-      else if (name==="celebrate") celebrate();
-      else if (name==="wondering") wondering();
-      else action(name);
+      if (now() < busyUntil) return false;
+      state = "idle";
+      return action(name);
     },
     yawn: () => action("yawn"),
     read: () => action("read"),

@@ -25,7 +25,7 @@ export function carePose(name, t, plant, calm) {
         height = 3.15 * (time - from) * (to - time);
       impact += pulse(time, to, 0.049) * (1.24 - i * 0.24);
     }
-    const x = calm ? 0 : -1.51 + 3.02 * ease(t / 2.62);
+    const x = calm ? 0 : (plant ? 1.15 : 1.51) * (2 * ease(t / 2.62) - 1);
     const size = 0.88 * ease(t / 0.22) * ease((2.67 - t) / 0.31);
     const follow = calm ? 0 : start * ease((2.63 - t) / 0.46);
     return {

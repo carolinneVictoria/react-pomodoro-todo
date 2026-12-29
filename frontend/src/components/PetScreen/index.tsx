@@ -14,7 +14,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 export const PetScreen = () => {
     const {
-        care, gesture, takeCare, name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
+        care, gesture, busy, onBusyChange, takeCare, name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
         tab, openLook, openStages, close, photo, generating, takePhoto, closePhoto, share,
     } = usePetScreen();
     // no desktop o painel divide a tela com o bichinho; no celular abre em tela cheia
@@ -43,58 +43,67 @@ export const PetScreen = () => {
         <>
         <div className={pet.layout} data-split={wide || undefined}>
         <div className={pet.main}>
-        <div className={`${styles.form} ${pet.screen} ${pet.hero}`}>
+        <div className={`${pet.screen} ${pet.hero}`}>
             {care.away ? (
                 <div className={pet.world} style={worldStyle(shownLook.scene, "tall")}>
                     <p className={pet.away}>{care.awayMessage}</p>
                 </div>
             ) : (
                 <>
+                    <div className={pet.world} style={worldStyle(shownLook.scene, "tall")}>
                     <button type="button" className={pet.share} onClick={takePhoto} disabled={generating} aria-label="Gerar foto para compartilhar">
                         <IconShare />
                     </button>
-                    <div className={pet.world} style={worldStyle(shownLook.scene, "tall")}>
                         {care.speech && <Narrator text={care.speech} className={pet.speech} />}
                         <Pomi
-                            className={pet.portrait}
+                            className={stage < 3 ? `${pet.portrait} ${pet.potted}` : pet.portrait}
                             size={900}
                             stage={stage}
                             look={shownLook}
                             state={care.mood}
                             gesture={gesture}
+                            onBusyChange={onBusyChange}
                             label={`Fazer carinho em ${name}`}
                         />
                     </div>
                 </>
             )}
-            <h2 className={pet.name}>{name}</h2>
-            <p className={styles.hint}>{summary}</p>
-
-            <div>
-                <div className={pet.bar} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+            <div className={pet.profile}>
+                <h2 className={pet.name}>{name}</h2>
+                <p className={pet.summary}>{summary}</p>
+                <div className={pet.bar} role="progressbar" aria-label="Evolução" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                     <div style={{ width: `${pct}%` }} />
                 </div>
-                <small className={pet.small}>
-                    {nextMessage}
-                </small>
+                <small className={pet.small}>{nextMessage}</small>
             </div>
         </div>
 
         {care.enabled && !care.away && (
-            <div className={pet.care}>
-                {care.needs.map((need) => (
-                    <div key={need.key}>
-                        <small className={pet.small}>{need.label}</small>
-                        <div className={pet.bar} role="meter" aria-label={need.label} aria-valuenow={need.value} aria-valuemin={0} aria-valuemax={100}>
-                            <div style={{ width: `${need.value}%` }} />
+            <div className={pet.care} aria-busy={busy}>
+                {care.needs.map((need) => {
+                    const water = stage < 3 && need.gesture === "eat";
+                    const label = need.gesture === "play" ? "Diversão" : water ? "Hidratação" : "Saciedade";
+                    const action = water ? "Regar" : need.action;
+                    const minutes = need.minutesLeft;
+                    const wait = minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, "0")}`;
+                    return (
+                        <div key={need.key} className={pet.need} data-kind={need.gesture}>
+                            <div className={pet.caption}>{label}<span>{need.value}%</span></div>
+                            <div className={pet.bar} role="meter" aria-label={label} aria-valuenow={need.value} aria-valuemin={0} aria-valuemax={100}>
+                                <div style={{ width: `${need.value}%` }} />
+                            </div>
+                            <button type="button" onClick={() => takeCare(need)} disabled={busy || !need.ready}
+                                aria-label={need.ready ? action : `${action} em ${wait}`}>
+                                <PomyoIcon name={need.ready ? (water ? "water" : need.gesture === "eat" ? "cookie" : "ball") : "timer"} />
+                                {need.ready ? action : `Em ${wait}`}
+                            </button>
                         </div>
-                        <button type="button" onClick={() => takeCare(need)} disabled={!need.ready}>{stage < 3 && need.gesture === "eat" ? "Regar" : need.action}</button>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         )}
 
-        <div className={`${styles.form} ${pet.screen} ${pet.actions}`}>
+        <div className={`${pet.screen} ${pet.actions}`}>
             <button type="button" aria-haspopup="dialog" aria-current={side ? side === "look" : undefined} onClick={openLook}><PomyoIcon name="palette" /> Personalizar</button>
             <button type="button" aria-haspopup="dialog" aria-current={side ? side === "stages" : undefined} onClick={openStages}><PomyoIcon name="pet" /> Estágios</button>
         </div>

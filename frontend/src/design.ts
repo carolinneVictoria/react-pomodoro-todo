@@ -18,6 +18,12 @@ let stage = 5;
 const pet = createPet(get("pet"), {
   appearance: toAppearance(stage, look),
   muted: true,
+  onBusyChange(busy) {
+    document.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+      "#actions button,#again,#auto,#eat,#play,#fed,#fun"
+    ).forEach(control => control.disabled = busy);
+    if (!busy) sync();
+  },
 });
 const actions = {
   celebrate: "Comemorar",
@@ -43,7 +49,7 @@ const persistent: PomiState[] = ["sleep", "hungry", "bored", "sad", "idle"];
 const fed = get("fed") as HTMLInputElement;
 const fun = get("fun") as HTMLInputElement;
 let last = "celebrate";
-let timer = 0;
+
 function highlight(id: string) {
   document
     .querySelectorAll<HTMLButtonElement>("#actions button,#auto,#eat,#play")
@@ -52,22 +58,10 @@ function highlight(id: string) {
     });
 }
 function run(id: string) {
-  clearTimeout(timer);
   highlight(id);
   if (id !== "idle") last = id;
   if (persistent.includes(id as PomiState)) pet.setState(id as PomiState);
-  else {
-    pet.react(id);
-    timer = window.setTimeout(
-      () => sync(),
-      (
-        { read: 12000, wondering: 4710, celebrate: 3000, pat: 1900 } as Record<
-          string,
-          number
-        >
-      )[id] ?? 3260,
-    );
-  }
+  else pet.react(id);
 }
 function sync() {
   get("fedText").textContent = fed.value + "%";
@@ -137,19 +131,19 @@ for (const key of Object.keys(labels) as LookCategory[]) {
     look[key],
     (v) => {
       Object.assign(look, { [key]: v });
-      if (key === "expression") run("idle");
+      if (key === "expression" && !(get("auto") as HTMLButtonElement).disabled) run("idle");
     },
   );
 }
 fed.oninput = fun.oninput = sync;
 get("eat").onclick = () => {
   fed.value = "100";
-  sync();
+  get("fedText").textContent = "100%";
   run("eat");
 };
 get("play").onclick = () => {
   fun.value = "100";
-  sync();
+  get("funText").textContent = "100%";
   run("play");
 };
 get("again").onclick = () => run(last);

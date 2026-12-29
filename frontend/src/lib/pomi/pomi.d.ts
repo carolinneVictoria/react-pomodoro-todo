@@ -7,12 +7,12 @@ export type PomiAppearance = { environment?: string; head: number; face: number;
 
 export function createPet(
     host: HTMLElement,
-    options?: { muted?: boolean; still?: boolean; size?: number; appearance?: Partial<PomiAppearance> },
+    options?: { onBusyChange?: (busy: boolean) => void; muted?: boolean; still?: boolean; size?: number; appearance?: Partial<PomiAppearance> },
 ): {
     setState(state: PomiState): void;
     customize(data: Partial<PomiAppearance>, options?: { feedback?: boolean }): void;
     setMuted(muted: boolean): void;
-    react(name: string): void;
+    react(name: string): boolean;
     pat(): void;
     eat(): void;
     play(): void;

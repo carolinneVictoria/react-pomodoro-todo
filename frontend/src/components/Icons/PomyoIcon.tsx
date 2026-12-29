@@ -1,5 +1,25 @@
 // Desenhos compartilhados por navegação, filtros, menus e avisos.
 const art = {
+  water: (
+    <>
+      <path d="M12 2C9 7 4.8 11 4.8 15a7.2 7.2 0 0 0 14.4 0C19.2 11 15 7 12 2Z" fill="#81d9ed" />
+      <path d="M8 15q0 2 2 3" stroke="#fff" />
+    </>
+  ),
+  cookie: (
+    <>
+      <path d="M21 12a9.3 9.3 0 1 1-9-9q0 4 4 4 0 5 5 5Z" fill="#ffc678" />
+      <path d="M8 9h.5m2 6h.5m4 1h.5M6 14h.5" strokeWidth="2.6" />
+    </>
+  ),
+  ball: (
+    <>
+      <circle cx="12" cy="12" r="9.5" fill="#ff8b75"/>
+      <path d="M3 10Q12 13 18 5q-5-4-10-1Q5 6 3 10Z" fill="#ffda7d" />
+      <path d="M12 21Q9 14 18 5q5 5 2 12-3 4-8 4Z" fill="#81d9ed" />
+      <circle cx="12" cy="10" r="2.5" fill="#fff7db" />
+    </>
+  ),
   tomato: (
     <>
       <ellipse cx="12" cy="14" rx="10" ry="8.5" fill="#fa6657" />

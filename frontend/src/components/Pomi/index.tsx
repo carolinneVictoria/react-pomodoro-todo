@@ -11,11 +11,12 @@ type PomiProps = {
     celebrateKey?: number; // comemora quando o valor aumenta
     className?: string;
     onPet?: () => void;
+    onBusyChange?: (busy: boolean) => void;
     gesture?: PomiGesture | null;
 };
 
-export const Pomi = ({ state = 'idle', stage, look, label, celebrateKey = 0, size, className, onPet, gesture }: PomiProps) => {
-    const { wrapper, host } = usePomi({ state, stage, look, label, celebrateKey, size, gesture });
+export const Pomi = ({ state = 'idle', stage, look, label, celebrateKey = 0, size, className, onPet, gesture, onBusyChange }: PomiProps) => {
+    const { wrapper, host } = usePomi({ state, stage, look, label, celebrateKey, size, gesture, onBusyChange });
 
     // a altura mínima reserva o espaço enquanto o motor carrega
     return (
