@@ -1,3 +1,4 @@
+import { formatCareWait } from "../../hooks/useTamagotchi";
 import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "./homescreen.module.css";
 import card from "../Card/card.module.css";
@@ -13,7 +14,7 @@ import { useHomeScreen } from "../../hooks/useHomeScreen";
 const MODES: PomodoroMode[] = ["pomodoro", "short", "long"];
 
 export const HomeScreen = ({ active }: { active: boolean }) => {
-    const { timer, look, scene, focusTodo, dialog, changeMode, reset, startLabel, petState, petStage, petLabel, onPet, petAway, awayMessage, speech } = useHomeScreen();
+    const { care, gesture, busy, takeCare, onBusyChange, timer, look, scene, focusTodo, dialog, changeMode, reset, startLabel, petState, petStage, petLabel, onPet, petAway, awayMessage, speech } = useHomeScreen();
 
     return (
         <div className={styles.home} hidden={!active}>
@@ -36,10 +37,40 @@ export const HomeScreen = ({ active }: { active: boolean }) => {
                         celebrateKey={timer.totalPomodoros}
                         label={petLabel}
                         onPet={onPet}
+                        gesture={gesture}
+                        onBusyChange={onBusyChange}
                     />
                 )}
             </div>
 
+            <div className={styles.controls}>
+            {care.enabled && !petAway && (
+                <section className={styles.care} aria-label="Cuidados do Pomyo" aria-busy={busy}>
+                    {care.needs.map(need => {
+                        const play = need.gesture === "play";
+                        const water = !play && petStage < 3;
+                        const action = water ? "Regar" : need.action;
+                        const status = play ? "Diversão" : water ? "Hidratação" : "Saciedade";
+                        const wait = formatCareWait(need.minutesLeft);
+                        return (
+                            <div key={need.key} className={styles.need} data-kind={need.gesture}>
+                                <button type="button" disabled={busy || !need.ready} onClick={() => takeCare(need)}
+                                    aria-label={need.ready ? action : `${action} em ${wait}`}>
+                                    <PomyoIcon name={!need.ready ? "timer" : play ? "ball" : water ? "water" : "cookie"} />
+                                    {need.ready ? action : `Em ${wait}`}
+                                </button>
+                                <div className={styles.status} title={status}>
+                                    <meter min={0} max={100} value={need.value} aria-label={status} />
+                                    <span>{need.value}%</span>
+                                </div>
+                            </div>
+                        );
+                    })}
+                    <button className={styles.pat} type="button" disabled={busy} onClick={() => { if (takeCare("pat")) onPet(); }}>
+                        <PomyoIcon name="heart" /> Carinho
+                    </button>
+                </section>
+            )}
             <section className={styles.panel} aria-label="Cronômetro">
                 <div className={styles.modes} role="tablist" aria-label="Modo do cronômetro">
                     {MODES.map((key) => (
@@ -75,6 +106,8 @@ export const HomeScreen = ({ active }: { active: boolean }) => {
                     <span>{timer.cycle} de {timer.cyclesUntilLong} focos</span>
                 </div>
             </section>
+
+            </div>
 
             <HomeTasks />
 

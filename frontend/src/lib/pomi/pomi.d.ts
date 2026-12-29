@@ -1,7 +1,7 @@
 export type PomiState = 'idle' | 'focus' | 'shortBreak' | 'longBreak' | 'sleep' | 'sad' | 'hungry' | 'bored';
 
 // gesto de cuidado; key muda a cada clique
-export type PomiGesture = { name: 'eat' | 'play'; key: number };
+export type PomiGesture = { name: 'eat' | 'play' | 'pat'; key: number };
 
 export type PomiAppearance = { environment?: string; head: number; face: number; color: number; expression: number; scene: number; stage: number };
 

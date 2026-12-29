@@ -4,7 +4,7 @@ import { useTodo } from "./useTodo";
 import { useSettings } from "./useSettings";
 import { usePetLook } from "./usePetLook";
 import { useDiscardGuard } from "./useDiscardGuard";
-import { useTamagotchi } from "./useTamagotchi";
+import { usePetActions } from "./usePetActions";
 import { hapticTap } from "../lib/native";
 import { petDisplayName, stageIndex } from "../lib/pet";
 
@@ -16,7 +16,8 @@ export function useHomeScreen() {
     const { todos } = useTodo();
     const { petName, vibration } = useSettings();
     const { look } = usePetLook();
-    const care = useTamagotchi();
+    const actions = usePetActions();
+    const { care } = actions;
     const focusTodo = todos.find((t) => t.id === timer.activeTodoId);
     const started = timer.secondsLeft < timer.totalSeconds;
     // sem cenário escolhido, a tela de início usa o jardim
@@ -27,6 +28,7 @@ export function useHomeScreen() {
     };
 
     return {
+        ...actions,
         timer,
         look,
         scene,

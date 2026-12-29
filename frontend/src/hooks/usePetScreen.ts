@@ -1,26 +1,18 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { createPetCard, sharePetCard } from "../lib/sharePet";
 import { isUnlocked, withItem, type LookItem } from "../lib/petLook";
 import { STAGES, petDisplayName, petProgress } from "../lib/pet";
 import { usePetLook } from "./usePetLook";
 import { useSettings } from "./useSettings";
-import { useTamagotchi } from "./useTamagotchi";
+import { usePetActions } from "./usePetActions";
 import { useTimer } from "./useTimer";
-import type { PomiGesture } from "../lib/pomi/pomi.js";
 
 export function usePetScreen() {
     const { petName } = useSettings();
     const { totalPomodoros } = useTimer();
     const progress = petProgress(totalPomodoros);
     const { stage } = progress;
-    const care = useTamagotchi();
-    const [gesture, setGesture] = useState<PomiGesture | null>(null);
-    const locked = useRef(true);
-    const [busy, setBusy] = useState(true);
-    const onBusyChange = useCallback((value: boolean) => {
-        locked.current = value;
-        setBusy(value);
-    }, []);
+    const actions = usePetActions();
     const name = petDisplayName(petName);
 
     const { look, saved: savedLook, context, apply } = usePetLook();
@@ -66,14 +58,7 @@ export function usePetScreen() {
     const plural = remaining === 1 ? "pomodoro" : "pomodoros";
 
     return {
-        care,
-        gesture, busy, onBusyChange,
-        takeCare: (need: (typeof care.needs)[number]) => {
-            if (locked.current || !need.ready) return;
-            onBusyChange(true);
-            need.act();
-            setGesture({ name: need.gesture, key: Date.now() });
-        },
+        ...actions,
         name,
         stage,
         pct: progress.pct,

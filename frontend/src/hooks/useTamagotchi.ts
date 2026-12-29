@@ -7,6 +7,10 @@ import { useTimer } from "./useTimer";
 
 const REFRESH_MS = 60_000;
 
+export function formatCareWait(minutes: number) {
+    return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, "0")}`;
+}
+
 export function useTamagotchi() {
     const { tamagotchi: care, petName, update } = useSettings();
     const { totalPomodoros } = useTimer();

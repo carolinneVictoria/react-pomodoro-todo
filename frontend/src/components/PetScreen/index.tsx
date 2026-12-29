@@ -1,3 +1,4 @@
+import { formatCareWait } from "../../hooks/useTamagotchi";
 import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "../Settings/settings.module.css";
 import pet from "./petscreen.module.css";
@@ -84,8 +85,7 @@ export const PetScreen = () => {
                     const water = stage < 3 && need.gesture === "eat";
                     const label = need.gesture === "play" ? "Diversão" : water ? "Hidratação" : "Saciedade";
                     const action = water ? "Regar" : need.action;
-                    const minutes = need.minutesLeft;
-                    const wait = minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, "0")}`;
+                    const wait = formatCareWait(need.minutesLeft);
                     return (
                         <div key={need.key} className={pet.need} data-kind={need.gesture}>
                             <div className={pet.caption}>{label}<span>{need.value}%</span></div>

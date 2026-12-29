@@ -1,5 +1,11 @@
 // Desenhos compartilhados por navegação, filtros, menus e avisos.
 const art = {
+  heart: (
+    <>
+      <path d="M12 21C8 18 2 14 2 8.8 2 3.4 8 1 12 6c4-5 10-2.6 10 2.8 0 5.2-6 9.2-10 12.2Z" fill="#ff7992" />
+      <path d="M6 9q0-2 2-2" stroke="#fff" />
+    </>
+  ),
   water: (
     <>
       <path d="M12 2C9 7 4.8 11 4.8 15a7.2 7.2 0 0 0 14.4 0C19.2 11 15 7 12 2Z" fill="#81d9ed" />
