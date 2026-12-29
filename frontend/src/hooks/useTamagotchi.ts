@@ -3,6 +3,7 @@ import { sessionRepository, type FocusSession } from "../data";
 import { petDisplayName } from "../lib/pet";
 import { affection, NEEDS, RETURN_POMODOROS, petMood, meter, narration, ranAwayAt, returnProgress } from "../lib/tamagotchi";
 import { useSettings } from "./useSettings";
+import { useSync } from "./useSync";
 import { useTimer } from "./useTimer";
 
 const REFRESH_MS = 60_000;
@@ -14,8 +15,9 @@ export function formatCareWait(minutes: number) {
 export function useTamagotchi() {
     const { tamagotchi: care, petName, update } = useSettings();
     const { totalPomodoros } = useTimer();
+    const { fresh, lastSyncAt } = useSync();
     // null até carregar: sem o histórico não dá para saber se fugiu
-    const [data, setData] = useState<{ sessions: FocusSession[]; now: number } | null>(null);
+    const [data, setData] = useState<{ sessions: FocusSession[]; now: number; syncedAt: string | null } | null>(null);
     const enabled = care !== null;
 
     useEffect(() => {
@@ -23,7 +25,7 @@ export function useTamagotchi() {
         let alive = true;
         const refresh = () => {
             void sessionRepository.list().then((sessions) => {
-                if (alive) setData({ sessions, now: Date.now() });
+                if (alive) setData({ sessions, now: Date.now(), syncedAt: lastSyncAt });
             });
         };
         refresh();
@@ -34,7 +36,7 @@ export function useTamagotchi() {
             clearInterval(id);
             document.removeEventListener("visibilitychange", refresh);
         };
-    }, [enabled, totalPomodoros]);
+    }, [enabled, totalPomodoros, lastSyncAt]);
 
     // o relógio da leitura pode ser anterior ao último cuidado
     const now = data ? Math.max(data.now, care ? Date.parse(care.pattedAt ?? care.since) : 0, care ? Date.parse(care.fedAt) : 0, care ? Date.parse(care.playedAt) : 0) : 0;
@@ -45,6 +47,8 @@ export function useTamagotchi() {
     const petState = mood === "happy" ? "idle" : mood;
     return {
         enabled,
+        // só grave fuga ou retorno com as sessões já mescladas com a nuvem
+        reliable: fresh && data?.syncedAt === lastSyncAt,
         care,
         awayAt,
         returned: back >= RETURN_POMODOROS,
