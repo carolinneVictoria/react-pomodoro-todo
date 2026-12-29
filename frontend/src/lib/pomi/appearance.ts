@@ -21,6 +21,15 @@ export const toAppearance = (stage: number, look: PetLook = DEFAULT_LOOK) => ({
     scene: 0,
 });
 
+// Center the crop on the floor line, so it stays at the same relative
+// height when cover trims the sky and foreground on wider screens.
+const horizon: Record<PetLook['scene'], number> = {
+    none: 50, garden: 42, living: 42, bedroom: 40, beach: 41, winter: 43,
+    night: 40, woods: 32, candy: 31, rain: 38, cosmos: 32,
+};
+
+export const worldPosition = (scene: PetLook['scene']) => `center ${horizon[scene]}%`;
+
 export const worldUrl = (scene: PetLook['scene'], shape: 'tall' | 'wide' = 'wide') => {
     const id = ORDER.scene.indexOf(scene);
     if (id >= 7) shape = "wide";
@@ -29,6 +38,5 @@ export const worldUrl = (scene: PetLook['scene'], shape: 'tall' | 'wide' = 'wide
 
 export const worldStyle = (scene: PetLook['scene'], shape: 'tall' | 'wide' = 'wide') => {
     const url = worldUrl(scene, shape);
-    const position = ORDER.scene.indexOf(scene) >= 7 ? '9%' : shape === 'tall' ? '45%' : 'center';
-    return url ? { background: `url("${url}") center ${position} / cover` } : undefined;
+    return url ? { background: `url("${url}") ${worldPosition(scene)} / cover no-repeat` } : undefined;
 };

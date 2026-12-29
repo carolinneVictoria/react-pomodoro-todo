@@ -4,7 +4,7 @@ import styles from "./homescreen.module.css";
 import card from "../Card/card.module.css";
 import { Pomi } from "../Pomi";
 import { Narrator } from "../Narrator";
-import { worldUrl } from "../../lib/pomi/appearance";
+import { worldPosition, worldUrl } from "../../lib/pomi/appearance";
 import { ConfirmDiscard } from "../ConfirmDiscard";
 import { HomeTasks } from "../HomeTasks";
 import { IconPause, IconPlay, IconReset } from "../Icons";
@@ -20,7 +20,7 @@ export const HomeScreen = ({ active }: { active: boolean }) => {
         <div className={styles.home} hidden={!active}>
             <picture className={styles.background}>
                 <source media="(orientation: portrait)" srcSet={worldUrl(scene, "tall")!} />
-                <img src={worldUrl(scene)!} alt="" />
+                <img src={worldUrl(scene)!} alt="" style={{ objectPosition: worldPosition(scene) }} />
             </picture>
 
             <div className={styles.stage}>
