@@ -87,31 +87,7 @@
     box-shadow: var(--relief);
 }
 
-/* modo tamagotchi */
-.care { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.need {
-    --meter: var(--leaf);
-    display: grid; gap: 7px; padding: 10px 9px 12px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--meter) 6%, var(--color-bg-card));
-    box-shadow: inset 0 1px var(--shine);
-}
-.need[data-kind="play"] { --meter: #e8953e; }
-.caption {
-    display: flex; justify-content: space-between; align-items: center; gap: 3px;
-    color: var(--color-title); font-size: clamp(.72rem, 3.3vw, .86rem); font-weight: 850;
-}
-.caption span { font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
-.need button {
-    min-height: 41px; font-weight: 850; font-size: .9rem; padding: 4px;
-    display: flex; justify-content: center; align-items: center; gap: 6px;
-    color: var(--color-title); background: var(--cream-face);
-    border: 1px solid var(--color-border); border-radius: calc(var(--radius-md) - 7px);
-    box-shadow: var(--relief); cursor: pointer;
-}
-.need button:disabled { color: var(--color-text-muted); background: var(--color-bg-soft); box-shadow: var(--well); cursor: default; }
-.care[aria-busy="true"] button { opacity: .72; }
+
 /* Reservar a mesma largura dos dois lados para centralizar o balão no cenário. */
 .speech { position: absolute; z-index: 1; top: 8px; inset-inline: 58px; margin: 0 auto; max-width: 320px; pointer-events: none; padding: 7px 9px; text-align: center; font-size: .78rem; line-height: 1.23; font-weight: 750; color: var(--color-title); background: var(--cream-face); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--relief); }
 .speech::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--color-border); }
@@ -162,12 +138,9 @@ dialog.sheet { width: min(520px, calc(100vw - 32px)); }
 
 @media (max-height: 750px) {
     .hero.screen, .main { gap: 8px; }
-    .need { padding-block: 7px 10px; gap: 5px; }
     .summary { margin-bottom: 5px; }
     .speech { font-size: .71rem; padding-block: 5px; }
 }
 @media (max-width: 355px) {
-    .need { padding-inline: 6px; }
-    .caption { font-size: .68rem; }
     .actions.screen button { font-size: .74rem; gap: 4px; }
 }

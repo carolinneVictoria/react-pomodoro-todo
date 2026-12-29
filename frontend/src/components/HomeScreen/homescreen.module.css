@@ -180,84 +180,19 @@
     flex: none;
     width: min(100%, 468px);
     display: grid;
-    gap: 13px;
+    gap: 17px;
     justify-items: center;
 }
 .controls .panel { width: 100%; max-width: none; }
-.care {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr .81fr 1fr;
-    gap: 9px;
-    color: var(--color-title);
-}
-.need, .pat {
-    position: relative;
-    min-width: 0;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--cream-face);
-    box-shadow: var(--relief);
-}
-.need { --level: var(--leaf); }
-.need[data-kind="play"] { --level: #e8953e; }
-.care button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    font-weight: 900;
-    color: inherit;
-    cursor: pointer;
-    font-size: clamp(.77rem, 3.5vw, .92rem);
-    white-space: nowrap;
-}
-.need button {
-    width: 100%;
-    min-height: 60px;
-    padding: 7px 2px 24px;
-    border-radius: inherit;
-    background: transparent;
-}
-.care .pat { grid-column: 2; grid-row: 1; flex-direction: column; gap: 2px; }
-.pat svg { width: 23px; height: 23px; }
-.need button:disabled, .pat:disabled { cursor: default; color: var(--color-text-muted); }
-.care[aria-busy="true"] button svg { opacity: .6; }
-.status {
-    position: absolute;
-    inset: auto 10px 7px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    pointer-events: none;
-    font-size: .71rem;
-    font-weight: 850;
-    font-variant-numeric: tabular-nums;
-}
-.status meter {
-    appearance: none;
-    flex: 1;
-    width: 0;
-    height: 8px;
-    border: 0;
-    border-radius: 99px;
-    overflow: hidden;
-    background: var(--color-border);
-    box-shadow: var(--well);
-}
-.status meter::-webkit-meter-bar { border: 0; background: transparent; height: 100%; }
-.status meter::-webkit-meter-optimum-value { background: var(--level); border-radius: 99px; }
-.status meter::-moz-meter-bar { background: var(--level); border-radius: 99px; }
 @media (max-width: 768px) {
     .controls { max-width: 420px; }
-    .home:has(.care) { gap: 6px; }
-    .home:has(.care) .pet { margin-bottom: 0; }
-    .care { gap: 7px; }
+    .home:has([data-care]) { gap: 6px; }
+    .home:has([data-care]) .pet { margin-bottom: 0; }
 }
 @media (max-height: 740px) {
-    .controls:has(.care) .panel { padding: 10px 12px 14px; gap: 9px; }
-    .controls:has(.care) .modes button { min-height: 38px; }
-    .home:has(.care) .speech { font-size: .73rem; line-height: 1.2; padding: 5px 10px; }
+    .controls:has([data-care]) .panel { padding: 10px 12px 14px; gap: 9px; }
+    .controls:has([data-care]) .modes button { min-height: 38px; }
+    .home:has([data-care]) .speech { font-size: .73rem; line-height: 1.2; padding: 5px 10px; }
 }
 
 .controls { grid-template-columns: minmax(0, 1fr); }
@@ -274,23 +209,13 @@
     white-space: nowrap;
 }
 .panel .task svg { flex: none; }
-.need button svg { flex: none; width: 18px; height: 18px; }
-@media (prefers-reduced-motion: no-preference) {
-    .status meter::-webkit-meter-optimum-value { transition: width .45s ease-out; }
-    .status meter::-moz-meter-bar { transition: width .45s ease-out; }
-    .need[data-filled="true"] .status span { animation: fill .55s ease-out; }
-}
-@keyframes fill { 45% { transform: scale(1.13); color: var(--level); } }
 @media (max-width: 360px) {
-    .care button { gap: 3px; font-size: .75rem; }
-    .need button svg { width: 15px; height: 15px; }
-    .status { inset-inline: 7px; }
     .cycle { gap: 3px; padding-inline: 8px; }
 }
 @media (max-height: 700px) and (max-width: 768px) {
-    .home:has(.care) { padding-bottom: 12px; }
-    .controls:has(.care) { gap: 10px; }
-    .controls:has(.care) .panel { gap: 7px; padding: 9px 10px 11px; }
-    .home:has(.care) .pet { width: min(108cqw, 158cqh); }
-    .home:has(.care) .stage:has(.speech) { padding-top: 28px; }
+    .home:has([data-care]) { padding-bottom: 12px; }
+    .controls:has([data-care]) { gap: 13px; }
+    .controls:has([data-care]) .panel { gap: 7px; padding: 9px 10px 11px; }
+    .home:has([data-care]) .pet { width: min(108cqw, 158cqh); }
+    .home:has([data-care]) .stage:has(.speech) { padding-top: 28px; }
 }

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { createPet } from "../lib/pomi/pomi.js";
 import { useTamagotchi } from "./useTamagotchi";
 import { useTimer } from "./useTimer";
@@ -14,6 +14,10 @@ export function usePetController() {
     const [busy, setBusy] = useState(false);
     const [visible, setVisible] = useState(false);
     const celebrated = useRef(0);
+    const pat = useRef<(() => void) | undefined>(undefined);
+    useLayoutEffect(() => {
+        pat.current = care.away ? undefined : care.needs.find(need => need.gesture === "pat")?.act;
+    }, [care]);
 
     useEffect(() => {
         let cancelled = false;
@@ -21,7 +25,7 @@ export function usePetController() {
         import("../lib/pomi/pomi.js").then(({ createPet }) => {
             if (cancelled) return;
             host.hidden = true;
-            instance = createPet(host, { size: 900, muted: true, onBusyChange: setBusy });
+            instance = createPet(host, { size: 900, muted: true, onPat: () => pat.current?.(), onBusyChange: setBusy });
             setEngine(instance);
         });
         return () => {
@@ -30,6 +34,7 @@ export function usePetController() {
         };
     }, [host]);
 
+    useEffect(() => { engine?.setLonely(care.lonely); }, [engine, care.lonely]);
     useEffect(() => { engine?.setMuted(!sound); }, [engine, sound]);
 
     useEffect(() => {
@@ -43,11 +48,11 @@ export function usePetController() {
         return () => document.removeEventListener("visibilitychange", celebrate);
     }, [engine, host, busy, visible, completedFocuses, evolvedTo]);
 
-    function takeCare(need: (typeof care.needs)[number] | "pat") {
-        if (!engine || busy || care.away || (need !== "pat" && !need.ready)) return false;
+    function takeCare(need: (typeof care.needs)[number]) {
+        if (!engine || busy || care.away || !need.ready) return false;
         // Commit a need only after the engine has accepted the input.
-        if (!engine[need === "pat" ? "pat" : need.gesture]()) return false;
-        if (need !== "pat") need.act();
+        if (!engine[need.gesture]()) return false;
+        if (need.gesture !== "pat") need.act();
         return true;
     }
 

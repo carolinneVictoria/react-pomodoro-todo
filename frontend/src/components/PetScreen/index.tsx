@@ -1,4 +1,4 @@
-import { formatCareWait } from "../../hooks/useTamagotchi";
+import { PetCare } from "../PetCare";
 import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "../Settings/settings.module.css";
 import pet from "./petscreen.module.css";
@@ -15,7 +15,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 export const PetScreen = () => {
     const {
-        care, busy, takeCare, name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
+        care, name, stage, pct, summary, nextMessage, shownLook, preview, setPicked,
         tab, openLook, openStages, close, photo, generating, takePhoto, closePhoto, share,
     } = usePetScreen();
     // no desktop o painel divide a tela com o bichinho; no celular abre em tela cheia
@@ -76,29 +76,7 @@ export const PetScreen = () => {
             </div>
         </div>
 
-        {care.enabled && !care.away && (
-            <div className={pet.care} aria-busy={busy}>
-                {care.needs.map((need) => {
-                    const water = stage < 3 && need.gesture === "eat";
-                    const label = need.gesture === "play" ? "Diversão" : water ? "Hidratação" : "Saciedade";
-                    const action = water ? "Regar" : need.action;
-                    const wait = formatCareWait(need.minutesLeft);
-                    return (
-                        <div key={need.key} className={pet.need} data-kind={need.gesture}>
-                            <div className={pet.caption}>{label}<span>{need.value}%</span></div>
-                            <div className={pet.bar} role="meter" aria-label={label} aria-valuenow={need.value} aria-valuemin={0} aria-valuemax={100}>
-                                <div style={{ width: `${need.value}%` }} />
-                            </div>
-                            <button type="button" onClick={() => takeCare(need)} disabled={busy || !need.ready}
-                                aria-label={need.ready ? action : `${action} em ${wait}`}>
-                                <PomyoIcon name={water ? "water" : need.gesture === "eat" ? "cookie" : "ball"} />
-                                {need.ready ? action : `Em ${wait}`}
-                            </button>
-                        </div>
-                    );
-                })}
-            </div>
-        )}
+        <PetCare stage={stage} />
 
         <div className={`${pet.screen} ${pet.actions}`}>
             <button type="button" aria-haspopup="dialog" aria-current={side ? side === "look" : undefined} onClick={openLook}><PomyoIcon name="palette" /> Personalizar</button>

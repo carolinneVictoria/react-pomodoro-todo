@@ -14,13 +14,18 @@ import { needMood } from "./lib/tamagotchi";
 
 const get = (id: string) => document.getElementById(id)!;
 const look: PetLook = { ...DEFAULT_LOOK, head: "cowboy", scene: "woods" };
-let stage = 5;
+let stage = 0;
 const pet = createPet(get("pet"), {
   appearance: toAppearance(stage, look),
   muted: true,
+  onPat() {
+    affection.value = "100";
+    get("affectionText").textContent = "100%";
+    pet.setLonely(false);
+  },
   onBusyChange(busy) {
     document.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
-      "#actions button,#again,#auto,#eat,#play,#fed,#fun"
+      "#actions button,#again,#auto,#eat,#play,#fed,#fun,#affection"
     ).forEach(control => control.disabled = busy);
     if (!busy) sync();
   },
@@ -47,6 +52,7 @@ const actions = {
 };
 const persistent: PomiState[] = ["sleep", "hungry", "bored", "sad", "idle"];
 const fed = get("fed") as HTMLInputElement;
+const affection = get("affection") as HTMLInputElement;
 const fun = get("fun") as HTMLInputElement;
 let last = "celebrate";
 
@@ -66,11 +72,14 @@ function run(id: string) {
 function sync() {
   get("fedText").textContent = fed.value + "%";
   get("funText").textContent = fun.value + "%";
+  get("affectionText").textContent = affection.value + "%";
+  const lonely = +affection.value === 0;
+  pet.setLonely(lonely);
   const mood = needMood(+fed.value, +fun.value);
   get("status").textContent = {
     hungry: "Com fome, ele fica cansado.",
     bored: "Com pouca diversão, ele apoia o rosto nas mãos.",
-    happy: "Tudo bem com o Pomyo. Simulação local.",
+    happy: lonely ? "Sem carinho, ele fica triste, entediado e cansado entre as ações." : "Tudo bem com o Pomyo. Simulação local.",
   }[mood];
   run(mood === "happy" ? "idle" : mood);
   if (mood === "happy") highlight("auto");
@@ -135,7 +144,7 @@ for (const key of Object.keys(labels) as LookCategory[]) {
     },
   );
 }
-fed.oninput = fun.oninput = sync;
+fed.oninput = fun.oninput = affection.oninput = sync;
 get("eat").onclick = () => {
   fed.value = "100";
   get("fedText").textContent = "100%";
@@ -148,7 +157,7 @@ get("play").onclick = () => {
 };
 get("again").onclick = () => run(last);
 get("auto").onclick = () => {
-  fed.value = fun.value = "80";
+  fed.value = fun.value = affection.value = "80";
   sync();
 };
 get("audio").onclick = () => {

@@ -1,0 +1,76 @@
+.care {
+    container-type: inline-size;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 2vw, 14px);
+    color: var(--color-title);
+}
+.need {
+    --level: var(--leaf);
+    position: relative;
+    min-width: 0;
+    border-radius: var(--radius-md);
+    background: var(--cream-face);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--relief);
+}
+.need[data-kind="play"] { --level: #e8953e; }
+.need[data-kind="pat"] { --level: #e55e80; }
+.need button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    min-height: 72px;
+    padding: 12px 4px 37px;
+    background: transparent;
+    border-radius: inherit;
+    font-size: .91rem;
+    font-weight: 900;
+    line-height: 20px;
+    color: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.need button svg { width: 19px; height: 19px; flex: none; }
+.need button:disabled { color: var(--color-text-muted); cursor: default; }
+.care[aria-busy="true"] svg { opacity: .65; }
+.status {
+    position: absolute;
+    inset: auto 12% 13px;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .73rem;
+    line-height: 15px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+.track {
+    flex: 1;
+    height: 12px;
+    border-radius: 99px;
+    background: var(--color-border);
+    box-shadow: var(--well);
+    overflow: hidden;
+}
+.track > div {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(color-mix(in srgb, var(--level) 77%, white), var(--level));
+    box-shadow: inset 0 -2px #0001, inset 0 2px #fff3;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .track > div { transition: width .45s ease-out; }
+    .status span[data-full="true"] { animation: fill .55s ease-out; }
+}
+@keyframes fill { 45% { transform: scale(1.12); color: var(--level); } }
+@container (max-width: 390px) {
+    .need button { font-size: clamp(.69rem, 3.55cqw, .83rem); gap: 3px; min-height: 64px; padding: 9px 2px 32px; }
+    .need button svg { width: 15px; height: 15px; }
+    .status { inset: auto 9% 10px; gap: 4px; font-size: .66rem; }
+    .track { height: 10px; }
+}

@@ -7,7 +7,7 @@ export type ThemeId = "classic" | "dark" | "matcha" | "lavender" | "night" | "lo
 export type AgeGroup = "under13" | "teen" | "adult";
 
 // modo tamagotchi: instantes em ISO; awayAt preenchido = fugiu
-export type Care = { since: string; fedAt: string; playedAt: string; awayAt: string | null };
+export type Care = { since: string; fedAt: string; pattedAt?: string; playedAt: string; awayAt: string | null };
 
 export type Settings = {
     durations: Durations;

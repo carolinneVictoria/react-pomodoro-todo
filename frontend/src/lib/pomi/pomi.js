@@ -40,6 +40,7 @@ export function createPet(
     muted = false,
     backdropHost = null,
     onBusyChange,
+    onPat,
     idleMs = 60000,
     napMs = 8000,
     size = 620,
@@ -107,6 +108,7 @@ export function createPet(
     releaseTimer = setTimeout(release, busyUntil - start);
     onBusyChange?.(true);
     if (name === "pat") {
+      onPat?.();
       patStart = start;
       love = start + durations.pat;
       sound.play("pat");
@@ -122,6 +124,7 @@ export function createPet(
   const pat = () => action("pat");
   const celebrate = () => action("celebrate");
   // Build the routine once after each interaction, never once per frame.
+  let lonely = false;
   let routine = null,
     activeMotion = false;
   function plan() {
@@ -1104,6 +1107,8 @@ export function createPet(
     const handOrigins = arms.map(() => new T.Vector3());
     const inverseBody = new T.Matrix4();
     const inverseTurn = new T.Quaternion();
+    const wristRotation = new T.Quaternion();
+    const wristAngles = new T.Euler();
     let volume;
     const grip = new T.Vector3();
     function makeBook() {
@@ -1348,7 +1353,7 @@ export function createPet(
         }
       });
       const rest = pot ? droop : bored;
-      if (rest) {
+      if (rest && !pot) {
         body.updateMatrix();
         inverseBody.copy(body.matrix).invert();
         inverseTurn.copy(body.quaternion).invert();
@@ -1368,13 +1373,10 @@ export function createPet(
         const arm = arms[i];
         arm.rotation.z += sign*(2.29*stretch + 0.53*Math.abs(sway));
         arm.children[0].userData.bakedWeight = 1 - rest * 0.69;
-        if (rest) {
-          // The rim is stationary. Anchor the wrist to the fruit above it,
-          // then extend the mitten forward over the edge.
-          const x = pot ? (young ? 0.57 : 0.625) : 0.746;
-          grip.set(sign * x, pot ? -0.506 : -0.507, pot ? 0.972 : 0.678);
+        if (rest && !pot) {
+          grip.set(sign * 0.746, -0.507, 0.678);
           arm.position.lerp(grip.applyMatrix4(inverseBody), rest);
-          arm.rotation.set(pot ? -0.96 : -0.19, 0, sign * (pot ? -0.09 : -0.245));
+          arm.rotation.set(-0.19, 0, -sign * 0.245);
           arm.quaternion.premultiply(inverseTurn);
         }
         const gather = magic+power("cold");
@@ -1399,15 +1401,24 @@ export function createPet(
           });
         }
       }
-      // Keep the lower mittens ahead of the rolled rim even when the head leans.
-      if (pot && !read && !droop) {
+      // Like the lower fruit, the resting wrists stay in the pot's frame.
+      // Release them progressively for gestures that need the hands.
+      if (pot) {
+        const seated = 1 - Math.min(1, Math.max(read, cheer, stretch, magic, power("cold")));
         body.updateMatrix();
-        for (const arm of arms) {
-          grip.copy(arm.position).applyMatrix4(body.matrix);
-          const front=Math.sqrt(Math.max(0,1.39**2-grip.x**2));
-          const clearance=front*(1-Math.max(0, Math.min(1, (grip.y+0.56)/0.46)));
-          if (grip.z < clearance) arm.position.z += (clearance-grip.z)/body.matrix.elements[10];
-        }
+        inverseBody.copy(body.matrix).invert();
+        inverseTurn.copy(body.quaternion).invert();
+        arms.forEach((arm, i) => {
+          const side = i ? 1 : -1;
+          grip.set(side * ((young ? 0.54 : 0.59) - 0.046 * droop),
+            -0.506 + 0.023 * droop, 0.91);
+          arm.position.lerp(grip.applyMatrix4(inverseBody), seated);
+          wristAngles.set(-1.16 + 0.09 * droop, 0, -side * 0.11);
+          wristRotation.setFromEuler(wristAngles).premultiply(inverseTurn);
+          arm.quaternion.slerp(wristRotation, seated);
+          arm.scale.y *= 1 + 0.14 * seated;
+          arm.children[0].userData.bakedWeight = 0.38 * seated;
+        });
       }
       renderCare?.(fx ? gesture : "",fx,seconds,calm);
       details(joy ? 3-(joy-now())/1000 : -1, shy, magic, clock, calm);
@@ -1752,6 +1763,12 @@ export function createPet(
     if (sleep && !asleep) sleepingSince = now();
     if (sleep && !asleep && !still && !host.hidden) sound.play("sleep");
     asleep = sleep;
+    // Only fill gaps in the routine. Never override a gesture, sleep or a celebration.
+    const missing = lonely && !auto && !gesture && !directLook && !sleep && !cheer && !patting &&
+      elapsed > 0 && state !== "sad" && !reduced();
+    const phase = elapsed % 24000;
+    const wistful = missing && phase < 6500;
+    const slouch = missing && !wistful ? (phase < 15000 ? "bored" : "hungry") : "";
     let sad =
       !fx &&
       !read &&
@@ -1760,7 +1777,7 @@ export function createPet(
       !sleep &&
       !cheer &&
       !patting &&
-      (state === "sad" || (opts.expression === 4 && !gesture && state === "idle"));
+      (wistful || state === "sad" || (opts.expression === 4 && !gesture && state === "idle"));
     if (t > next + 0.185) next = t + 2 + Math.random() * 3;
     let blink =
       1 -
@@ -1776,9 +1793,14 @@ export function createPet(
     const selected = {5:"happy",6:"surprise",7:"shy",8:"zen"}[opts.expression];
     const persistent = state === "hungry" || state === "bored" ? state : selected;
     const busy = sleep || cheer || patting || fx || read || yawn || curiosity>=0 || sad;
-    motion = busy ? "" : gesture || auto?.kind || persistent || "";
+    motion = busy ? "" : gesture || auto?.kind || slouch || persistent || "";
     seconds = gesture ? age : ageAuto;
     weight = gesture || auto ? ease(seconds/0.43)*ease((3.25-seconds)/0.48) : 1;
+    if (slouch) {
+      const start = phase < 15000 ? 6500 : 15000;
+      const end = phase < 15000 ? 15000 : 24000;
+      weight *= ease((phase - start) / 550) * ease((end - phase) / 550);
+    }
     pose(
       t,
       tilt,
@@ -2177,6 +2199,7 @@ export function createPet(
     eat: () => action("eat"),
     play: () => action("play"),
     wondering,
+    setLonely(value) { lonely = value; },
     setMuted: sound.setMuted,
     setState,
     pat,

@@ -237,3 +237,11 @@ input {
   opacity: 1;
   cursor: default !important;
 }
+
+.meters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.meters label { font-size: .78rem; min-width: 0; }
+.meters input { min-width: 0; }
+@media (max-width: 420px), (min-width: 761px) and (max-width: 1050px) {
+  .meters label { grid-template-columns: 1fr; }
+  .meters output { text-align: left; }
+}
