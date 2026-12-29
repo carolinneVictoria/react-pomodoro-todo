@@ -25,14 +25,13 @@ export const toAppearance = (stage: number, look: PetLook = DEFAULT_LOOK) => ({
 // height when cover trims the sky and foreground on wider screens.
 const horizon: Record<PetLook['scene'], number> = {
     none: 50, garden: 42, living: 42, bedroom: 40, beach: 41, winter: 43,
-    night: 40, woods: 32, candy: 31, rain: 38, cosmos: 32,
+    night: 40, woods: 34, candy: 37, rain: 39, cosmos: 38,
 };
 
 export const worldPosition = (scene: PetLook['scene']) => `center ${horizon[scene]}%`;
 
 export const worldUrl = (scene: PetLook['scene'], shape: 'tall' | 'wide' = 'wide') => {
     const id = ORDER.scene.indexOf(scene);
-    if (id >= 7) shape = "wide";
     return id > 0 ? `${import.meta.env.BASE_URL}worlds/${id}-${shape}.webp` : null;
 };
 
