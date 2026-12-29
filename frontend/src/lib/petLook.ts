@@ -1,9 +1,9 @@
 export type PetLook = {
-    head: "none" | "bow" | "straw" | "flower" | "crown" | "beanie" | "headphones";
-    face: "none" | "glasses" | "mustache" | "sunglasses" | "mask";
-    palette: "classic" | "peach" | "lavender" | "autumn";
-    expression: "default" | "wink" | "sleepy" | "determined";
-    scene: "none" | "garden" | "living" | "bedroom" | "beach" | "winter" | "night";
+    head: "none" | "bow" | "straw" | "flower" | "crown" | "beanie" | "headphones" | "cowboy" | "bunny" | "beret" | "star";
+    face: "none" | "glasses" | "mustache" | "sunglasses" | "mask" | "kitty" | "monocle" | "patch" | "square";
+    palette: "classic" | "peach" | "lavender" | "autumn" | "pomodoro" | "mint" | "blueberry" | "berry" | "cream";
+    expression: "default" | "wink" | "sleepy" | "determined" | "sad" | "happy" | "surprise" | "shy" | "calm";
+    scene: "none" | "garden" | "living" | "bedroom" | "beach" | "winter" | "night" | "woods" | "candy" | "rain" | "cosmos";
 };
 export type LookCategory = keyof PetLook;
 
@@ -42,6 +42,28 @@ export const LOOK_ITEMS: LookItem[] = [
     { category: "scene", id: "beach", name: "Praia", unlock: "pro" },
     { category: "scene", id: "winter", name: "Inverno", unlock: "pro" },
     { category: "scene", id: "night", name: "Noite", unlock: "free" },
+    { category: "head", id: "cowboy", name: "Cowboy", unlock: "free" },
+    { category: "head", id: "bunny", name: "Coelhinho", unlock: "free" },
+    { category: "head", id: "beret", name: "Boina", unlock: "free" },
+    { category: "head", id: "star", name: "Presilha estrela", unlock: "free" },
+    { category: "face", id: "kitty", name: "Gatinho", unlock: "free" },
+    { category: "face", id: "monocle", name: "Monóculo", unlock: "free" },
+    { category: "face", id: "patch", name: "Curativo", unlock: "free" },
+    { category: "face", id: "square", name: "Óculos menta", unlock: "free" },
+    { category: "palette", id: "pomodoro", name: "Pomodoro", unlock: "free" },
+    { category: "palette", id: "mint", name: "Menta", unlock: "free" },
+    { category: "palette", id: "blueberry", name: "Mirtilo", unlock: "free" },
+    { category: "palette", id: "berry", name: "Framboesa", unlock: "free" },
+    { category: "palette", id: "cream", name: "Baunilha", unlock: "free" },
+    { category: "expression", id: "sad", name: "Triste", unlock: "free" },
+    { category: "expression", id: "happy", name: "Radiante", unlock: "free" },
+    { category: "expression", id: "surprise", name: "Surpreso", unlock: "free" },
+    { category: "expression", id: "shy", name: "Envergonhado", unlock: "free" },
+    { category: "expression", id: "calm", name: "Zen", unlock: "free" },
+    { category: "scene", id: "woods", name: "Bosque", unlock: "free" },
+    { category: "scene", id: "candy", name: "Docelândia", unlock: "free" },
+    { category: "scene", id: "rain", name: "Chuvinha", unlock: "free" },
+    { category: "scene", id: "cosmos", name: "Cosmos", unlock: "free" },
 ];
 
 export const isUnlocked = ({ unlock }: LookItem, { isPro, total }: LookContext) =>

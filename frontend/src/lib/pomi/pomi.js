@@ -1,3 +1,5 @@
+import { ballShadow, carePose, careProps } from "./care.js";
+import { addDetails } from "./extras.js";
 import {vertices, indices} from './glove.js';
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { effects } from "./effects.js";
@@ -11,12 +13,12 @@ export const catalog = {
     "Flor",
     "Coroa",
     "Gorro",
-    "Fones",
+    "Fones", "Cowboy", "Coelhinho", "Boina", "Presilha estrela"
   ],
-  face: ["Nenhum", "Óculos redondos", "Bigode", "Óculos escuros", "Máscara"],
-  color: ["Clássica", "Pêssego", "Lavanda", "Outono", "Pomodoro"],
-  expression: ["Padrão", "Piscando", "Sonolento", "Determinado", "Triste"],
-  scene: ["Nenhum", "Jardim", "Sala", "Quarto", "Praia", "Inverno", "Noite"],
+  face: ["Nenhum", "Óculos redondos", "Bigode", "Óculos escuros", "Máscara", "Gatinho", "Monóculo", "Curativo", "Óculos menta"],
+  color: ["Clássica", "Pêssego", "Lavanda", "Outono", "Pomodoro", "Menta", "Mirtilo", "Framboesa", "Baunilha"],
+  expression: ["Padrão", "Piscando", "Sonolento", "Determinado", "Triste", "Radiante", "Surpreso", "Envergonhado", "Zen"],
+  scene: ["Nenhum", "Jardim", "Sala", "Quarto", "Praia", "Inverno", "Noite", "Bosque", "Docelândia", "Chuvinha", "Cosmos"],
   stage: [
     "Semente",
     "Broto",
@@ -37,6 +39,8 @@ export function createPet(
     audioContext,
     muted = false,
     backdropHost = null,
+    onBusyChange,
+    onPat,
     idleMs = 60000,
     napMs = 8000,
     size = 620,
@@ -55,15 +59,16 @@ export function createPet(
     pet = document.createElement(still ? "div" : "button");
   if (!still) {
     pet.type = "button";
-    pet.setAttribute("aria-label", "Fazer carinho no Pomi");
+    pet.setAttribute("aria-label", "Fazer carinho no Pomyo");
   }
   pet.style.cssText =
     "position:relative;display:block;width:100%;aspect-ratio:1.24;padding:0;border:none;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:inherit;overflow:hidden";
   pet.innerHTML =
-    '<canvas style="display:block;width:100%;height:100%;position:absolute;inset:0"></canvas><span aria-hidden="true" style="position:absolute;right:14%;top:13%;font:bold 24px sans-serif;color:#bf4263"></span>';
+    '<canvas style="display:block;width:100%;height:100%;position:absolute;inset:0"></canvas>';
   host.append(pet);
-  let canvas = pet.firstChild,
-    bubble = pet.lastChild;
+  const canvas = pet.firstChild;
+  let pointerUntil = 0, pointerY = 0;
+  let motion = "", weight = 0, seconds = 0;
   let look = 0,
     last = now(),
     love = 0,
@@ -77,27 +82,67 @@ export function createPet(
     asleep = false;
   const reduced = () =>
     globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  function wondering() {
-    wake();
-    joy = love = 0;
-    curiousAt = last;
+  // A single clock owns manual gestures. Ignore extra input rather than queueing it.
+  const durations = { read: 12000, wondering: 4710, pat: 1900, celebrate: 3000 };
+  const recovery = 750;
+  let gesture = "", actionStart = 0, busyUntil = 0, releaseTimer;
+  function release() {
+    clearTimeout(releaseTimer);
+    busyUntil = 0;
+    pet.disabled = false;
+    onBusyChange?.(false);
   }
-  let gesture = "",
-    actionStart = 0;
   function action(name) {
+    const start = now();
+    if (still || stop || start < busyUntil) return false;
     wake();
-    joy = love = 0;
-    gesture = name;
-    actionStart = last;
+    hadBook = false;
+    puffOut = -Infinity;
+    love = joy = 0;
+    actionStart = start;
+    busyUntil = start + (durations[name] ?? 3250) + recovery;
+    // Schedule a fresh routine only after the full animation and recovery.
+    last = busyUntil;
+    pet.disabled = true;
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(release, busyUntil - start);
+    onBusyChange?.(true);
+    if (name === "pat") {
+      onPat?.();
+      patStart = start;
+      love = start + durations.pat;
+      sound.play("pat");
+    } else if (name === "celebrate") {
+      joy = start + durations.celebrate;
+      sound.play("celebrate");
+    } else if (name === "wondering") {
+      curiousAt = start;
+    } else gesture = name;
+    return true;
   }
+  const wondering = () => action("wondering");
+  const pat = () => action("pat");
+  const celebrate = () => action("celebrate");
   // Build the routine once after each interaction, never once per frame.
+  let lonely = false;
   let routine = null,
     activeMotion = false;
   function plan() {
     const canNap = state === "idle" || state === "longBreak";
     const deadline = canNap ? (state === "idle" ? idleMs : napMs) : Infinity;
     const slots = [];
+    if (state === "hungry" || state === "bored") {
+      const kind = Math.random() < 0.5 ? "look" : "yawn";
+      return [{ kind, start: 3500, duration: kind === "look" ? 4710 : 3250 }];
+    }
     if (!canNap && state !== "focus" && state !== "shortBreak") return slots;
+    if (state === "idle") {
+      const favorite = ["surprise", "shy", "stretch", "sneeze", "magic", "zen"][opts.stage];
+      const scene = { winter: "cold", night: "stars", cosmos: "stars", rain: "zen" }[opts.environment];
+      const pool = [favorite, "sneeze", "magic", "shy", "surprise", "zen"];
+      const kind = scene || pool[Math.floor(Math.random()*pool.length)];
+      if (deadline > 9400) slots.push({kind, start: 2300, duration: 3250, contextual: true});
+    }
     const finalYawn = deadline - 3250;
     const bag = Math.random() < 0.5 ? ["read", "look"] : ["look", "read"];
     let cursor = state === "focus" ? 3500 : 6000 + Math.random() * 4000;
@@ -126,37 +171,33 @@ export function createPet(
     curiousAt = -Infinity;
     last = now();
   }
-  function pat() {
-    wake();
-    joy = 0;
-    if (last >= love) {patStart=last; sound.play("pat");}
-    love = last + 1900;
-  }
-  function celebrate() {
-    wake();
-    love = 0;
-    sound.play("celebrate");
-    joy = last + 3000;
-  }
   function setState(s) {
-    if (s === "wondering") {
-      wondering();
+    if (s === "wondering") return wondering();
+    const rising = asleep && s !== "sleep";
+    state = s;
+    // Let the running animation finish even if a care meter changes mid-frame.
+    if (now() < busyUntil) {
+      routine = null;
       return;
     }
-    tilt = pressure = 0;
-    state = s;
-    love = joy = 0;
+    tilt = pressure = love = joy = 0;
     wake();
+    if (rising && !reduced() && !["hungry","bored","sad"].includes(s)) action("stretch");
   }
   if (!still) {
     pet.onpointerdown = sound.unlock;
-    pet.onclick = pat;
+    pet.onclick = () => {
+      if (asleep && state !== "sleep" && !reduced()) action("stretch");
+      else pat();
+    };
     pet.onpointermove = (e) => {
       let r = pet.getBoundingClientRect();
       look = (e.clientX - r.left) / r.width - 0.5;
+      pointerUntil = now()+1650;
+      pointerY = 0.5 - (e.clientY-r.top)/r.height;
       if (e.buttons) pat();
     };
-    pet.onpointerleave = () => (look = 0);
+    pet.onpointerleave = () => { look = pointerUntil = 0; };
   }
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-1.95, 1.95, 1.57, -1.57, 0.1, 30);
@@ -516,7 +557,7 @@ export function createPet(
       0xaccd50,
       0xaecf54,
       0xff8240,
-      [0xf65647, 0xff9274, 0xb892eb, 0xd65d26, 0xff940c][color],
+      [0xf65647, 0xff9274, 0xb892eb, 0xd65d26, 0xff940c, 0x65d7ad, 0x7179db, 0xea457c, 0xffda93][color],
     ][k];
     const root = group(scene),
       body = group(root),
@@ -525,7 +566,7 @@ export function createPet(
     sleepFace = face;
     const scale = [0.555, 0.605, 0.65, 0.77, 0.888, 1][k];
     root.scale.setScalar(scale);
-    root.position.y = -1.19 * (1 - scale) + (pot ? 0.715 * scale : 0);
+    root.position.y = -1.19 * (1 - scale) + (pot ? 0.678 * scale : 0);
     const fruit = ball(
       body,
       red,
@@ -666,7 +707,7 @@ export function createPet(
         );
       }
       if (k === 1) {
-        const covered = head === 2 || head === 5;
+        const covered = [2, 5, 7, 9].includes(head);
         const height = covered ? 0.247 : head === 4 ? 0.83 : 0.706;
         const z = covered ? -0.19 : 0.096;
         line(
@@ -740,7 +781,7 @@ export function createPet(
           [-0.118, 0.615, 0.084],
         ],
       };
-      const path = paths[head] || [
+      const path = paths[[7, 9].includes(head) ? 2 : head] || [
         [0.026, 0.299, 0],
         [-0.082, 0.49, 0],
       ];
@@ -819,7 +860,10 @@ export function createPet(
       }
       face.scale.set(1.025, 1.025, 1);
     }
-    hat(cap, head, fitted);
+    if (head <= 6) hat(cap, head, fitted);
+    let renderCare;
+    const details = addDetails({ body, face, root, head, access, young, ball, line, mesh, group });
+    const cheeks = [];
     face.position.y = pot ? 0.009 : 0.031;
 
     let arms = [],
@@ -836,7 +880,7 @@ export function createPet(
       let brow = ball(face, dark, s * 0.349, 0.224, 0.923, 0.116, 0.023, 0.027);
       if (access === 4) brow.position.set(s * 0.349, 0.201, 1.089);
       brows.push(brow);
-      ball(
+      const cheek = ball(
         face,
         0xffb6ab,
         s * 0.558,
@@ -845,7 +889,9 @@ export function createPet(
         0.147,
         0.099,
         0.037,
-      ).rotation.y = 0.47 * s;
+      );
+      cheek.rotation.y = 0.47 * s;
+      cheeks.push(cheek);
       {
         let a = group(body);
         arms.push(a);
@@ -996,6 +1042,11 @@ export function createPet(
           q *= 1 - 0.43 * bell((X - 0.465) / 0.255, (y + 0.955) / 0.089);
         }
         if (z > 0) {
+          if ([7,9].includes(head)) {
+            const brim = head === 7 ? (young ? 0.545 : 0.689) : (young ? 0.64 : 0.80);
+            q *= 1 - 0.43 * bell((y - brim)/0.14, x/0.85);
+          }
+          if (head === 10) q *= 1 - 0.34 * bell((y - (young ? 0.48 : 0.63))/0.19, (x-0.52)/0.2);
           if (access === 1 || access === 3) {
             let radius = Math.hypot(X - 0.36, y + 0.005);
             q *= 1 - 0.22 * bell((radius - 0.223) / 0.043, 0);
@@ -1026,28 +1077,38 @@ export function createPet(
     }
     const armsAO = new Float32Array(p.count);
     geo.setAttribute("dynamicShade", new T.BufferAttribute(armsAO, 1));
+    // Transform the seated fruit surface and both hands into the same frame.
+    const handAxes = arms.map(() => new T.Vector3());
+    const fixedSurface = new T.Vector3(), surface = new T.Vector3();
     function updateArms() {
-      // Smoothed distance to each arm, in the tomato's own coordinate system.
-      const axis = arms.map((arm) =>
-        new T.Vector3(0, -1, 0).applyQuaternion(arm.quaternion),
-      );
+      body.updateMatrix();
+      arms.forEach((arm, index) => {
+        handOrigins[index].copy(arm.position).applyMatrix4(body.matrix);
+        handAxes[index].set(0, -1, 0).applyQuaternion(arm.quaternion)
+          .transformDirection(body.matrix);
+      });
+      const weights = fruit.userData.seat.weights;
       for (let i = 0; i < p.count; i++) {
-        let x = p.getX(i) * fruit.scale.x,
-          y = p.getY(i) + fruit.position.y,
-          z = p.getZ(i);
-        if (Math.abs(x) < 0.49 || z < -0.08) continue;
-        const index = x < 0 ? 0 : 1,
-          origin = arms[index].position,
-          u = axis[index];
-        x -= origin.x;
-        y -= origin.y;
-        z -= origin.z;
-        let along = x * u.x + y * u.y + z * u.z;
-        let dist =
-          x * x + y * y + z * z - along * along + 0.32 * (along - 0.144) ** 2;
-        armsAO[i] = 0.33 * Math.exp(-dist * 29);
+        fixedSurface.fromBufferAttribute(p, i).applyMatrix4(fruit.matrix);
+        if (fixedSurface.y > 0.86 || fixedSurface.z < -0.53) {
+          armsAO[i] = 0;
+          continue;
+        }
+        surface.copy(fixedSurface).applyMatrix4(body.matrix).lerp(fixedSurface, weights[i]);
+        const index = surface.x < 0 ? 0 : 1;
+        const axis = handAxes[index], arm = arms[index];
+        const scale = arm.scale.x;
+        surface.sub(handOrigins[index]);
+        const along = surface.dot(axis);
+        const dist = surface.lengthSq() - along * along + 0.32 * (along - 0.144 * scale) ** 2;
+        armsAO[i] = 0.28 * Math.exp(-dist * 29 / (scale * scale));
       }
     }
+    const handOrigins = arms.map(() => new T.Vector3());
+    const inverseBody = new T.Matrix4();
+    const inverseTurn = new T.Quaternion();
+    const wristRotation = new T.Quaternion();
+    const wristAngles = new T.Euler();
     let volume;
     const grip = new T.Vector3();
     function makeBook() {
@@ -1183,6 +1244,20 @@ export function createPet(
         eyeY = fx.eyeY;
         yaw = eyeX * 0.4;
       }
+      const power = name => motion === name ? weight : 0;
+      const shy = power("shy"), tired = power("hungry"), bored = power("bored");
+      const stretch = power("stretch"), zen = power("zen"), magic = power("magic");
+      const surprise = power("surprise"), smile = power("happy"), stars = power("stars");
+      const sneeze = power("sneeze"), snap = sneeze * Math.exp(-(((seconds-1.39)/0.19)**2));
+      const calm = still || reduced(), clock = calm ? 0 : t;
+      const sway = power("dance") * Math.sin(clock * 4.6);
+      const tremble = power("cold") * Math.sin(clock * 32);
+      const droop = tired + bored;
+      const follow = !calm && !curious && !sleep && !cheer && !patting && !fx && !motion && state==="idle"
+        ? Math.max(0,Math.min(1,(pointerUntil-now())/550)) : 0;
+      eyeX += look*follow*0.69 - shy*0.39 + stars*0.36*Math.sin(clock*2) + bored*0.26;
+      eyeY += pointerY*follow*0.56 + stars*0.47 - shy*0.25 - magic*0.41 - tired*0.2;
+      const pitch = droop*0.116 + shy*0.085 + snap*0.38 - sneeze*0.107 - stars*0.24 - stretch*0.11;
       let swing = Math.sin(t * 4.8),
         stroke = Math.sin(t * 7),
         breath = Math.sin(t * (sleep ? 1.5 : 2.55));
@@ -1190,12 +1265,13 @@ export function createPet(
         1 +
         breath * 0.01 +
         0.022 * yawn -
-        sleep * 0.045 -
-        patting * (0.037 + 0.017 * stroke);
+        sleep * 0.045;
+      body.scale.y += stretch*0.049 - droop*0.043 - snap*0.078 + zen*0.021*Math.sin(clock*1.9);
+      body.scale.y -= fx?.squash || 0;
       if (young) face.scale.y = face.scale.x / body.scale.y;
       body.position.y = (body.scale.y - 1) * 0.85;
       body.rotation.y +=
-        ((curious ? yaw : look * 0.44) +
+        ((curious || fx ? yaw : look * 0.44 * (patting || follow)) - shy*0.205 + stars*0.18*Math.sin(clock*2) +
           0.025 * Math.sin(t) -
           body.rotation.y) *
         0.15;
@@ -1209,9 +1285,10 @@ export function createPet(
               : state === "focus"
                 ? 0.057
                 : 0) -
-          body.rotation.x) *
+          body.rotation.x + pitch) *
         0.15;
       body.rotation.z =
+        sway*0.16 + tremble*0.028 + shy*0.088 - bored*0.136 + snap*0.09 +
         -yaw * 0.16 +
         up * 0.14 +
         cheer * 0.153 * swing +
@@ -1219,13 +1296,15 @@ export function createPet(
         (0.018 - 0.013 * read) * Math.sin(t) +
         (state === "shortBreak" ? 0.061 * Math.sin(t * 2.6) : 0);
       body.position.x = -body.rotation.z * 0.61;
-      body.position.y += fx?.hop || 0;
+      body.rotation.z += fx?.lean || 0;
       top.rotation.z =
         -0.043 * Math.sin(3 * t) -
         0.075 * patting * stroke -
         0.064 * cheer * swing;
+      top.rotation.z += sway*0.069 + snap*0.09;
       top.position.y = 0.643 - 0.012 * sad + 0.017 * patting;
-      bud.rotation.z = 0.054 * Math.sin(t * 2.6);
+      bud.rotation.z = 0.054 * Math.sin(t * 2.6) + 0.1 * cheer * Math.sin(t*4.8-0.85)
+        + 0.13*sway - 0.2*snap + 0.055*tremble;
       if (read) {
         body.updateMatrix();
         volume.updateMatrix();
@@ -1273,6 +1352,76 @@ export function createPet(
           } else a.scale.setScalar(1);
         }
       });
+      const rest = pot ? droop : bored;
+      if (rest && !pot) {
+        body.updateMatrix();
+        inverseBody.copy(body.matrix).invert();
+        inverseTurn.copy(body.quaternion).invert();
+      }
+      eyes.forEach((eye,i)=>{
+        const sign = i ? 1 : -1;
+        cheeks[i].scale.set(0.147 + shy*0.039,0.099 + shy*0.035,0.037);
+        cheeks[i].material.color.setHex(0xffb6ab).lerp(new T.Color(0xff4871),shy);
+        eye.scale.y *= 1 + 0.34*surprise - 0.61*droop - 0.28*shy;
+        if (eye.scale.y < 0.5) eye.children[1].visible=false;
+        if (zen+stretch+snap+smile+(fx?.happy || 0)>0.45 || (sneeze && seconds>1.18 && seconds<1.79)) {
+          eye.visible=false;
+          closed[i].visible=true;
+          closed[i].scale.y=smile || stretch || fx?.happy ? 1 : -1;
+          closed[i].position.y=smile || stretch || fx?.happy ? 0 : 0.126;
+        }
+        const arm = arms[i];
+        arm.rotation.z += sign*(2.29*stretch + 0.53*Math.abs(sway));
+        arm.children[0].userData.bakedWeight = 1 - rest * 0.69;
+        if (rest && !pot) {
+          grip.set(sign * 0.746, -0.507, 0.678);
+          arm.position.lerp(grip.applyMatrix4(inverseBody), rest);
+          arm.rotation.set(-0.19, 0, -sign * 0.245);
+          arm.quaternion.premultiply(inverseTurn);
+        }
+        const gather = magic+power("cold");
+        if(gather) {
+          arm.position.lerp(grip.set(
+            sign * (magic ? 0.46 : 0.62), -0.46, pot ? 1.24 : 1.11,
+          ),gather);
+          arm.rotation.x += (-0.54-arm.rotation.x)*gather;
+          arm.rotation.z += (-sign*0.86-arm.rotation.z)*gather;
+        }
+      });
+      if (fx) {
+        renderCare ??= careProps({root,ball,line,group,mesh,cam});
+        if (fx.left !== undefined) {
+          arms.forEach((arm,i) => {
+            const sign = i ? 1 : -1;
+            grip.set(sign*(0.31 + 0.125*fx.left), -0.286 - 0.109*fx.left + fx.biteLift, 1.28);
+            grip.sub(body.position).applyQuaternion(body.quaternion.clone().invert()).divide(body.scale);
+            arm.position.lerp(grip,fx.grip);
+            arm.rotation.x += (-0.76-arm.rotation.x)*fx.grip;
+            arm.rotation.z += (-sign*1.13-arm.rotation.z)*fx.grip;
+          });
+        }
+      }
+      // Like the lower fruit, the resting wrists stay in the pot's frame.
+      // Release them progressively for gestures that need the hands.
+      if (pot) {
+        const seated = 1 - Math.min(1, Math.max(read, cheer, stretch, magic, power("cold")));
+        body.updateMatrix();
+        inverseBody.copy(body.matrix).invert();
+        inverseTurn.copy(body.quaternion).invert();
+        arms.forEach((arm, i) => {
+          const side = i ? 1 : -1;
+          grip.set(side * ((young ? 0.54 : 0.59) - 0.046 * droop),
+            -0.506 + 0.023 * droop, 0.91);
+          arm.position.lerp(grip.applyMatrix4(inverseBody), seated);
+          wristAngles.set(-1.16 + 0.09 * droop, 0, -side * 0.11);
+          wristRotation.setFromEuler(wristAngles).premultiply(inverseTurn);
+          arm.quaternion.slerp(wristRotation, seated);
+          arm.scale.y *= 1 + 0.14 * seated;
+          arm.children[0].userData.bakedWeight = 0.38 * seated;
+        });
+      }
+      renderCare?.(fx ? gesture : "",fx,seconds,calm);
+      details(joy ? 3-(joy-now())/1000 : -1, shy, magic, clock, calm);
       updateArms();
       mouth.visible = showMouth && !cheer && !sleep && yawn < 0.1;
       mouth.scale.y = sad ? -1 : 1;
@@ -1281,6 +1430,17 @@ export function createPet(
       open.scale.y = yawn ? 0.157 * yawn : sleep ? 0.062 : 0.102;
       tongue.visible = showMouth && (!!cheer || yawn > 0.74);
       tongue.position.y = yawn ? -0.192 : -0.159;
+      if (surprise+snap>0.15) {
+        mouth.visible=false;
+        open.visible=showMouth;
+        open.scale.x = 0.068;
+        open.scale.y = 0.098;
+      }
+      if (droop) mouth.scale.y = -0.49;
+      if (fx?.ball && fx.happy > 0.32) {
+        mouth.visible = false;
+        open.visible = tongue.visible = showMouth;
+      }
       if (fx?.chew) {
         mouth.visible = false;
         open.visible = showMouth;
@@ -1305,7 +1465,7 @@ export function createPet(
         collect(a);
       }
       for (const o of root.children) if (o.isMesh) collect(o);
-      const lightIndex = fitted ? 28 : head + (pot ? 7 * (3 - k) : 0);
+      const lightIndex = fitted ? 28 : (head > 6 ? 0 : head) + (pot ? 7 * (3 - k) : 0);
       if (bakeLight) bakeLight(parts);
       else if (bakedLight[lightIndex]) {
         const bytes = atob(bakedLight[lightIndex]);
@@ -1351,7 +1511,10 @@ export function createPet(
                 -sq((Math.abs(x) - 0.467) / 0.245) - sq((y - 0.012) / 0.031),
               ) +
             0.54 * Math.exp(-sq((Math.abs(x) - 0.485) / 0.303) - sq(y / 0.064));
-        } else d += 0.85 * Math.exp(-sq(x / 0.92) - sq(y / 0.055));
+        } else {
+          d += 0.77 * Math.exp(-sq(x / 0.92) - sq(y / 0.06));
+          d += 1.32 * Math.exp(-((x / 0.68) ** 6) - sq((y - 0.012) / 0.029));
+        }
         let idx = (j * W + i) * 4;
         shade[idx] = 43;
         shade[idx + 1] = 22;
@@ -1368,10 +1531,11 @@ export function createPet(
     a = new Float32Array(30000);
   cam.updateMatrixWorld();
   const renderer = {
-    render() {
+    render(toy) {
       scene.updateMatrixWorld();
       Z.fill(-100);
       buf.set(shade);
+      ballShadow(buf, W, H, toy);
       scene.traverseVisible((o) => {
         if (!o.isMesh) return;
         let {
@@ -1385,6 +1549,7 @@ export function createPet(
           c = o.material.color;
         normal.getNormalMatrix(o.matrixWorld);
         const seat = o.userData.seat;
+        const bakedWeight = o.userData.bakedWeight ?? 1;
         if (seat) {
           seat.bind.multiplyMatrices(seat.root.matrixWorld, o.matrix);
           seat.fixedN.getNormalMatrix(seat.bind);
@@ -1411,7 +1576,7 @@ export function createPet(
             ).normalize();
           }
           let k = i * 6,
-            oc = (AO ? AO.getX(i) : 0) + (AD ? AD.getX(i) : 0),
+            oc = (AO ? AO.getX(i) * bakedWeight : 0) + (AD ? AD.getX(i) : 0),
             vis = 0.165 + 0.835 * Math.pow(Math.max(0, 1 - oc), 1.44),
             key = Math.max(0, 0.44 - 0.32 * n.x + 0.5 * n.y + 0.33 * n.z),
             sky = 0.49 + 0.46 * n.y,
@@ -1543,22 +1708,28 @@ export function createPet(
       patting = now() < love;
     const elapsed = now() - last;
     let auto;
-    if (!still && !reduced() && !cheer && !patting && opts.expression !== 4) {
+    if (elapsed >= 0 && !still && !reduced() && !cheer && !patting && opts.expression !== 4) {
       if (!routine) routine = plan();
       auto = routine.find(
         (a) => elapsed >= a.start && elapsed < a.start + a.duration,
       );
-      if ((state === "focus" || state === "shortBreak") && elapsed > 75000) {
+      if (["focus","shortBreak","hungry","bored"].includes(state) && elapsed > 75000) {
         last = now();
         routine = null;
       }
     }
     const age = (now() - actionStart) / 1000;
-    if (age > (gesture === "read" ? 12 : 3.25)) gesture = "";
+    if (age >= (durations[gesture] ?? 3250) / 1000) gesture = "";
     const fx =
-      gesture === "eat" ? eatFx(age) : gesture === "play" ? playFx(age) : null;
+      gesture === "eat" || gesture === "play"
+        ? carePose(gesture, age, opts.stage < 3, reduced()) : null;
     const directLook = now() - curiousAt < 4710;
     if (gesture || directLook) auto = null;
+    if (auto && auto.contextual && !auto.sampled) {
+      const music = document.querySelector("audio[data-pomyo-music]");
+      if (music && !music.paused) auto.kind = "dance";
+      auto.sampled = true;
+    }
     const ageAuto = auto ? (elapsed - auto.start) / 1000 : 0;
     const curiosity = directLook
       ? now() - curiousAt
@@ -1585,12 +1756,19 @@ export function createPet(
       curiosity < 0 &&
       !cheer &&
       !patting &&
+      now() >= busyUntil &&
       (state === "sleep" ||
         (state === "idle" && now() - last > idleMs) ||
         (state === "longBreak" && now() - last > napMs));
     if (sleep && !asleep) sleepingSince = now();
     if (sleep && !asleep && !still && !host.hidden) sound.play("sleep");
     asleep = sleep;
+    // Only fill gaps in the routine. Never override a gesture, sleep or a celebration.
+    const missing = lonely && !auto && !gesture && !directLook && !sleep && !cheer && !patting &&
+      elapsed > 0 && state !== "sad" && !reduced();
+    const phase = elapsed % 24000;
+    const wistful = missing && phase < 6500;
+    const slouch = missing && !wistful ? (phase < 15000 ? "bored" : "hungry") : "";
     let sad =
       !fx &&
       !read &&
@@ -1599,7 +1777,7 @@ export function createPet(
       !sleep &&
       !cheer &&
       !patting &&
-      (state === "sad" || opts.expression === 4);
+      (wistful || state === "sad" || (opts.expression === 4 && !gesture && state === "idle"));
     if (t > next + 0.185) next = t + 2 + Math.random() * 3;
     let blink =
       1 -
@@ -1608,10 +1786,21 @@ export function createPet(
           0,
           Math.sin(Math.PI * Math.min(1, Math.max(0, (t - next) / 0.185))),
         );
-    tilt += (Number(cheer) - tilt) * 0.37;
-    pressure += (Number(patting) - pressure) * 0.4;
+    tilt += (Number(cheer) - tilt) * (cheer ? 0.32 : 0.24);
+    pressure += (Number(patting) - pressure) * (patting ? 0.34 : 0.25);
     if (tilt < 0.04) tilt = 0;
     if (pressure < 0.04) pressure = 0;
+    const selected = {5:"happy",6:"surprise",7:"shy",8:"zen"}[opts.expression];
+    const persistent = state === "hungry" || state === "bored" ? state : selected;
+    const busy = sleep || cheer || patting || fx || read || yawn || curiosity>=0 || sad;
+    motion = busy ? "" : gesture || auto?.kind || slouch || persistent || "";
+    seconds = gesture ? age : ageAuto;
+    weight = gesture || auto ? ease(seconds/0.43)*ease((3.25-seconds)/0.48) : 1;
+    if (slouch) {
+      const start = phase < 15000 ? 6500 : 15000;
+      const end = phase < 15000 ? 15000 : 24000;
+      weight *= ease((phase - start) / 550) * ease((end - phase) / 550);
+    }
     pose(
       t,
       tilt,
@@ -1625,18 +1814,21 @@ export function createPet(
       bookTime,
       fx,
     );
-    showCare(fx, age);
-    if (opts.expression === 1 && !sleep && !cheer && !patting)
+
+    if (opts.expression === 1 && !sleep && !cheer && !patting && !motion)
       wink.scale.y = 0.11;
-    if (opts.expression === 1 && !sleep && !cheer && !patting)
+    if (opts.expression === 1 && !sleep && !cheer && !patting && !motion)
       wink.children[1].visible = false;
     // corações ao terminar de comer, sem a luva
     const fed = gesture === "eat" && age > 2.2;
     showPat(patting || fed, patting ? (now() - patStart) / 1000 : age - 2.2, patting ? (love - now()) / 1000 : 3.25 - age, patting);
-    let msg = cheer ? "✦" : "";
-    if (bubble.textContent !== msg) bubble.textContent = msg;
-    renderer.render();
+
+    renderer.render(fx?.ball);
     if (!still && !reduced()) {
+      if (motion==="sneeze" && seconds>=1.31 && seconds<1.92) {
+        pin.set(0,-0.12,1.05).applyMatrix4(sleepFace.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+        drawPuff(seconds-1.31,false,pin);
+      }
       if(read){
         if(!hadBook){sound.puff();exitPlayed=false;}
         bookCenter.setFromMatrixPosition(bookMesh.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
@@ -1686,7 +1878,7 @@ export function createPet(
     const {cloud,glove,hearts}=affection;
     cloud.visible=true;
     glove.visible=hand;
-    const k=opts.stage,s=[.555,.605,.65,.77,.888,1][k],base=-1.19*(1-s)+(k<3?.715*s:0);
+    const k=opts.stage,s=[.555,.605,.65,.77,.888,1][k],base=-1.19*(1-s)+(k<3?.678*s:0);
     const calm=reduced(),phase=calm?0:age*7;
     const fade=calm?1:ease(age/.19)*ease(remaining/.24);
     glove.scale.setScalar((.48+.52*s)*fade);
@@ -1704,97 +1896,18 @@ export function createPet(
       h.rotation.set(.12,.55*Math.sin(6*u+j),side*(-.26+.23*Math.cos(5*u)));
     });
   }
-  // Alimentar e brincar: 3 s cada. Semente, broto e mudinha recebem água.
-  const smooth = (x) => {
-    const u = Math.max(0, Math.min(x, 1));
-    return u * u * (3 - 2 * u);
-  };
-  function eatFx(age) {
-    const chewing = age > 0.8 && age < 2.3;
-    return {
-      eyeX: 0,
-      eyeY: age < 0.8 && !reduced() ? 0.3 * (1 - smooth(age / 0.8)) : 0,
-      chew: chewing ? 0.035 + 0.085 * Math.abs(Math.sin((age - 0.8) * 9)) : age < 0.8 ? 0.13 : 0,
-      hop: 0,
-    };
-  }
-  const ballX = (age) => (reduced() ? 0.6 : 0.95 * Math.cos((age * Math.PI) / 0.8));
-  const ballUp = (age) => (reduced() ? 0 : Math.abs(Math.cos((age * Math.PI) / 0.8)));
-  function playFx(age) {
-    return {
-      eyeX: ballX(age) * 0.4,
-      eyeY: ballUp(age) * 0.25 - 0.2,
-      chew: 0,
-      // pula por cima quando a bola passa pela frente
-      hop: reduced() ? 0 : 0.16 * Math.sin((age * Math.PI) / 0.8) ** 2,
-    };
-  }
-  let props;
-  function makeProps() {
-    const food = group(scene),
-      water = group(scene),
-      toy = group(scene);
-    ball(food, 0xd99a52, 0, 0, 0, 0.25, 0.25, 0.09);
-    for (const [x, y] of [[-0.1, 0.08], [0.09, 0.11], [0.02, -0.04], [-0.08, -0.12], [0.13, -0.08]])
-      ball(food, 0x5a3420, x, y, 0.085, 0.042, 0.042, 0.03);
-    for (let i = 0; i < 3; i++) {
-      const drop = group(water);
-      ball(drop, 0x63b8ee, 0, 0, 0, 0.085, 0.095, 0.085, 0.3);
-      ball(drop, 0x63b8ee, 0, 0.085, 0, 0.04, 0.075, 0.04, 0.3);
-    }
-    ball(toy, 0xf5f0e6, 0, 0, 0, 0.27, 0.27, 0.27, 0.2);
-    ball(toy, 0xe5484d, 0, 0, 0, 0.278, 0.085, 0.278, 0.2);
-    ball(toy, 0x3f7fd9, 0, 0, 0, 0.085, 0.279, 0.279, 0.2);
-    return { food, water, toy };
-  }
-  const bite = new T.Vector3();
-  function showCare(fx, age) {
-    if (!fx) {
-      if (props) props.food.visible = props.water.visible = props.toy.visible = false;
-      return;
-    }
-    props ??= makeProps();
-    const { food, water, toy } = props;
-    const playing = gesture === "play",
-      plant = opts.stage < 3;
-    food.visible = !playing && !plant && age < 2.1;
-    water.visible = !playing && plant;
-    toy.visible = playing;
-    if (playing) {
-      const r = smooth(age / 0.2) * smooth((3.2 - age) / 0.25);
-      toy.scale.setScalar(r);
-      // o chão fica na mesma altura em todos os estágios
-      toy.position.set(ballX(age), -1.19 + 0.28 + 0.62 * ballUp(age), 1.55);
-      toy.rotation.set(age * 2, 0, -ballX(age) * 3);
-      return;
-    }
-    sleepFace.updateWorldMatrix(true, false);
-    bite.set(0, -0.2, 1.3).applyMatrix4(sleepFace.matrixWorld);
-    if (plant) {
-      water.children.forEach((drop, i) => {
-        const u = (age - i * 0.45) / 0.8;
-        drop.visible = u > 0 && u < 1;
-        drop.position.set(bite.x + (i - 1) * 0.16, bite.y + 0.9 * (1 - u * u), bite.z);
-      });
-      return;
-    }
-    const fall = reduced() ? 1 : smooth(age / 0.8);
-    food.position.set(bite.x + 0.5 * (1 - fall), bite.y + 0.85 * (1 - fall), bite.z + 0.1);
-    // some em três mordidas
-    food.scale.setScalar(age < 0.95 ? 1 : age < 1.45 ? 0.72 : age < 1.95 ? 0.46 : 0.25);
-  }
   function clear() {
     scene.traverse((o) => {
       o.geometry?.dispose();
       o.material?.dispose();
     });
-    scene.clear(); affection=props=undefined;
+    scene.clear(); affection=undefined;
   }
   let wink, bookMesh;
-  function drawPuff(age, departing=false) {
+  function drawPuff(age, departing=false, center=bookCenter) {
     const u = age / 0.61,
       fade = Math.sin(Math.PI * u) ** 0.7;
-    const center = bookCenter;
+    const sneeze = center !== bookCenter;
     const scale =
       opts.stage < 3
         ? [0.555, 0.605, 0.65][opts.stage]
@@ -1802,17 +1915,26 @@ export function createPet(
     ctx.save();
     ctx.scale(W / 620, H / 500);
     ctx.translate(310 + (center.x * 620) / 3.9, 250 - (center.y * 500) / 3.14);
+    if (sneeze) {
+      ctx.translate(0,scale*(12+72*u));
+      ctx.scale(0.74,0.74);
+    }
     ctx.scale(scale, scale);
     for (let side of [-1, 1]) {
       for (let j = 0; j < 5; j++) {
         let x = side * ((departing ? 9+106*u*u : 26 + 112 * (1 - (1 - u) ** 2)) + Math.sin(j * 4) * 15);
         let y = (j - 2) * (7 + u * 22) - u * 22;
+        if (sneeze) {
+          x = side * (6+u*58+Math.sin(j*4)*16);
+          y = (j-2)*(4+u*10)+Math.sin(j*2)*7;
+        }
         ctx.globalAlpha = fade * 0.95;
         ctx.fillStyle = j % 2 ? "#fff7da" : "#fffef8";
         ctx.beginPath();
-        ctx.arc(x, y, ((departing?21:15) + 6 * Math.cos(j * 4)) * fade, 0, Math.PI * 2);
+        ctx.arc(x, y, ((sneeze ? 21 : departing ? 21 : 15) + 6 * Math.cos(j * 4)) * fade, 0, Math.PI * 2);
         ctx.fill();
       }
+      if (sneeze) continue;
       ctx.fillStyle = "#ffda65";
       ctx.save();
       ctx.translate(side * (94 + 74 * u), -58 * u);
@@ -2016,6 +2138,7 @@ export function createPet(
       ["head", "color", "face", "stage"].some(
         (k) => k in data && data[k] !== opts[k],
       );
+    if (data.environment !== undefined && opts.environment !== data.environment) routine=null;
     Object.assign(opts, data);
     if (!stageIds.includes(opts.stage)) opts.stage = 0;
     if (rebuild) {
@@ -2038,7 +2161,7 @@ export function createPet(
         (asleep ||
         now()-puffOut<610 || activeMotion ||
         gesture ||
-        now() < love ||
+        tilt > 0 || pressure > 0 || now() < love ||
         now() < joy ||
         now() - curiousAt < 4710
           ? 32
@@ -2052,6 +2175,7 @@ export function createPet(
   }
   function destroy() {
     stop = true;
+    clearTimeout(releaseTimer);
     sound.destroy();
     cancelAnimationFrame(frame);
     clear();
@@ -2065,11 +2189,17 @@ export function createPet(
   customize(appearance);
   if (!still) frame = requestAnimationFrame(animate);
   return {
+    react(name) {
+      if (now() < busyUntil) return false;
+      state = "idle";
+      return action(name);
+    },
     yawn: () => action("yawn"),
     read: () => action("read"),
     eat: () => action("eat"),
     play: () => action("play"),
     wondering,
+    setLonely(value) { lonely = value; },
     setMuted: sound.setMuted,
     setState,
     pat,

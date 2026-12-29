@@ -24,20 +24,6 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
 
     return (
         <section className={styles.customizer} aria-label="Personalizar">
-            <div role="status">
-                {preview && (
-                    <p className={styles.note}>
-                        <PomyoIcon name="eye" /> Prévia de {preview.name}.{" "}
-                        {preview.unlock === "pro"
-                            ? "Exclusivo do Pomyo Pro."
-                            : `${missing === 1 ? "Falta 1 pomodoro" : `Faltam ${missing} pomodoros`} para liberar.`}
-                    </p>
-                )}
-            </div>
-            {preview?.unlock === "pro" && (
-                <button type="button" onClick={openPaywall}><PomyoIcon name="star" /> Desbloquear com o Pomyo Pro</button>
-            )}
-
             <div className={styles.tabs} role="tablist" aria-label="O que personalizar">
                 {CATEGORIES.map(({ key, label }) => (
                     <button key={key} type="button" role="tab" aria-selected={category === key} className={styles.tab} onClick={() => setCategory(key)}>
@@ -46,7 +32,7 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                 ))}
             </div>
 
-            <div className={styles.grid} data-category={category} role="radiogroup" aria-label={CATEGORIES.find((c) => c.key === category)?.label}>
+            <div className={styles.grid} data-category={category} data-small={stage < 3 && category !== "palette"} role="radiogroup" aria-label={CATEGORIES.find((c) => c.key === category)?.label}>
                 {LOOK_ITEMS.filter((item) => item.category === category).map((item) => {
                     const locked = isLocked(item);
                     const selected = shown[category] === item.id;
@@ -60,7 +46,7 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                                 onChange={() => choose(item)}
                                 aria-label={locked ? `${item.name} (bloqueado)` : item.name}
                             />
-                            <PetPortrait stage={stage} size={112} look={withItem(look, item)} />
+                            <PetPortrait stage={category === "palette" ? 5 : stage} size={112} look={withItem(look, item)} />
                             <span className={styles.name}>{item.name}</span>
                             {(locked || selected) && <span className={styles.mark} data-locked={locked} aria-hidden><PomyoIcon name={locked ? "lock" : "check"} /></span>}
                         </label>
@@ -77,6 +63,21 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                     Voltar ao visual original
                 </button>
             )}
+            <div className={styles.notice} role="status" aria-atomic="true">
+                {preview && (
+                    <div className={styles.note}>
+                        <PomyoIcon name="eye" />
+                        <div>
+                            <strong>Prévia de {preview.name}.</strong>{" "}
+                            {preview.unlock === "pro" ? (
+                                <button type="button" onClick={openPaywall}>Desbloquear<span className={styles.extra}> com o Pomyo Pro</span></button>
+                            ) : (
+                                <span>{missing === 1 ? "Falta 1 pomodoro" : `Faltam ${missing} pomodoros`}<span className={styles.extra}> para liberar</span>.</span>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </div>
         </section>
     );
 };

@@ -1,71 +1,44 @@
-import { useEffect, useRef, useState } from 'react';
-import type { createPet, PomiGesture, PomiState } from '../lib/pomi/pomi.js';
-import { toAppearance } from '../lib/pomi/appearance';
-import type { PetLook } from '../lib/petLook';
-import { useSettings } from './useSettings';
+import { useLayoutEffect, useRef } from "react";
+import type { PomiState } from "../lib/pomi/pomi.js";
+import { toAppearance } from "../lib/pomi/appearance";
+import type { PetLook } from "../lib/petLook";
+import { usePetActions } from "./usePetActions";
 
-type Options = { state: PomiState; stage: number; look: PetLook; label: string; celebrateKey: number; size?: number; gesture?: PomiGesture | null };
+type Options = { state: PomiState; stage: number; look: PetLook; label: string };
 
-// ciclo de vida do motor 3D; devolve as refs do contêiner
-export function usePomi({ state, stage, look, label, celebrateKey, size, gesture }: Options) {
+export function usePomi({ state, stage, look, label }: Options) {
     const wrapper = useRef<HTMLDivElement>(null);
-    const host = useRef<HTMLDivElement>(null);
-    const pet = useRef<ReturnType<typeof createPet>>(null);
-    const celebrated = useRef(celebrateKey);
-    const [ready, setReady] = useState(false);
-    const { sound } = useSettings();
+    const { host, engine, setVisible } = usePetActions();
     const appearance = JSON.stringify(toAppearance(stage, look));
+    const previous = useRef<string | null>(null);
 
-    // o motor nasce já com o visual atual; sem isso ele pisca no padrão (Tomatão vermelho)
-    const latest = useRef(appearance);
-    useEffect(() => { latest.current = appearance; }, [appearance]);
-
-    // carregado sob demanda: o Three.js não entra no bundle inicial
-    useEffect(() => {
-        let cancelled = false;
-        // fora da tela o motor para de desenhar (ele ignora host.hidden)
+    useLayoutEffect(() => {
+        const target = wrapper.current;
+        if (!target || !engine) return;
+        target.append(host);
         const observer = new IntersectionObserver(([entry]) => {
-            if (host.current) host.current.hidden = !entry.isIntersecting;
+            if (host.parentNode !== target) return;
+            host.hidden = !entry.isIntersecting;
+            setVisible(entry.isIntersecting);
         });
-        import('../lib/pomi/pomi.js').then(({ createPet }) => {
-            if (cancelled || !host.current) return;
-            pet.current = createPet(host.current, { size, appearance: JSON.parse(latest.current) });
-            observer.observe(wrapper.current!);
-            setReady(true);
-        });
+        observer.observe(target);
         return () => {
-            cancelled = true;
             observer.disconnect();
-            pet.current?.destroy();
-            pet.current = null;
+            host.hidden = true;
+            host.remove();
+            setVisible(false);
         };
-    }, [size]);
+    }, [engine, host, setVisible]);
 
-    useEffect(() => {
-        pet.current?.customize(JSON.parse(appearance), { feedback: true });
-    }, [appearance, ready]);
+    useLayoutEffect(() => {
+        if (!engine) return;
+        engine.customize(JSON.parse(appearance), { feedback: previous.current !== null });
+        previous.current = appearance;
+    }, [engine, appearance]);
+    useLayoutEffect(() => { engine?.setState(state); }, [engine, state]);
+    useLayoutEffect(() => {
+        host.querySelector("button")?.setAttribute("aria-label", label);
+    }, [host, engine, label]);
 
-    useEffect(() => {
-        pet.current?.setMuted(!sound);
-    }, [sound, ready]);
-
-    useEffect(() => {
-        pet.current?.setState(state);
-    }, [state, ready]);
-
-    // depois do setState, que interromperia o gesto
-    useEffect(() => {
-        if (gesture) pet.current?.[gesture.name]();
-    }, [gesture]);
-
-    useEffect(() => {
-        if (celebrateKey > celebrated.current) pet.current?.celebrate();
-        celebrated.current = celebrateKey;
-    }, [celebrateKey]);
-
-    useEffect(() => {
-        host.current?.querySelector('button')?.setAttribute('aria-label', label);
-    }, [label, ready]);
-
-    return { wrapper, host };
+    return wrapper;
 }

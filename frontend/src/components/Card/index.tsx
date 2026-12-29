@@ -92,7 +92,6 @@ export const CardTodo = () => {
                         aria-valuenow={Math.round(progress)}
                     >
                         <div
-                            className={styles.preenchimento}
                             style={{ width: `${progress}%` }}
                         />
                     </div>

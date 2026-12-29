@@ -3,12 +3,12 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     height: calc(100dvh - 190px);
-    min-height: 420px;
+    min-height: 440px;
 }
-.screen { position: relative; align-items: stretch; }
-.hero.screen { flex: 1; min-height: 0; gap: 7px; }
+.screen { position: relative; display: flex; flex-direction: column; align-items: stretch; }
+.hero.screen { flex: 1; min-height: 0; gap: 10px; }
 .screen > p { text-align: center; }
 
 .world {
@@ -20,18 +20,41 @@
     background: radial-gradient(ellipse at 50% 30%, var(--color-bg-card), var(--color-bg-soft));
     box-shadow: var(--well);
 }
-.hero .world { flex: 1; min-height: 180px; container-type: size; padding-bottom: 4cqh; }
-.hero .portrait { flex-shrink: 0; width: min(135cqw, 140cqh); }
-/* o desenho 3D tem muita folga em volta: aproxima o bichinho sem cortar os chapéus */
-.portrait > div { transform: scale(1.4); transform-origin: 50% 82%; }
-
-.hero.screen .name { align-self: center; text-align: center; font-family: var(--font-display); font-size: 1.5rem !important; color: var(--color-title) !important; }
-.small { display: block; text-align: center; margin-top: 3px; font-size: 0.75rem; color: var(--color-text-muted); }
-.bar { height: 9px; background: var(--color-bg-soft); border: 1px solid var(--color-border); border-radius: var(--radius-pill); overflow: hidden; box-shadow: var(--well); }
-.bar div { height: 100%; background: var(--leaf); transition: width 0.3s ease; }
-
+.hero .world {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    position: relative;
+    isolation: isolate;
+    background: radial-gradient(ellipse at 50% 42%, var(--color-bg-card), var(--color-bg-soft) 78%);
+    border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+}
+.hero .portrait {
+    flex-shrink: 0;
+    width: min(132cqw, 143cqh);
+    margin-bottom: clamp(0px, calc(30cqh - 25cqw), 16cqh);
+}
+.hero .portrait.potted {
+    width: min(168cqw, 166cqh);
+    margin-bottom: clamp(0px, calc(30cqh - 26cqw), 14cqh);
+}
+.preview .portrait > div { transform: scale(1.15); transform-origin: 50% 82%; }
+.profile { text-align: center; padding-inline: 6px; }
+.hero.screen .name {
+    font: 650 clamp(1.35rem, 3.2vh, 1.72rem)/1.1 var(--font-display);
+    color: var(--color-title);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.summary, .small { color: var(--color-text-muted); font-weight: 700; }
+.summary { font-size: .87rem; margin: 2px 0 8px; }
+.small { display: block; margin-top: 4px; font-size: .77rem; }
+.bar {
+    composes: track from "../progress.module.css";
+    width: 94%;
+    margin: auto;
+}
 .actions.screen { flex-direction: row; gap: 10px; }
-.actions.screen button { flex: 1; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; min-height: 44px; font-weight: 800; font-size: 0.9rem; border-radius: var(--radius-pill); }
+.actions.screen button { flex: 1; min-width: 0; padding: 8px 3px; cursor: pointer; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; min-height: 44px; font-weight: 800; font-size: clamp(.78rem, 3.75vw, .94rem); border-radius: var(--radius-pill); }
 .actions.screen button:first-child { background: var(--berry); color: var(--color-on-fill); border: 1px solid var(--color-fill); box-shadow: var(--shadow-button); }
 .actions.screen button[type="button"]:last-child { background: var(--cream-face); color: var(--color-title); border: 1px solid var(--color-border); box-shadow: var(--relief); }
 
@@ -39,7 +62,8 @@
     position: absolute;
     top: 8px;
     right: 8px;
-    z-index: 1;
+    z-index: 2;
+    cursor: pointer;
     width: 42px;
     height: 42px;
     min-height: 42px;
@@ -54,14 +78,9 @@
     box-shadow: var(--relief);
 }
 
-/* modo tamagotchi */
-.care { display: flex; gap: 10px; }
-.care > div { flex: 1; display: flex; flex-direction: column; gap: 5px; }
-.care button { min-height: 40px; text-align: center; font-weight: 800; font-size: 0.85rem; color: var(--color-title); background: var(--cream-face); border: 1px solid var(--color-border); border-radius: var(--radius-pill); box-shadow: var(--relief); cursor: pointer; }
-.care button:disabled { opacity: 0.5; cursor: default; }
-.hero .world { position: relative; }
-/* caixa do narrador; a margem direita livra o botão de compartilhar */
-.speech { position: absolute; z-index: 1; top: 10px; left: 10px; right: 60px; padding: 8px 12px; text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--color-title); background: var(--cream-face); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--relief); }
+
+/* Reservar a mesma largura dos dois lados para centralizar o balão no cenário. */
+.speech { position: absolute; z-index: 1; top: 8px; inset-inline: 58px; margin: 0 auto; max-width: 320px; pointer-events: none; padding: 7px 9px; text-align: center; font-size: .78rem; line-height: 1.23; font-weight: 750; color: var(--color-title); background: var(--cream-face); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--relief); }
 .speech::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--color-border); }
 .away { align-self: center; padding: 16px; text-align: center; font-weight: 700; color: var(--color-title); }
 
@@ -79,7 +98,7 @@ dialog.editor { width: min(560px, calc(100vw - 32px)); }
 dialog.sheet { width: min(520px, calc(100vw - 32px)); }
 .sheetContent { align-items: stretch; }
 
-.main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 
 /* desktop: bichinho à esquerda, painel à direita */
 .layout[data-split] { flex-direction: row; gap: 28px; }
@@ -106,4 +125,13 @@ dialog.sheet { width: min(520px, calc(100vw - 32px)); }
         border: none;
         border-radius: 0;
     }
+}
+
+@media (max-height: 750px) {
+    .hero.screen, .main { gap: 8px; }
+    .summary { margin-bottom: 5px; }
+    .speech { font-size: .71rem; padding-block: 5px; }
+}
+@media (max-width: 355px) {
+    .actions.screen button { font-size: .74rem; gap: 4px; }
 }

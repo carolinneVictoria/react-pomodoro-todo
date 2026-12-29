@@ -1,3 +1,4 @@
+import { PetContext, usePetController } from "./hooks/usePetActions";
 import { PomyoIcon } from "./components/Icons/PomyoIcon";
 import { use, useEffect, useState } from "react";
 import Card from "./components/Card"
@@ -39,6 +40,7 @@ function App() {
   const [view, setView] = useState<View>("timer");
   const { durations, userName, petName, onboarded, ageGroup, theme, keepAwake, update } = useSettings();
 
+  const petController = usePetController();
   const timer = useTimer();
   const { isPro } = usePro();
 
@@ -78,7 +80,7 @@ function App() {
   }
 
   return (
-    <>
+    <PetContext.Provider value={petController}>
       <TopBar view={view} onSelect={setView} />
       <main className="appContainer">
         {isSettings(view) && <SettingsTabs view={view} onSelect={setView} />}
@@ -102,8 +104,8 @@ function App() {
 
           <div className={`view viewSettings viewPet ${view === "pet" ? "viewActive" : ""}`}>
             <Card>
-              {/* a key descarta a prévia de visual ao sair da tela */}
-              <PetScreen key={view === "pet" ? "open" : "closed"} />
+              {/* desmontar descarta a prévia de visual ao sair da tela */}
+              {view === "pet" && <PetScreen />}
             </Card>
           </div>
 
@@ -170,7 +172,7 @@ function App() {
           }
         />
       )}
-    </>
+    </PetContext.Provider>
   )
 
 }
