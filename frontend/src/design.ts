@@ -89,6 +89,7 @@ for (const [id, label] of Object.entries(actions)) {
   get("actions").append(button);
 }
 function update() {
+  get("eat").textContent = stage < 3 ? "Regar" : "Alimentar";
   get("title").textContent = STAGES[stage].name;
   get("stage").style.background =
     worldStyle(look.scene)?.background ?? "#ffe4d9";

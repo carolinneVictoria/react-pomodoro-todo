@@ -31,15 +31,16 @@ export function addDetails({
   const hat = group(body);
   hat.position.y = young ? 0.69 : 0.84;
   if (head === 7) {
-    hat.rotation.set(-0.09, 0, -0.065);
-    const brim = ball(hat, 0xc5773c, 0, 0, 0, 1.01, 0.083, 0.84);
+    hat.position.set(0, young ? 0.596 : 0.757, -0.025);
+    hat.rotation.set(-0.036, 0, -0.047);
+    const brim = ball(hat, 0xc5773c, 0, 0, 0, 1.06, 0.091, 0.944);
     const p = brim.geometry.attributes.position;
     for (let i = 0; i < p.count; i++)
-      p.setY(i, p.getY(i) + 2.65 * p.getX(i) ** 4);
+      p.setY(i, p.getY(i) + 1.85 * p.getX(i) ** 4);
     brim.geometry.computeVertexNormals();
     ball(hat, 0xb96233, 0, 0.17, 0, 0.64, 0.32, 0.57);
     ball(hat, 0x763736, 0, 0.116, 0, 0.667, 0.112, 0.6);
-    star(hat, 0, 0.15, 0.611, 0.146);
+    star(hat, 0, 0.177, 0.644, 0.139);
   }
   if (head === 8) {
     for (const s of [-1, 1]) {
@@ -119,8 +120,8 @@ export function addDetails({
         0x25706f,
         0.027,
         [s * 0.59, 0.066, 1.04],
-        [s * 0.84, 0.09, 0.756],
-        [s * 1.019, 0.102, 0.25],
+        [s * 0.687, 0.079, 0.93],
+        [s * 0.795, 0.106, 0.687],
       );
     }
     line(

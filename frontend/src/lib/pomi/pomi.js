@@ -1,3 +1,4 @@
+import { carePose, careProps } from "./care.js";
 import { addDetails } from "./extras.js";
 import {vertices, indices} from './glove.js';
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -154,7 +155,14 @@ export function createPet(
     }
     tilt = pressure = 0;
     const rising = asleep && s !== "sleep";
+    const changed = state !== s;
     state = s;
+    // A meter refresh can arrive one frame after feeding or playing.
+    if (changed && !still && now()-actionStart < 3250 &&
+        ["idle","hungry","bored","sad"].includes(s) && (gesture==="eat" || gesture==="play")) {
+      routine = null;
+      return;
+    }
     love = joy = 0;
     wake();
     if (rising && !reduced()) action("stretch");
@@ -836,6 +844,7 @@ export function createPet(
       face.scale.set(1.025, 1.025, 1);
     }
     if (head <= 6) hat(cap, head, fitted);
+    let renderCare;
     const details = addDetails({ body, face, root, head, access, young, ball, line, mesh, group });
     const cheeks = [];
     face.position.y = pot ? 0.009 : 0.031;
@@ -1016,7 +1025,10 @@ export function createPet(
           q *= 1 - 0.43 * bell((X - 0.465) / 0.255, (y + 0.955) / 0.089);
         }
         if (z > 0) {
-          if ([7,9].includes(head)) q *= 1 - 0.43 * bell((y - (young ? 0.64 : 0.80))/0.14, x/0.85);
+          if ([7,9].includes(head)) {
+            const brim = head === 7 ? (young ? 0.545 : 0.689) : (young ? 0.64 : 0.80);
+            q *= 1 - 0.43 * bell((y - brim)/0.14, x/0.85);
+          }
           if (head === 10) q *= 1 - 0.34 * bell((y - (young ? 0.48 : 0.63))/0.19, (x-0.52)/0.2);
           if (access === 1 || access === 3) {
             let radius = Math.hypot(X - 0.36, y + 0.005);
@@ -1209,7 +1221,7 @@ export function createPet(
       const shy = power("shy"), tired = power("hungry"), bored = power("bored");
       const stretch = power("stretch"), zen = power("zen"), magic = power("magic");
       const surprise = power("surprise"), smile = power("happy"), stars = power("stars");
-      const sneeze = power("sneeze"), snap = sneeze * Math.exp(-(((seconds-1.35)/0.16)**2));
+      const sneeze = power("sneeze"), snap = sneeze * Math.exp(-(((seconds-1.39)/0.19)**2));
       const calm = still || reduced(), clock = calm ? 0 : t;
       const sway = power("dance") * Math.sin(clock * 4.6);
       const tremble = power("cold") * Math.sin(clock * 32);
@@ -1229,10 +1241,11 @@ export function createPet(
         sleep * 0.045 -
         patting * (0.037 + 0.017 * stroke);
       body.scale.y += stretch*0.049 - droop*0.043 - snap*0.078 + zen*0.021*Math.sin(clock*1.9);
+      body.scale.y -= fx?.squash || 0;
       if (young) face.scale.y = face.scale.x / body.scale.y;
       body.position.y = (body.scale.y - 1) * 0.85;
       body.rotation.y +=
-        ((curious ? yaw : look * 0.44 * (patting || follow)) - shy*0.205 + stars*0.18*Math.sin(clock*2) +
+        ((curious || fx ? yaw : look * 0.44 * (patting || follow)) - shy*0.205 + stars*0.18*Math.sin(clock*2) +
           0.025 * Math.sin(t) -
           body.rotation.y) *
         0.15;
@@ -1257,7 +1270,7 @@ export function createPet(
         (0.018 - 0.013 * read) * Math.sin(t) +
         (state === "shortBreak" ? 0.061 * Math.sin(t * 2.6) : 0);
       body.position.x = -body.rotation.z * 0.61;
-      body.position.y += fx?.hop || 0;
+      body.rotation.z += fx?.lean || 0;
       top.rotation.z =
         -0.043 * Math.sin(3 * t) -
         0.075 * patting * stroke -
@@ -1319,21 +1332,53 @@ export function createPet(
         cheeks[i].material.color.setHex(0xffb6ab).lerp(new T.Color(0xff4871),shy);
         eye.scale.y *= 1 + 0.34*surprise - 0.61*droop - 0.28*shy;
         if (eye.scale.y < 0.5) eye.children[1].visible=false;
-        if (zen+stretch+snap+smile>0.45) {
+        if (zen+stretch+snap+smile+(fx?.happy || 0)>0.45 || (sneeze && seconds>1.18 && seconds<1.79)) {
           eye.visible=false;
           closed[i].visible=true;
-          closed[i].scale.y=smile || stretch ? 1 : -1;
-          closed[i].position.y=smile || stretch ? 0 : 0.126;
+          closed[i].scale.y=smile || stretch || fx?.happy ? 1 : -1;
+          closed[i].position.y=smile || stretch || fx?.happy ? 0 : 0.126;
         }
         const arm = arms[i];
         arm.rotation.z += sign*(2.29*stretch + 0.53*Math.abs(sway));
         const gather = magic+bored+power("cold");
         if(gather) {
-          arm.position.lerp(new T.Vector3(sign*(magic ? 0.46 : 0.62),bored ? -0.47 : -0.46,1.11),gather);
+          arm.position.lerp(grip.set(
+            sign * (magic ? 0.46 : bored ? 0.69 : 0.62),
+            bored ? (pot ? -0.72 : -0.68) : -0.46,
+            pot ? 1.24 : bored ? 0.82 : 1.11,
+          ),gather);
           arm.rotation.x += (-0.54-arm.rotation.x)*gather;
           arm.rotation.z += (-sign*(bored ? 2.96 : 0.86)-arm.rotation.z)*gather;
         }
       });
+      if (fx) {
+        renderCare ??= careProps({root,ball,line,group,mesh});
+        const food = fx.left !== undefined;
+        for (let i=0; i<arms.length; i++) {
+          const arm=arms[i], sign=i ? 1 : -1;
+          if (food || fx.x !== undefined) {
+            const reach = food ? fx.grip : fx.energy;
+            const catchBall = food ? 0 : fx.touch * Math.max(0,sign*fx.x);
+            grip.set(sign*(food ? 0.31 + 0.125*fx.left : 0.73 + catchBall*0.168),
+              food ? -0.286 - 0.109*fx.left + fx.biteLift : -0.47 - catchBall*0.114, food ? 1.28 : 1.34);
+            grip.sub(body.position).applyQuaternion(body.quaternion.clone().invert()).divide(body.scale);
+            arm.position.lerp(grip,reach);
+            arm.rotation.x += (-0.76-arm.rotation.x)*reach;
+            arm.rotation.z += (-sign*(food ? 1.13 : 0.68 + catchBall*0.6)-arm.rotation.z)*reach;
+          }
+        }
+      }
+      // Keep the lower mittens ahead of the rolled rim even when the head leans.
+      if (pot && !read) {
+        body.updateMatrix();
+        for (const arm of arms) {
+          grip.copy(arm.position).applyMatrix4(body.matrix);
+          const front=Math.sqrt(Math.max(0,1.39**2-grip.x**2));
+          const clearance=front*(1-Math.max(0, Math.min(1, (grip.y+0.56)/0.46)));
+          if (grip.z < clearance) arm.position.z += (clearance-grip.z)/body.matrix.elements[10];
+        }
+      }
+      renderCare?.(fx ? gesture : "",fx,seconds,calm);
       details(joy ? 3-(joy-now())/1000 : -1, shy, magic, clock, calm);
       updateArms();
       mouth.visible = showMouth && !cheer && !sleep && yawn < 0.1;
@@ -1628,7 +1673,8 @@ export function createPet(
     const age = (now() - actionStart) / 1000;
     if (age > (gesture === "read" ? 12 : 3.25)) gesture = "";
     const fx =
-      gesture === "eat" ? eatFx(age) : gesture === "play" ? playFx(age) : null;
+      gesture === "eat" || gesture === "play"
+        ? carePose(gesture, age, opts.stage < 3, reduced()) : null;
     const directLook = now() - curiousAt < 4710;
     if (gesture || directLook) auto = null;
     if (auto && auto.contextual && !auto.sampled) {
@@ -1708,7 +1754,7 @@ export function createPet(
       bookTime,
       fx,
     );
-    showCare(fx, age);
+
     if (opts.expression === 1 && !sleep && !cheer && !patting && !motion)
       wink.scale.y = 0.11;
     if (opts.expression === 1 && !sleep && !cheer && !patting && !motion)
@@ -1719,6 +1765,10 @@ export function createPet(
 
     renderer.render();
     if (!still && !reduced()) {
+      if (motion==="sneeze" && seconds>=1.31 && seconds<1.92) {
+        pin.set(0,-0.12,1.05).applyMatrix4(sleepFace.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+        drawPuff(seconds-1.31,false,pin);
+      }
       if(read){
         if(!hadBook){sound.puff();exitPlayed=false;}
         bookCenter.setFromMatrixPosition(bookMesh.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
@@ -1786,97 +1836,18 @@ export function createPet(
       h.rotation.set(.12,.55*Math.sin(6*u+j),side*(-.26+.23*Math.cos(5*u)));
     });
   }
-  // Alimentar e brincar: 3 s cada. Semente, broto e mudinha recebem água.
-  const smooth = (x) => {
-    const u = Math.max(0, Math.min(x, 1));
-    return u * u * (3 - 2 * u);
-  };
-  function eatFx(age) {
-    const chewing = age > 0.8 && age < 2.3;
-    return {
-      eyeX: 0,
-      eyeY: age < 0.8 && !reduced() ? 0.3 * (1 - smooth(age / 0.8)) : 0,
-      chew: chewing ? 0.035 + 0.085 * Math.abs(Math.sin((age - 0.8) * 9)) : age < 0.8 ? 0.13 : 0,
-      hop: 0,
-    };
-  }
-  const ballX = (age) => (reduced() ? 0.6 : 0.95 * Math.cos((age * Math.PI) / 0.8));
-  const ballUp = (age) => (reduced() ? 0 : Math.abs(Math.cos((age * Math.PI) / 0.8)));
-  function playFx(age) {
-    return {
-      eyeX: ballX(age) * 0.4,
-      eyeY: ballUp(age) * 0.25 - 0.2,
-      chew: 0,
-      // pula por cima quando a bola passa pela frente
-      hop: reduced() ? 0 : 0.16 * Math.sin((age * Math.PI) / 0.8) ** 2,
-    };
-  }
-  let props;
-  function makeProps() {
-    const food = group(scene),
-      water = group(scene),
-      toy = group(scene);
-    ball(food, 0xd99a52, 0, 0, 0, 0.25, 0.25, 0.09);
-    for (const [x, y] of [[-0.1, 0.08], [0.09, 0.11], [0.02, -0.04], [-0.08, -0.12], [0.13, -0.08]])
-      ball(food, 0x5a3420, x, y, 0.085, 0.042, 0.042, 0.03);
-    for (let i = 0; i < 3; i++) {
-      const drop = group(water);
-      ball(drop, 0x63b8ee, 0, 0, 0, 0.085, 0.095, 0.085, 0.3);
-      ball(drop, 0x63b8ee, 0, 0.085, 0, 0.04, 0.075, 0.04, 0.3);
-    }
-    ball(toy, 0xf5f0e6, 0, 0, 0, 0.27, 0.27, 0.27, 0.2);
-    ball(toy, 0xe5484d, 0, 0, 0, 0.278, 0.085, 0.278, 0.2);
-    ball(toy, 0x3f7fd9, 0, 0, 0, 0.085, 0.279, 0.279, 0.2);
-    return { food, water, toy };
-  }
-  const bite = new T.Vector3();
-  function showCare(fx, age) {
-    if (!fx) {
-      if (props) props.food.visible = props.water.visible = props.toy.visible = false;
-      return;
-    }
-    props ??= makeProps();
-    const { food, water, toy } = props;
-    const playing = gesture === "play",
-      plant = opts.stage < 3;
-    food.visible = !playing && !plant && age < 2.1;
-    water.visible = !playing && plant;
-    toy.visible = playing;
-    if (playing) {
-      const r = smooth(age / 0.2) * smooth((3.2 - age) / 0.25);
-      toy.scale.setScalar(r);
-      // o chão fica na mesma altura em todos os estágios
-      toy.position.set(ballX(age), -1.19 + 0.28 + 0.62 * ballUp(age), 1.55);
-      toy.rotation.set(age * 2, 0, -ballX(age) * 3);
-      return;
-    }
-    sleepFace.updateWorldMatrix(true, false);
-    bite.set(0, -0.2, 1.3).applyMatrix4(sleepFace.matrixWorld);
-    if (plant) {
-      water.children.forEach((drop, i) => {
-        const u = (age - i * 0.45) / 0.8;
-        drop.visible = u > 0 && u < 1;
-        drop.position.set(bite.x + (i - 1) * 0.16, bite.y + 0.9 * (1 - u * u), bite.z);
-      });
-      return;
-    }
-    const fall = reduced() ? 1 : smooth(age / 0.8);
-    food.position.set(bite.x + 0.5 * (1 - fall), bite.y + 0.85 * (1 - fall), bite.z + 0.1);
-    // some em três mordidas
-    food.scale.setScalar(age < 0.95 ? 1 : age < 1.45 ? 0.72 : age < 1.95 ? 0.46 : 0.25);
-  }
   function clear() {
     scene.traverse((o) => {
       o.geometry?.dispose();
       o.material?.dispose();
     });
-    scene.clear(); affection=props=undefined;
+    scene.clear(); affection=undefined;
   }
   let wink, bookMesh;
-  function drawPuff(age, departing=false) {
+  function drawPuff(age, departing=false, center=bookCenter) {
     const u = age / 0.61,
       fade = Math.sin(Math.PI * u) ** 0.7;
-    const center = bookCenter;
+    const sneeze = center !== bookCenter;
     const scale =
       opts.stage < 3
         ? [0.555, 0.605, 0.65][opts.stage]
@@ -1884,17 +1855,26 @@ export function createPet(
     ctx.save();
     ctx.scale(W / 620, H / 500);
     ctx.translate(310 + (center.x * 620) / 3.9, 250 - (center.y * 500) / 3.14);
+    if (sneeze) {
+      ctx.translate(0,scale*(12+72*u));
+      ctx.scale(0.74,0.74);
+    }
     ctx.scale(scale, scale);
     for (let side of [-1, 1]) {
       for (let j = 0; j < 5; j++) {
         let x = side * ((departing ? 9+106*u*u : 26 + 112 * (1 - (1 - u) ** 2)) + Math.sin(j * 4) * 15);
         let y = (j - 2) * (7 + u * 22) - u * 22;
+        if (sneeze) {
+          x = side * (6+u*58+Math.sin(j*4)*16);
+          y = (j-2)*(4+u*10)+Math.sin(j*2)*7;
+        }
         ctx.globalAlpha = fade * 0.95;
         ctx.fillStyle = j % 2 ? "#fff7da" : "#fffef8";
         ctx.beginPath();
-        ctx.arc(x, y, ((departing?21:15) + 6 * Math.cos(j * 4)) * fade, 0, Math.PI * 2);
+        ctx.arc(x, y, ((sneeze ? 21 : departing ? 21 : 15) + 6 * Math.cos(j * 4)) * fade, 0, Math.PI * 2);
         ctx.fill();
       }
+      if (sneeze) continue;
       ctx.fillStyle = "#ffda65";
       ctx.save();
       ctx.translate(side * (94 + 74 * u), -58 * u);

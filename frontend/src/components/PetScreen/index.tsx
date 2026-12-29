@@ -88,7 +88,7 @@ export const PetScreen = () => {
                         <div className={pet.bar} role="meter" aria-label={need.label} aria-valuenow={need.value} aria-valuemin={0} aria-valuemax={100}>
                             <div style={{ width: `${need.value}%` }} />
                         </div>
-                        <button type="button" onClick={() => takeCare(need)} disabled={!need.ready}>{need.action}</button>
+                        <button type="button" onClick={() => takeCare(need)} disabled={!need.ready}>{stage < 3 && need.gesture === "eat" ? "Regar" : need.action}</button>
                     </div>
                 ))}
             </div>
