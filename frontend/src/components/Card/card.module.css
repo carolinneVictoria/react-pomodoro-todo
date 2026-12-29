@@ -264,3 +264,12 @@
     background: var(--color-fill);
 }
 
+
+/* lista dentro do painel da tela de foco: ocupa a altura disponível */
+.sideList { display: flex; flex-direction: column; gap: var(--space-3); }
+.sideList .tarefaContainer { max-height: none; overflow-y: auto; padding-right: var(--space-2); }
+.sideList .progressoContainer { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+.sideList .divisor { margin: 0; }
+/* deixa o fundo translúcido do painel aparecer entre os itens */
+.sideList ul { background: transparent; }
+.sideList li { background-color: color-mix(in srgb, var(--color-bg-card) 60%, transparent); }
