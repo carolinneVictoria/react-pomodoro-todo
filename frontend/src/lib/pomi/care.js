@@ -13,24 +13,28 @@ export function carePose(name, t, plant, calm) {
   const energy = calm ? 0 : start * end;
   const happy = energy * ease((t - 2.22) / 0.31);
   if (name === "play") {
-    // Each arc ends in a catch. A short pause lets the hand absorb the impact.
-    const u = Math.max(0, Math.min(3, (t - 0.38) / 0.81));
-    const i = Math.min(2, Math.floor(u)),
-      p = u - i;
-    const f = ease((p - 0.065) / 0.87),
-      x = (i % 2 ? -1 : 1) * (1 - 2 * f);
-    const lift = Math.sin(Math.PI * f);
-    const touch = energy * (1 - lift) ** 3;
+    // Shorter flights after each impact, with constant gravity.
+    const time = Math.max(0, t - 0.12);
+    const landings = [0, 0.9, 1.64, 2.2];
+    let height = 0,
+      impact = 0;
+    for (let i = 1; i < landings.length; i++) {
+      const from = landings[i - 1],
+        to = landings[i];
+      if (time >= from && time < to)
+        height = 3.15 * (time - from) * (to - time);
+      impact += pulse(time, to, 0.049) * (1.24 - i * 0.24);
+    }
+    const x = calm ? 0 : -1.51 + 3.02 * ease(t / 2.62);
+    const size = 0.88 * ease(t / 0.22) * ease((2.67 - t) / 0.31);
+    const follow = calm ? 0 : start * ease((2.63 - t) / 0.46);
     return {
-      x: calm ? 0 : x,
-      lift: calm ? 0 : lift,
-      touch,
-      energy,
-      happy: 0,
-      eyeX: energy * x * 0.46,
-      eyeY: energy * (-0.38 + 0.2 * lift),
-      lean: -energy * x * 0.076,
-      squash: touch * 0.024,
+      ball: { x, size, height: calm ? 0 : height, impact: calm ? 0 : impact },
+      happy: ease((t - 2.36) / 0.26) * ease((3.25 - t) / 0.24),
+      eyeX: follow * x * 0.37,
+      eyeY: follow * (height * 0.55 - 0.54),
+      lean: 0,
+      squash: 0,
       chew: 0,
     };
   }
@@ -70,10 +74,10 @@ export function carePose(name, t, plant, calm) {
   };
 }
 
-export function careProps({ root, ball, line, group, mesh }) {
+export function careProps({ root, ball, line, group, mesh, cam }) {
   const cookie = group(root),
     water = group(root),
-    toy = group(root),
+    toy = group(root.parent),
     can = group(water);
   const crumbs = group(root);
   ball(cookie, 0xc57a38, 0, -0.015, 0, 0.236, 0.235, 0.085);
@@ -142,19 +146,23 @@ export function careProps({ root, ball, line, group, mesh }) {
     water.visible = name === "eat" && fx.pour !== undefined;
     cookie.visible = crumbs.visible = name === "eat" && !water.visible;
     if (toy.visible) {
-      const r = ease(t / 0.36) * ease((3.25 - t) / 0.42);
-      toy.scale.set(r * (1 + 0.056 * fx.touch), r * (1 - 0.09 * fx.touch), r);
-      toy.position.set(
-        fx.x * 0.746,
-        -0.48 + fx.lift * 0.145 - 0.032 * fx.touch,
-        1.62,
-      );
-      toy.rotation.set(0.12, 0.15, -fx.x * 2.86);
+      const { x, size, height, impact } = fx.ball;
+      const sy = size * (1 - 0.15 * impact);
+      toy.visible = size > 0;
+      toy.scale.set(size * (1 + 0.08 * impact), sy, size);
+      toy.position
+        .set(x, BALL_FLOOR + height + 0.234 * sy, 2.1)
+        .applyQuaternion(cam.quaternion);
+      toy.rotation.set(0, 0, -x * 3.5);
     }
     if (water.visible) {
       const r = ease(t / 0.39) * ease((2.61 - t) / 0.51);
       can.scale.setScalar(r);
-      can.position.set(-1.707 - 0.18 * (1 - fx.pour), 0.73 + 0.21 * (1 - fx.pour), 1.19);
+      can.position.set(
+        -1.707 - 0.18 * (1 - fx.pour),
+        0.73 + 0.21 * (1 - fx.pour),
+        1.19,
+      );
       can.rotation.z = -0.84 * fx.pour;
       drops.forEach((d, i) => {
         const u = (t - 0.63 - i * 0.166) / 0.55;
@@ -194,4 +202,31 @@ export function careProps({ root, ball, line, group, mesh }) {
         });
     }
   };
+}
+
+// The toy moves in front of the pot, on the same floor for every stage.
+const BALL_FLOOR = -1.34;
+export function ballShadow(buf, width, height, ball) {
+  if (!ball?.size) return;
+  const cx = width * (0.5 + ball.x / 3.9);
+  const cy = height * (0.5 - BALL_FLOOR / 3.14);
+  const rx = (width / 3.9) * (0.18 + ball.height * 0.15);
+  const ry = (height / 3.14) * (0.039 + ball.height * 0.045);
+  const alpha = (ball.size * 0.66) / (1 + 5 * ball.height);
+  for (
+    let y = Math.max(0, Math.floor(cy - 3 * ry));
+    y < Math.min(height, cy + 3 * ry);
+    y++
+  ) {
+    const row = alpha * Math.exp(-(((y - cy) / ry) ** 2));
+    for (
+      let x = Math.max(0, Math.floor(cx - 3 * rx));
+      x < Math.min(width, cx + 3 * rx);
+      x++
+    ) {
+      const i = (y * width + x) * 4;
+      const opacity = row * Math.exp(-(((x - cx) / rx) ** 2));
+      buf[i + 3] += (255 - buf[i + 3]) * opacity;
+    }
+  }
 }

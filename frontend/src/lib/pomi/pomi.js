@@ -1,4 +1,4 @@
-import { carePose, careProps } from "./care.js";
+import { ballShadow, carePose, careProps } from "./care.js";
 import { addDetails } from "./extras.js";
 import {vertices, indices} from './glove.js';
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -1352,20 +1352,16 @@ export function createPet(
         }
       });
       if (fx) {
-        renderCare ??= careProps({root,ball,line,group,mesh});
-        const food = fx.left !== undefined;
-        for (let i=0; i<arms.length; i++) {
-          const arm=arms[i], sign=i ? 1 : -1;
-          if (food || fx.x !== undefined) {
-            const reach = food ? fx.grip : fx.energy;
-            const catchBall = food ? 0 : fx.touch * Math.max(0,sign*fx.x);
-            grip.set(sign*(food ? 0.31 + 0.125*fx.left : 0.73 + catchBall*0.168),
-              food ? -0.286 - 0.109*fx.left + fx.biteLift : -0.47 - catchBall*0.114, food ? 1.28 : 1.34);
+        renderCare ??= careProps({root,ball,line,group,mesh,cam});
+        if (fx.left !== undefined) {
+          arms.forEach((arm,i) => {
+            const sign = i ? 1 : -1;
+            grip.set(sign*(0.31 + 0.125*fx.left), -0.286 - 0.109*fx.left + fx.biteLift, 1.28);
             grip.sub(body.position).applyQuaternion(body.quaternion.clone().invert()).divide(body.scale);
-            arm.position.lerp(grip,reach);
-            arm.rotation.x += (-0.76-arm.rotation.x)*reach;
-            arm.rotation.z += (-sign*(food ? 1.13 : 0.68 + catchBall*0.6)-arm.rotation.z)*reach;
-          }
+            arm.position.lerp(grip,fx.grip);
+            arm.rotation.x += (-0.76-arm.rotation.x)*fx.grip;
+            arm.rotation.z += (-sign*1.13-arm.rotation.z)*fx.grip;
+          });
         }
       }
       // Keep the lower mittens ahead of the rolled rim even when the head leans.
@@ -1395,6 +1391,10 @@ export function createPet(
         open.scale.y = 0.098;
       }
       if (droop) mouth.scale.y = -0.49;
+      if (fx?.ball && fx.happy > 0.32) {
+        mouth.visible = false;
+        open.visible = tongue.visible = showMouth;
+      }
       if (fx?.chew) {
         mouth.visible = false;
         open.visible = showMouth;
@@ -1485,10 +1485,11 @@ export function createPet(
     a = new Float32Array(30000);
   cam.updateMatrixWorld();
   const renderer = {
-    render() {
+    render(toy) {
       scene.updateMatrixWorld();
       Z.fill(-100);
       buf.set(shade);
+      ballShadow(buf, W, H, toy);
       scene.traverseVisible((o) => {
         if (!o.isMesh) return;
         let {
@@ -1763,7 +1764,7 @@ export function createPet(
     const fed = gesture === "eat" && age > 2.2;
     showPat(patting || fed, patting ? (now() - patStart) / 1000 : age - 2.2, patting ? (love - now()) / 1000 : 3.25 - age, patting);
 
-    renderer.render();
+    renderer.render(fx?.ball);
     if (!still && !reduced()) {
       if (motion==="sneeze" && seconds>=1.31 && seconds<1.92) {
         pin.set(0,-0.12,1.05).applyMatrix4(sleepFace.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
