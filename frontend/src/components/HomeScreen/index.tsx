@@ -4,6 +4,7 @@ import card from "../Card/card.module.css";
 import { Pomi } from "../Pomi";
 import { worldUrl } from "../../lib/pomi/appearance";
 import { ConfirmDiscard } from "../ConfirmDiscard";
+import { HomeTasks } from "../HomeTasks";
 import { IconPause, IconPlay, IconReset } from "../Icons";
 import type { PomodoroMode } from "../Timer/Timer";
 import { useHomeScreen } from "../../hooks/useHomeScreen";
@@ -68,6 +69,8 @@ export const HomeScreen = ({ active }: { active: boolean }) => {
                     <span>{timer.cycle} de {timer.cyclesUntilLong} focos</span>
                 </div>
             </section>
+
+            <HomeTasks />
 
             <ConfirmDiscard {...dialog} />
         </div>

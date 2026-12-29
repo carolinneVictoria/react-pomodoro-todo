@@ -152,3 +152,19 @@
 @media (max-width: 768px) {
     .home { padding-top: calc(60px + env(safe-area-inset-top)); }
 }
+
+/* desktop com a lista aberta: duas colunas iguais (bichinho e cronômetro | tarefas) */
+@media (min-width: 961px) {
+    .home:has(> aside) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 520px));
+        grid-template-rows: minmax(160px, 440px) auto;
+        justify-content: center;
+        align-content: center;
+        align-items: stretch;
+        gap: 0 24px;
+        padding: calc(68px + env(safe-area-inset-top)) 24px calc(24px + var(--banner-h, 0px) + env(safe-area-inset-bottom));
+    }
+    .home:has(> aside) .stage { grid-area: 1 / 1; min-height: 0; position: relative; }
+    .home:has(> aside) .panel { grid-area: 2 / 1; position: relative; justify-self: center; width: calc(100% - 32px); }
+}

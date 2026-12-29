@@ -23,6 +23,12 @@ export type Settings = {
     petLook: PetLook;
     // convite para iniciar um novo pomodoro depois do fim de uma fase
     reminders: boolean;
+    // horário "HH:MM" do lembrete diário para focar ("" = desligado)
+    dailyReminderTime: string;
+    // aviso das tarefas com data (Pro)
+    taskReminders: boolean;
+    // aviso de sequência em risco / meta diária
+    streakAlerts: boolean;
     // mantém a tela acesa com o cronômetro rodando; fica apenas neste aparelho
     keepAwake: boolean;
     // fim de fase toca como alarme (Android); fica apenas neste aparelho

@@ -3,11 +3,11 @@
 export const webNotificationsSupported =
     typeof window !== "undefined" && "Notification" in window && !/Android/i.test(navigator.userAgent);
 
-type WebNotice = { tag: "end" | "invite"; title: string; body: string; at: number };
+type WebNotice = { tag: string; title: string; body: string; at: number };
 
-const pending = new Map<WebNotice["tag"], { id: number; at: number; show: () => void }>();
+const pending = new Map<string, { id: number; at: number; show: () => void }>();
 
-export function cancelWebNotice(tag: WebNotice["tag"]) {
+export function cancelWebNotice(tag: string) {
     window.clearTimeout(pending.get(tag)?.id);
     pending.delete(tag);
 }

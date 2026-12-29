@@ -228,3 +228,8 @@
 
 /* aproxima o bichinho nas miniaturas; o fundo (cenário) não é ampliado */
 .customizer .option > div > * { transform: scale(1.7); transform-origin: 50% 78%; }
+
+/* celular: as categorias continuam à mão enquanto os itens rolam */
+@media (max-width: 768px) {
+    .customizer .tabs { position: sticky; top: 0; z-index: 2; background: var(--color-bg-card); }
+}

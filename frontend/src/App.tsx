@@ -19,6 +19,7 @@ import { Credits } from "./components/Credits";
 import { Onboarding } from "./components/Onboarding";
 import { useSettings } from "./hooks/useSettings";
 import { useAds } from "./hooks/useAds";
+import { useReminders } from "./hooks/useReminders";
 import { useKeepAwake } from "./hooks/useKeepAwake";
 import { useBackButton } from "./hooks/useBackButton";
 import { BottomNav } from "./components/BottomNav";
@@ -55,6 +56,7 @@ function App() {
     document.title = timer.isRunning ? `${timer.formattedTime} · ${label}` : "Pomyo";
   }, [timer.isRunning, timer.formattedTime, timer.mode]);
 
+  useReminders();
   useKeepAwake(keepAwake && timer.isRunning);
 
   useBackButton({

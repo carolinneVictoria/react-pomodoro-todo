@@ -4,6 +4,7 @@ import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { StatusBar, Style } from "@capacitor/status-bar";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { cancelWebNotice, scheduleWebNotice } from "./webNotifications";
+import { REMINDER_IDS, type Reminder } from "./reminders";
 import type { PomodoroMode } from "../components/Timer/Timer";
 
 export const isNative = Capacitor.isNativePlatform();
@@ -59,7 +60,7 @@ export async function initNative() {
         importance: 4, visibility: 1, vibration: true,
     }).catch(() => {});
     await LocalNotifications.createChannel({
-        id: INVITE_CHANNEL, name: "Lembretes", description: "Convite para iniciar um novo pomodoro",
+        id: INVITE_CHANNEL, name: "Lembretes", description: "Lembretes de foco, tarefas e sequência",
         importance: 3, visibility: 1, vibration: false,
     }).catch(() => {});
 }
@@ -163,6 +164,36 @@ export async function cancelInvite() {
         return;
     }
     await LocalNotifications.cancel({ notifications: [{ id: INVITE_NOTIFICATION_ID }] }).catch(() => {});
+}
+
+const WEB_HORIZON_MS = 24 * 60 * 60 * 1000;
+let remindersQueue = Promise.resolve();
+
+// Substitui todos os lembretes agendados; em fila para uma chamada não atropelar a outra
+export function syncReminders(reminders: Reminder[]) {
+    remindersQueue = remindersQueue.then(async () => {
+        if (!isNative) {
+            REMINDER_IDS.forEach((id) => cancelWebNotice(`reminder-${id}`));
+            // no navegador só funciona com a aba aberta
+            for (const { id, ...r } of reminders) {
+                if (r.at - Date.now() < WEB_HORIZON_MS) scheduleWebNotice({ tag: `reminder-${id}`, ...r });
+            }
+            return;
+        }
+        await LocalNotifications.cancel({ notifications: REMINDER_IDS.map((id) => ({ id })) });
+        if (!reminders.length) return;
+        await LocalNotifications.schedule({
+            notifications: reminders.map(({ at, ...r }) => ({
+                ...r,
+                smallIcon: "ic_stat_notification",
+                iconColor: "#cc4552",
+                channelId: INVITE_CHANNEL,
+                isExactNotification: false,
+                schedule: { at: new Date(at), allowWhileIdle: true },
+            })),
+        });
+    }).catch(() => {});
+    return remindersQueue;
 }
 
 export function setNativeKeepAwake(on: boolean) {
