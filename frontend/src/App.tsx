@@ -10,6 +10,7 @@ import { AccountSettings, CloudAccount, Preferences, TimeSettings } from "./comp
 import { Stats } from "./components/Stats";
 import { PetScreen } from "./components/PetScreen";
 import { EvolutionDialog } from "./components/EvolutionDialog";
+import { ReturnDialog } from "./components/ReturnDialog";
 import { NotificationPrompt } from "./components/NotificationPrompt";
 import { ProScreen } from "./components/ProScreen";
 import { usePro } from "./hooks/usePro";
@@ -86,11 +87,6 @@ function App() {
           <div className={`view ${view === "todo" ? "viewActive" : ""}`}>
           <Card>
             <Card.Add>
-              <Dialog isOpen={showDialog} onClose={closeFormTodoDialog}>
-                <ToDoForm key={selectedTodo?.id ?? "new"} onSubmit={handleFormSubmit} todo={selectedTodo}
-                  defaultValue={selectedTodo?.description}
-                />
-              </Dialog>
               <button
                 className="adicionarTarefa" aria-label="Adicionar tarefa"
                 type="button"
@@ -154,9 +150,16 @@ function App() {
       </main>
       <HomeScreen active={view === "timer"} />
       <BottomNav view={view} onSelect={setView} />
+      {/* fora das abas: a tela de Foco também abre o formulário, e um modal dentro de uma aba oculta trava a página */}
+      <Dialog isOpen={showDialog} onClose={closeFormTodoDialog}>
+        <ToDoForm key={selectedTodo?.id ?? "new"} onSubmit={handleFormSubmit} todo={selectedTodo}
+          defaultValue={selectedTodo?.description}
+        />
+      </Dialog>
       <UndoToast />
       <UpdateNotices onboarded={onboarded} busy={timer.isRunning} />
       <EvolutionDialog />
+      <ReturnDialog />
       <NotificationPrompt />
       {!onboarded && (
         <Onboarding

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import type { createPet, PomiState } from '../lib/pomi/pomi.js';
+import type { createPet, PomiGesture, PomiState } from '../lib/pomi/pomi.js';
 import { toAppearance } from '../lib/pomi/appearance';
 import type { PetLook } from '../lib/petLook';
 import { useSettings } from './useSettings';
 
-type Options = { state: PomiState; stage: number; look: PetLook; label: string; celebrateKey: number; size?: number };
+type Options = { state: PomiState; stage: number; look: PetLook; label: string; celebrateKey: number; size?: number; gesture?: PomiGesture | null };
 
 // ciclo de vida do motor 3D; devolve as refs do contêiner
-export function usePomi({ state, stage, look, label, celebrateKey, size }: Options) {
+export function usePomi({ state, stage, look, label, celebrateKey, size, gesture }: Options) {
     const wrapper = useRef<HTMLDivElement>(null);
     const host = useRef<HTMLDivElement>(null);
     const pet = useRef<ReturnType<typeof createPet>>(null);
@@ -52,6 +52,11 @@ export function usePomi({ state, stage, look, label, celebrateKey, size }: Optio
     useEffect(() => {
         pet.current?.setState(state);
     }, [state, ready]);
+
+    // depois do setState, que interromperia o gesto
+    useEffect(() => {
+        if (gesture) pet.current?.[gesture.name]();
+    }, [gesture]);
 
     useEffect(() => {
         if (celebrateKey > celebrated.current) pet.current?.celebrate();

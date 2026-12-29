@@ -1,5 +1,6 @@
 import { PomyoIcon } from "../Icons/PomyoIcon";
 import { useEffect, useState } from "react";
+import { newCare } from "../../lib/tamagotchi";
 import styles from "./settings.module.css";
 import { useSettings } from "../../hooks/useSettings";
 import { useAuth } from "../../hooks/useAuth";
@@ -165,7 +166,7 @@ const NotificationsStatus = () => {
 };
 
 export const Preferences = () => {
-    const { cyclesUntilLong, autoStart, sound, vibration, reminders, keepAwake, alarm, theme, dailyReminderTime, taskReminders, streakAlerts, update } = useSettings();
+    const { cyclesUntilLong, autoStart, sound, vibration, reminders, keepAwake, alarm, theme, dailyReminderTime, taskReminders, streakAlerts, tamagotchi, update } = useSettings();
     const { isPro, openPaywall } = usePro();
     const preview = useThemePreview();
     // quem assina enquanto vê a prévia fica com o tema escolhido
@@ -225,6 +226,16 @@ export const Preferences = () => {
                     />
                 </label>
             ))}
+
+            <label className={styles.switchRow}>
+                <span>Modo tamagotchi</span>
+                <input
+                    type="checkbox"
+                    role="switch"
+                    checked={!!tamagotchi}
+                    onChange={(e) => update({ tamagotchi: e.target.checked ? newCare() : null })}
+                />
+            </label>
 
             <label className={styles.switchRow}>
                 <span>Lembrete diário para focar</span>

@@ -2,6 +2,7 @@ import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "./homescreen.module.css";
 import card from "../Card/card.module.css";
 import { Pomi } from "../Pomi";
+import { Narrator } from "../Narrator";
 import { worldUrl } from "../../lib/pomi/appearance";
 import { ConfirmDiscard } from "../ConfirmDiscard";
 import { HomeTasks } from "../HomeTasks";
@@ -12,7 +13,7 @@ import { useHomeScreen } from "../../hooks/useHomeScreen";
 const MODES: PomodoroMode[] = ["pomodoro", "short", "long"];
 
 export const HomeScreen = ({ active }: { active: boolean }) => {
-    const { timer, look, scene, focusTodo, dialog, changeMode, reset, startLabel, petState, petStage, petLabel, onPet } = useHomeScreen();
+    const { timer, look, scene, focusTodo, dialog, changeMode, reset, startLabel, petState, petStage, petLabel, onPet, petAway, awayMessage, speech } = useHomeScreen();
 
     return (
         <div className={styles.home} hidden={!active}>
@@ -22,16 +23,21 @@ export const HomeScreen = ({ active }: { active: boolean }) => {
             </picture>
 
             <div className={styles.stage}>
-                <Pomi
-                    className={styles.pet}
-                    size={900}
-                    state={petState}
-                    stage={petStage}
-                    look={look}
-                    celebrateKey={timer.totalPomodoros}
-                    label={petLabel}
-                    onPet={onPet}
-                />
+                {speech && <Narrator text={speech} className={styles.speech} />}
+                {petAway ? (
+                    <p className={styles.away}>{awayMessage}</p>
+                ) : (
+                    <Pomi
+                        className={styles.pet}
+                        size={900}
+                        state={petState}
+                        stage={petStage}
+                        look={look}
+                        celebrateKey={timer.totalPomodoros}
+                        label={petLabel}
+                        onPet={onPet}
+                    />
+                )}
             </div>
 
             <section className={styles.panel} aria-label="Cronômetro">

@@ -4,6 +4,7 @@ import { useTodo } from "./useTodo";
 import { useSettings } from "./useSettings";
 import { usePetLook } from "./usePetLook";
 import { useDiscardGuard } from "./useDiscardGuard";
+import { useTamagotchi } from "./useTamagotchi";
 import { hapticTap } from "../lib/native";
 import { petDisplayName, stageIndex } from "../lib/pet";
 
@@ -15,6 +16,7 @@ export function useHomeScreen() {
     const { todos } = useTodo();
     const { petName, vibration } = useSettings();
     const { look } = usePetLook();
+    const care = useTamagotchi();
     const focusTodo = todos.find((t) => t.id === timer.activeTodoId);
     const started = timer.secondsLeft < timer.totalSeconds;
     // sem cenário escolhido, a tela de início usa o jardim
@@ -30,10 +32,13 @@ export function useHomeScreen() {
         scene,
         focusTodo,
         dialog,
+        petAway: care.away,
+        awayMessage: care.awayMessage,
+        speech: care.speech,
         changeMode,
         reset: () => guard(timer.reset),
         startLabel: timer.isRunning ? "Pausar" : started ? "Continuar" : "Iniciar",
-        petState: timer.isRunning ? POMI_STATE[timer.mode] : ("idle" as const),
+        petState: timer.isRunning ? POMI_STATE[timer.mode] : care.sad ? ("sad" as const) : ("idle" as const),
         petStage: stageIndex(timer.totalPomodoros),
         petLabel: `Fazer carinho em ${petDisplayName(petName)}`,
         onPet: () => { if (vibration) hapticTap(); },
