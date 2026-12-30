@@ -10,20 +10,22 @@ import { HomeTasks } from "../HomeTasks";
 import { IconPause, IconPlay, IconReset } from "../Icons";
 import type { PomodoroMode } from "../Timer/Timer";
 import { useHomeScreen } from "../../hooks/useHomeScreen";
+import { useFloorAlign } from "../../hooks/useFloorAlign";
 
 const MODES: PomodoroMode[] = ["pomodoro", "short", "long"];
 
 export const HomeScreen = ({ active }: { active: boolean }) => {
     const { timer, look, scene, focusTodo, dialog, changeMode, reset, startLabel, petState, petStage, petLabel, onPet, petAway, awayMessage, speech } = useHomeScreen();
+    const { stage: stageRef, image: imageRef } = useFloorAlign(active, scene, petAway);
 
     return (
         <div className={styles.home} hidden={!active}>
             <picture className={styles.background}>
                 <source media="(orientation: portrait)" srcSet={worldUrl(scene, "tall")!} />
-                <img src={worldUrl(scene)!} alt="" style={{ objectPosition: worldPosition(scene) }} />
+                <img ref={imageRef} src={worldUrl(scene)!} alt="" style={{ objectPosition: worldPosition(scene) }} />
             </picture>
 
-            <div className={styles.stage}>
+            <div ref={stageRef} className={styles.stage}>
                 {speech && <Narrator text={speech} className={styles.speech} />}
                 {petAway ? (
                     <p className={styles.away}>{awayMessage}</p>

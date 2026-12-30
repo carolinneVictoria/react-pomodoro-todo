@@ -16,6 +16,6 @@ export const Pomi = ({ state = 'idle', stage, look, label, className, onPet }: P
 
     // a altura mínima reserva o espaço enquanto o motor carrega
     return (
-        <div ref={wrapper} className={className} style={{ aspectRatio: '1.58' }} onClick={onPet} />
+        <div ref={wrapper} data-pet className={className} style={{ aspectRatio: '1.58' }} onClick={onPet} />
     );
 };

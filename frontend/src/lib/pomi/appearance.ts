@@ -28,6 +28,12 @@ const horizon: Record<PetLook['scene'], number> = {
     night: 40, woods: 34, candy: 37, rain: 39, cosmos: 38,
 };
 
+// where the floor meets the background in each tall image (fraction of its height)
+export const floorTall: Record<PetLook['scene'], number> = {
+    none: 0.5, garden: 0.39, living: 0.46, bedroom: 0.485, beach: 0.46, winter: 0.41,
+    night: 0.36, woods: 0.4, candy: 0.385, rain: 0.37, cosmos: 0.37,
+};
+
 export const worldPosition = (scene: PetLook['scene']) => `center ${horizon[scene]}%`;
 
 export const worldUrl = (scene: PetLook['scene'], shape: 'tall' | 'wide' = 'wide') => {
