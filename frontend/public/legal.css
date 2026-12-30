@@ -1,20 +1,17 @@
-/* Identidade do Pomyo: mesmas fontes e paleta clássica de src/index.css. */
+/* Identidade do Pomyo: mesmas fontes e paleta da política de privacidade. */
 @font-face { font-family: "Nunito"; src: url("/legal/nunito-latin-wght-normal.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
 @font-face { font-family: "Fredoka"; src: url("/legal/fredoka-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
 
-:root { color-scheme: light dark; --page: #f9eee0; --card: #fffaf4; --soft: #faebd8; --border: #e7cead; --title: #5e2b2b; --fill: #a73d40; }
-@media (prefers-color-scheme: dark) {
-  :root { --page: #261813; --card: #3c2821; --soft: #4d332b; --border: #6e4c40; --title: #fbe8e2; --fill: #eda97c; }
-}
+:root { color-scheme: light; --page: #f5f4ed; --card: #fffefa; --soft: #edf1e9; --border: #e5e7df; --title: #29352e; --fill: #526858; }
 
 * { box-sizing: border-box; }
 html { background: var(--page); }
-body { max-width: 760px; margin: 24px auto; padding: 32px 28px 48px; font: 500 16px/1.65 "Nunito", system-ui, sans-serif; color: var(--title); background: var(--card); border: 1px solid var(--border); border-radius: 28px; box-shadow: 0 12px 32px color-mix(in srgb, var(--fill) 18%, transparent); overflow-wrap: break-word; }
+body { max-width: 760px; margin: 24px auto; padding: 32px 28px 48px; font: 500 16px/1.65 "Nunito", system-ui, sans-serif; color: var(--title); background: var(--card); border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 12px 32px rgba(41, 53, 46, .06); overflow-wrap: break-word; }
 @media (max-width: 800px) { body { margin: 12px; padding: 24px 18px 32px; } }
 body::before { content: ""; display: block; width: 72px; height: 72px; margin-bottom: 16px; border-radius: 20px; background: url("/legal/icon.png") center / cover; }
 h1, h2 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; line-height: 1.25; }
 h1 { font-size: 2rem; margin: 0 0 4px; }
-h1 + p { display: inline-block; margin: 0; padding: 4px 12px; font-size: .85rem; background: var(--soft); border-radius: 999px; }
+h1 + p { display: inline-block; margin: 0; padding: 4px 12px; font-size: .85rem; color: var(--fill); background: var(--soft); border-radius: 999px; }
 h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--fill); }
 a { color: var(--fill); font-weight: 700; }
 a:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
