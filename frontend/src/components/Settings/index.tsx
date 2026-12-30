@@ -299,9 +299,8 @@ const SYNC_LABEL = {
 } as const;
 
 export const CloudAccount = () => {
-    const { available, loading, user, signInWithEmail, signInWithGoogle, signOut } = useAuth();
+    const { available, loading, user, signInWithGoogle, signOut } = useAuth();
     const { status, lastSyncAt, syncNow } = useSync();
-    const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
 
     if (!available) {
@@ -332,44 +331,25 @@ export const CloudAccount = () => {
         );
     }
 
-    const run = async (fn: () => Promise<void>, ok = "") => {
+    const signIn = async () => {
         setMessage("");
         try {
-            await fn();
-            setMessage(ok);
+            await signInWithGoogle();
         } catch {
             setMessage("Não foi possível entrar. Tente novamente.");
         }
     };
 
     return (
-        <form
-            className={styles.form}
-            onSubmit={(e) => {
-                e.preventDefault();
-                void run(() => signInWithEmail(email.trim()), "Enviamos um link de acesso para o seu e-mail.");
-            }}
-        >
+        <div className={styles.form}>
             <h2><PomyoIcon name="cloud" /> Sincronização (opcional)</h2>
             <p className={styles.hint}>
                 Entre para fazer backup e usar suas tarefas em outros aparelhos. Sem conta, tudo continua funcionando neste aparelho.
             </p>
-            <label>
-                E-mail
-                <input
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-            </label>
-            <button type="submit">Enviar link de acesso</button>
-            <button type="button" className={styles.danger} onClick={() => void run(signInWithGoogle)}>
+            <button type="button" onClick={() => void signIn()}>
                 Continuar com Google
             </button>
             {message && <p className={styles.ok} role="status">{message}</p>}
-        </form>
+        </div>
     );
 };

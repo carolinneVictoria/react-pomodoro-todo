@@ -5,7 +5,7 @@ Revalidar a cada versão: o formulário precisa refletir o app **e** os SDKs.
 **Coleta/compartilhamento de dados?** Sim.
 **Criptografado em trânsito?** Sim (HTTPS/TLS).
 **Usuário pode solicitar exclusão?** Sim. URL de exclusão: `https://SEU_DOMINIO_AQUI/excluir-conta`. Também há exclusão dentro do app.
-**Política de Privacidade:** `https://SEU_DOMINIO_AQUI/privacidade/`
+**Política de Privacidade:** `https://politica-de-privacidade-pied.vercel.app/`
 
 | Categoria / tipo | Coletado | Compartilhado | Opcional | Finalidade | Observação |
 |---|---|---|---|---|---|
