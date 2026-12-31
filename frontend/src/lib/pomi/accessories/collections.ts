@@ -49,13 +49,13 @@ export const collections: Collection[] = [
   {
     id: "fantasy",
     name: "Fantasia",
-    head: ["crown", "cowboy", "bunny", "star", "donut", "frog", "acorn"],
+    head: ["crown", "cowboy", "bunny", "star", "donut", "frog", "penguin", "acorn"],
     face: ["monocle", "patch", "starframes", "visor"],
   },
   {
     id: "enchanted",
     name: "Bosque Encantado",
-    head: ["mushroom", "cub"],
+    head: ["mushroom", "cub", "catEars"],
     face: ["heartframes", "muzzle", "stardust", "pacifier"],
   },
   {

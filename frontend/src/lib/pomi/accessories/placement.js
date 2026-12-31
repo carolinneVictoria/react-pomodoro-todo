@@ -50,7 +50,7 @@ export function headClearance(index) {
       "nightcap",
       "earflaps",
       "acorn",
-      "frog",
+      "frog", "penguin",
       "donut",
       "crab",
     ].includes(id),
@@ -131,7 +131,7 @@ export function placement({ head, face, stage, fits }, standardFit = false) {
           "nightcap",
           "earflaps",
           "acorn",
-          "frog",
+          "frog", "penguin",
           "donut",
           "crab",
         ].includes(id)

@@ -71,3 +71,16 @@ test("passeio pausa nos dois lados, reage parado e volta ao centro", () => {
     assert.equal(stroll(16, scale, 30, side), null);
   }
 });
+
+test("passeio deixa espaço à direita para o companheiro", () => {
+  for (const side of [-1, 1]) {
+    const stops = new Set();
+    for (let i = 0; i < 1600; i++) {
+      const frame = stroll(i / 100, 1, 0, side, true);
+      if (!frame) break;
+      assert.ok(frame.travel <= 0.311);
+      if (frame.reaction) stops.add(frame.travel);
+    }
+    assert.deepEqual([...stops].sort(), [-0.64, 0.31]);
+  }
+});

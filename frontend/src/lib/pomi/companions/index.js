@@ -31,7 +31,8 @@ export function createCompanion(scene, id, scale, tools) {
   const y = flying
     ? (id === "ghost" ? 0.14 : 0.48) * scale
     : floor + radius * (id === "spider" ? 0.142 : 0.173);
-  actor.position.set(x, y, 0.1);
+  const depth = flying ? 0.1 : -1.12;
+  actor.position.set(x, y, depth);
   actor.scale.setScalar(radius);
   actor.rotation.y = -0.27;
   pets[id](actor, tools);
@@ -50,12 +51,19 @@ export function createCompanion(scene, id, scale, tools) {
       actor.rotation.y = -0.27 + 0.16 * Math.sin(t * 1.7);
     });
   return {
+    orbit,
     align() {
+      // Cancel the tomato's translation in scene-local coordinates.
+      const dx = scene.position.x;
+      const near = Math.min(1, Math.max(0, dx / (x - 0.55)));
+      const rise = near * near * (3 - 2 * near);
+      orbit.position.set(-dx * Math.cos(scene.rotation.y),
+        flying ? (1.07 - y) * rise : 0, -dx * Math.sin(scene.rotation.y));
       orbit.rotation.y = -scene.rotation.y;
     },
     shadow(buf, w, h) {
-      const cx = (0.5 + (scene.position.x + x) / 3.9) * w,
-        cy = 0.89 * h;
+      const cx = (0.5 + (actor.position.x) / 3.9) * w,
+        cy = (0.89 + (depth - 0.1) * 0.145 / 3.14) * h;
       const rx = ((flying ? 0.29 : 0.36) * small * w) / 3.9,
         ry = (0.066 * small * h) / 3.14;
       for (

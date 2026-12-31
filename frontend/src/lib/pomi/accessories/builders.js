@@ -1,3 +1,5 @@
+import penguin from "./head/penguin.js";
+import catEars from "./head/catEars.js";
 import plaster from "./face/plaster.js";
 import freckles from "./face/freckles.js";
 import oval from "./face/oval.js";
@@ -67,6 +69,8 @@ export const headBuilders = {
   wreath,
   saturn,
   frog,
+  penguin,
+  catEars,
   donut,
   acorn,
   moon,

@@ -292,6 +292,23 @@ export const headItems = [
     unlock: "free",
     centered: true,
   },
+  {
+    category: "head",
+    id: "penguin",
+    name: "Pinguim",
+    anchor: "top",
+    unlock: "free",
+    centered: true,
+    covered: true,
+  },
+  {
+    category: "head",
+    id: "catEars",
+    name: "Orelhas de gato",
+    anchor: "back",
+    unlock: "free",
+    centered: true,
+  },
 ] as const;
 export const faceItems = [
   {

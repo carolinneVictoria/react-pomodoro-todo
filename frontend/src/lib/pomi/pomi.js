@@ -635,6 +635,8 @@ export function createPet(
     n = new T.Vector3(),
     a = new Float32Array(30000);
   cam.updateMatrixWorld();
+  // Keep waiting companions behind the walker and outside its edge fade.
+  let waitingLayer;
   const renderer = {
     render(toy) {
       companion?.align();
@@ -648,11 +650,28 @@ export function createPet(
           floorKey=key;
         }
       }
-      Z.fill(-100);
+      const separate = companion && strideMode === "cross";
+      if (separate) {
+        if (!waitingLayer) {
+          const layer = document.createElement("canvas");
+          layer.width = W;
+          layer.height = H;
+          waitingLayer = layer.getContext("2d");
+        }
+        buf.fill(0);
+        companion.shadow(buf,W,H);
+        this.raster(companion.orbit, waitingLayer);
+        companion.orbit.visible = false;
+      }
       buf.set(shade);
-      companion?.shadow(buf,W,H);
+      if (!separate) companion?.shadow(buf,W,H);
       ballShadow(buf, W, H, toy);
-      scene.traverseVisible((o) => {
+      this.raster(scene, ctx);
+      if (separate) companion.orbit.visible = true;
+    },
+    raster(root, target) {
+      Z.fill(-100);
+      root.traverseVisible((o) => {
         if (!o.isMesh) return;
         let {
             position: P,
@@ -803,7 +822,7 @@ export function createPet(
           grain = (noise[i] - 128) * 0.027;
         for (let j = 0; j < 3; j++) buf[i * 4 + j] = buf[i * 4 + j] * q + grain;
       }
-      ctx.putImageData(img, 0, 0);
+      target.putImageData(img, 0, 0);
     },
   };
   const noise = Uint8Array.from({ length: W * H }, () => Math.random() * 256);
@@ -840,7 +859,7 @@ export function createPet(
     if (strideMode) {
       const age=(now()-strideStart)/1000;
       const frame=strideMode==="cross" ? crossing(age,support.root.scale.x,opts.yaw??0)
-        : strideMode==="stroll" ? stroll(age,support.root.scale.x,opts.yaw??0,strollSide)
+        : strideMode==="stroll" ? stroll(age,support.root.scale.x,opts.yaw??0,strollSide,!!companion)
         : {yaw:opts.yaw??0,phase:age/.84,walk:Math.min(1,age/.32),travel:0};
       reaction = frame?.reaction;
       if(!frame) {strideMode="";reactions.endWalk();}
@@ -852,6 +871,12 @@ export function createPet(
 
     reactions.paint(pose, renderer, reaction);
     if (strideMode === "cross") fadeEdges(Math.abs(scene.position.x));
+    if (companion && waitingLayer && strideMode === "cross") {
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.drawImage(waitingLayer.canvas, 0, 0);
+      ctx.restore();
+    }
   }
   function clear() {
     scene.traverse((o) => {
