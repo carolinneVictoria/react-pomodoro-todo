@@ -10,10 +10,11 @@ type Props<T extends string> = {
     options: SelectOption<T>[];
     onChange: (value: T) => void;
     name?: string; // envia o valor em formulários
+    hideLabel?: boolean; // rótulo só para leitor de tela
 };
 
 // Lista de seleção no estilo do app (a nativa não aceita estilo na lista aberta, sobretudo no celular).
-export function Select<T extends string>({ label, value, options, onChange, name }: Props<T>) {
+export function Select<T extends string>({ label, value, options, onChange, name, hideLabel }: Props<T>) {
     const id = useId();
     const root = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
@@ -63,8 +64,8 @@ export function Select<T extends string>({ label, value, options, onChange, name
     };
 
     return (
-        <div className={styles.field} ref={root}>
-            <span id={`${id}-label`}>{label}</span>
+        <div className={`${styles.field} ${hideLabel ? styles.bare : ""}`} ref={root}>
+            <span id={`${id}-label`} className={hideLabel ? styles.srOnly : undefined}>{label}</span>
             {name && <input type="hidden" name={name} value={value} />}
             <button
                 type="button"
