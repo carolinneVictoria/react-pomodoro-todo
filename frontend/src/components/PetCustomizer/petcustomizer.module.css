@@ -276,7 +276,7 @@
     align-items: center;
 }
 
-.customizer .collection :is(button, select) {
+.customizer .collection > button {
     min-width: 0;
     width: 100%;
     height: 44px;
@@ -292,12 +292,12 @@
     cursor: pointer;
 }
 
-.customizer .collection button {
+.customizer .collection > button {
     font-size: 1.6rem;
     line-height: 1;
 }
 
-.customizer .collection button:active {
+.customizer .collection > button:active {
     transform: translateY(2px);
     box-shadow: none;
 }
@@ -333,6 +333,11 @@
 }
 
 .customizer .lashes button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 8px;
     flex: 1;
     min-height: 40px;
     border-radius: var(--radius-pill);
@@ -347,4 +352,20 @@
     background: var(--cream-face, var(--color-bg));
     border-color: var(--color-border);
     box-shadow: var(--relief);
+}
+
+/* lista de coleções aberta */
+.customizer .collection [role="combobox"] {
+    --select-pad: 8px 14px;
+}
+.customizer .collection [role="option"] {
+    margin-block: 2px;
+}
+.customizer .collection [role="option"][aria-selected="true"] {
+    background: var(--honey);
+    color: var(--on-selected);
+    box-shadow: inset 0 0 0 1px var(--selected-edge);
+}
+.customizer .collection [role="option"][aria-selected="true"]::after {
+    color: inherit;
 }
