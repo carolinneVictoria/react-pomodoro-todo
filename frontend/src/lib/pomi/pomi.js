@@ -1,6 +1,8 @@
+import {createCompanion, companionPortrait} from "./companions/index.js";
+import { addLashes } from "./lashes.js";
 import {createPose} from "./reactions/pose.js";
 import {createReactions} from "./reactions/runtime.js";
-import {bodyDrop,ankleY,crossing,paintFloor} from "./stride.js";
+import {bodyDrop,ankleY,crossing,stroll,paintFloor} from "./stride.js";
 import { placement } from "./accessories/placement.js";
 import {headItems,faceItems} from "./accessories/catalog.ts";
 import { ballShadow } from "./care.js";
@@ -40,6 +42,7 @@ export function createPet(
     napMs = 8000,
     size = 620,
     still = false,
+    friendOnly = false,
     scenesUrl = base ? new URL("scenes.png", base).href : "scenes.png",
     winterUrl = base
       ? new URL("worlds/5-wide.webp", base).href
@@ -113,8 +116,12 @@ export function createPet(
   const dark = 0x6a3023,
     gold = 0xffbb31,
     rose = 0xf45073;
-  let adjustHead, adjustFace, support, floorKey;
+  let companion, adjustHead, adjustFace, support, floorKey;
   function build() {
+    if(still && friendOnly){
+      companionPortrait(scene,opts.companion,{group,mesh,ball,line});
+      return () => {};
+    }
     const gear = placement(opts, standardFit);
     let { stage: k, color } = opts,
       pot = k <= 2,
@@ -281,7 +288,9 @@ export function createPet(
       }
       if (k === 1) {
         const { covered, sproutHeight: height } = gear;
-        const z = covered ? -0.19 : 0.096;
+        // A closed hat hides the sprout. Keep its mesh and baked-light indices intact.
+        bud.visible = !covered;
+        const z = 0.096;
         line(
           bud,
           0x79ae38,
@@ -294,14 +303,14 @@ export function createPet(
           const leaf = ball(
             bud,
             side === 1 ? 0x99cd43 : 0xb1d94e,
-            side * (covered ? 0.179 : 0.353),
-            height + (covered ? 0 : 0.105),
+            side * 0.353,
+            height + 0.105,
             z,
-            covered ? 0.212 : 0.405,
-            covered ? 0.066 : 0.14,
-            covered ? 0.105 : 0.237,
+            0.405,
+            0.14,
+            0.237,
           );
-          leaf.rotation.z = side * (covered ? 0.08 : 0.38);
+          leaf.rotation.z = side * 0.38;
           const lp = leaf.geometry.attributes.position;
           for (let i = 0; i < lp.count; i++)
             lp.setY(i, lp.getY(i) + 0.41 * (1 - lp.getX(i) ** 2));
@@ -309,6 +318,7 @@ export function createPet(
         }
       }
     } else {
+      // The calyx is fixed. Adjust each hat in its own builder.
       for (let j = 0; j < 5; j++) {
         let g = group(top);
         g.rotation.y = [0, 1.07, 2.52, 3.77, 5.21][j] - 0.123;
@@ -316,7 +326,7 @@ export function createPet(
           g,
           [0xb7cf50, 0x9bb643, 0xadbf42][j % 3],
           0,
-          gear.lowBrim ? -0.104 : 0.034,
+          0.034,
           0.431,
           0.25,
           0.146,
@@ -326,7 +336,8 @@ export function createPet(
         for (let i = 0; i < a.count; i++) {
           let z = a.getZ(i);
           a.setX(i, a.getX(i) * (1 - 0.1 * z));
-          a.setY(i, a.getY(i) + 0.4 * (1 - z * z) - 1.49 * z);
+          const y = a.getY(i) + 0.4 * (1 - z * z) - 1.49 * z;
+          a.setY(i, y);
         }
         leaf.geometry.computeVertexNormals();
       }
@@ -337,6 +348,7 @@ export function createPet(
     if (young) face.scale.set(1.025, 1.025, 1);
     const {star, effects: details} = addDetails({body, root, ball, mesh, group});
     const motions = [];
+    companion = createCompanion(scene, opts.companion, scale, { group, ball, mesh, line, animate: fn => motions.push(fn) });
     const mounted = gear.attach(body, top, face, {
       animate: fn => motions.push(fn),
       ball, line, mesh, group, dark, gold, rose, star,
@@ -376,6 +388,7 @@ export function createPet(
         cheek.position.z=.852;
         cheek.rotation.y=.51*s;
       }
+      cheek.visible = gear.showCheeks;
       cheeks.push(cheek);
       {
         let a = group(body);
@@ -431,6 +444,7 @@ export function createPet(
       tongue.scale.z=.009;
       closed.forEach(lid=>lid.position.z=-.039);
     }
+    if (k === 5 && opts.lashes) addLashes({eyes,closed,line,dark});
     // Static contact lighting in model space. Broad occluders under the brim, narrower at each contact.
     function contact(obj, factor) {
       const p = obj.geometry.attributes.position,
@@ -623,6 +637,7 @@ export function createPet(
   cam.updateMatrixWorld();
   const renderer = {
     render(toy) {
+      companion?.align();
       scene.updateMatrixWorld();
       if (support) {
         const key = [scene.rotation.y, scene.position.x, support.root.scale.x,
@@ -635,6 +650,7 @@ export function createPet(
       }
       Z.fill(-100);
       buf.set(shade);
+      companion?.shadow(buf,W,H);
       ballShadow(buf, W, H, toy);
       scene.traverseVisible((o) => {
         if (!o.isMesh) return;
@@ -798,16 +814,35 @@ export function createPet(
   });
 
   let pose;
-  let strideStart = 0, strideMode = "";
+  let strideStart = 0, strideMode = "", strollSide = 1;
+  let edgeMask;
+  function fadeEdges(distance) {
+    if (distance < 0.16) return;
+    if (!edgeMask) {
+      edgeMask = ctx.createLinearGradient(0, 0, W, 0);
+      for (const [offset, alpha] of [[0,0],[0.08,0.25],[0.19,1],[0.81,1],[0.92,0.25],[1,0]])
+        edgeMask.addColorStop(offset, "rgba(0,0,0," + alpha + ")");
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-in";
+    const u = Math.min(1, Math.max(0, (distance - 0.7) / 1.9));
+    ctx.globalAlpha = 1 - u * u * (3 - 2 * u);
+    ctx.fillStyle = edgeMask;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
   const reactions = createReactions({
     now, pet, scene, cam, opts, ctx, W, H, refs, group, mesh, ball, reduced,
     host, sound, still, onPat, onBusyChange, idleMs, napMs, walking: () => !!strideMode,
   });
   function paint() {
+    let reaction;
     if (strideMode) {
       const age=(now()-strideStart)/1000;
       const frame=strideMode==="cross" ? crossing(age,support.root.scale.x,opts.yaw??0)
+        : strideMode==="stroll" ? stroll(age,support.root.scale.x,opts.yaw??0,strollSide)
         : {yaw:opts.yaw??0,phase:age/.84,walk:Math.min(1,age/.32),travel:0};
+      reaction = frame?.reaction;
       if(!frame) {strideMode="";reactions.endWalk();}
       scene.rotation.y=(frame?.yaw ?? opts.yaw ?? 0)*Math.PI/180;
       scene.position.x=frame?.travel ?? 0;
@@ -815,7 +850,8 @@ export function createPet(
       opts.phase=frame?.phase??0;
     }
 
-    reactions.paint(pose, renderer);
+    reactions.paint(pose, renderer, reaction);
+    if (strideMode === "cross") fadeEdges(Math.abs(scene.position.x));
   }
   function clear() {
     scene.traverse((o) => {
@@ -922,12 +958,12 @@ export function createPet(
     if (
       feedback &&
       !still &&
-      ["face", "head"].some((k) => k in data && opts[k] !== data[k])
+      ["face", "head", "companion"].some((k) => k in data && opts[k] !== data[k])
     )
       sound.play("dress");
     const rebuild =
       !pose ||
-      ["head", "color", "face", "stage"].some(
+      ["head", "color", "face", "stage", "lashes", "companion"].some(
         (k) => k in data && data[k] !== opts[k],
       );
     if (data.environment !== undefined && opts.environment !== data.environment) reactions.refresh();
@@ -935,6 +971,8 @@ export function createPet(
     if (!stageIds.includes(opts.stage)) opts.stage = 0;
     if(data.stride!==undefined || (strideMode && opts.stage<3)){
       strideMode = opts.stage<3 ? "" : data.stride;
+      if (strideMode === "stroll") strollSide = Math.random() < 0.5 ? -1 : 1;
+      if (!strideMode) reactions.endWalk();
       strideStart=now();
       opts.walk=opts.phase=opts.travel=0;
       scene.rotation.y=(opts.yaw??0)*Math.PI/180;
@@ -949,7 +987,7 @@ export function createPet(
     if (rebuild) {
       clear();
       pose = build();
-      if (!support) ground();
+      if (!support && !(still && friendOnly)) ground();
     }
     pet.toggleAttribute("data-landscape", !still);
     pet.style.aspectRatio = still ? "1.24" : "1.58";

@@ -33,11 +33,12 @@ export function usePetCustomizer(preview: LookItem | null, onPreview: (item: Loo
     };
     const choices = LOOK_ITEMS.filter(item => item.category === category);
     const removable = category === "head" || category === "face";
-    const none = removable ? choices.find(item => item.id === "none") : undefined;
-    const items = removable ? choices.filter(item => active[slot].includes(item.id)) : choices;
+    const none = removable || category === "companion" ? choices.find(item => item.id === "none") : undefined;
+    const items = removable ? choices.filter(item => active[slot].includes(item.id)) : choices.filter(item => item !== none);
 
     const shown = preview ? withItem(look, preview) : look;
-    const customized = CATEGORY_KEYS.some((key) => saved[key] !== DEFAULT_LOOK[key]);
+    const setLashes = (lashes: boolean) => update({ petLook: { ...saved, lashes } });
+    const customized = !!saved.lashes || CATEGORY_KEYS.some((key) => saved[key] !== DEFAULT_LOOK[key]);
     const missing = preview && typeof preview.unlock === "object" ? preview.unlock.pomodoros - context.total : 0;
 
     const choose = (item: LookItem) => {
@@ -53,5 +54,5 @@ export function usePetCustomizer(preview: LookItem | null, onPreview: (item: Loo
     };
     const isLocked = (item: LookItem) => !isUnlocked(item, context);
 
-    return { none, items, collections, collection, setCollection, cycle, look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall };
+    return { setLashes, none, items, collections, collection, setCollection, cycle, look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall };
 }

@@ -29,7 +29,7 @@ const pet = createPet(get("pet"), {
   onBusyChange(busy) {
     document
       .querySelectorAll<HTMLButtonElement | HTMLInputElement>(
-        "#walk,#cross,#actions button,#again,#auto,#eat,#play,#fed,#fun,#affection"
+        "#walk,#stroll,#cross,#actions button,#again,#auto,#eat,#play,#fed,#fun,#affection"
       )
       .forEach((control) => (control.disabled = busy));
     if (!busy) sync();
@@ -81,6 +81,7 @@ for (const [id, { label, mode }] of Object.entries(reactions)) {
   get("actions").append(button);
 }
 function update() {
+  lashesMenu.hidden = stage !== 5;
   get("steps").hidden = stage < 3;
   pet.customize({ stride: "" });
   get("eat").textContent = stage < 3 ? "Regar" : "Alimentar";
@@ -126,6 +127,7 @@ function menu(
   };
   field.append(select);
   get("looks").append(field);
+  return field;
 }
 menu(
   "Estágio",
@@ -139,6 +141,7 @@ const labels = {
   palette: "Cor",
   expression: "Expressão",
   scene: "Cenário",
+  companion: "Companheiro",
 };
 for (const key of Object.keys(labels) as LookCategory[]) {
   menu(
@@ -156,6 +159,9 @@ for (const key of Object.keys(labels) as LookCategory[]) {
     }
   );
 }
+const lashesMenu = menu("Cílios", [["off", "Sem cílios"], ["on", "Com cílios"]], "off", v => {
+  look.lashes = v === "on";
+});
 fed.oninput = fun.oninput = affection.oninput = sync;
 get("eat").onclick = () => {
   fed.value = "100";
@@ -180,6 +186,7 @@ get("audio").onclick = () => {
   button.setAttribute("aria-pressed", String(!muted));
 };
 get("walk").onclick = () => pet.customize({ stride: "walk" });
+get("stroll").onclick = () => pet.customize({ stride: "stroll" });
 get("cross").onclick = () => pet.customize({ stride: "cross" });
 get("stopWalk").onclick = () => pet.customize({ stride: "" });
 const studio = startStudio(

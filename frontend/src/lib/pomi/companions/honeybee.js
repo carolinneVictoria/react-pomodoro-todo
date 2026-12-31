@@ -1,11 +1,5 @@
-export default function honeybee(parent, { group, ball, line, young }) {
+export default function honeybee(parent, { group, ball, line, animate }) {
   const bee = group(parent);
-  bee.position.set(
-    young ? -0.09 : -0.14,
-    young ? 0.054 : 0.075,
-    young ? -0.111 : -0.121
-  );
-  bee.rotation.set(-0.29, 0.48, -0.21);
   const ink = 0x60322a;
   for (const side of [-1, 1]) {
     const wing = ball(
@@ -20,6 +14,9 @@ export default function honeybee(parent, { group, ball, line, young }) {
       0.16
     );
     wing.rotation.z = -side * 0.66;
+    animate((t) => {
+      wing.rotation.z = -side * (0.66 + 0.36 * Math.sin(16 * t));
+    });
     line(
       bee,
       ink,

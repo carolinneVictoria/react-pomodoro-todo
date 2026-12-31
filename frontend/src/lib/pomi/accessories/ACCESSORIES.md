@@ -96,3 +96,27 @@ Em `frontend`, rode `node --test scripts/*.test.mjs` com Node 24. O teste
 de coleções monta cada acessório de cenário nos seis estágios e verifica
 a posição e a distância aproximada ao corpo. Para avaliar interseções finas,
 gire o personagem de perfil no Studio e confira também as reações.
+
+### Focinhos de animais
+
+Use a âncora `mouth` com `centered: true` e registre o estilo em
+`animalMuzzle.js`. O construtor da peça chama `animalMuzzle(parent, kit, id)`.
+A base comum cuida do nariz, da boquinha e da origem dos bigodes opcionais.
+A sombra de contato e a ocultação da boca original seguem esse registro.
+
+### Companheiros
+
+Use `../companions/` para personagens que vivem ao lado do Pomyo. O campo
+`companion` é independente de cabeça, rosto, cílios e cenário. A aba Amigos
+permite escolher um por vez. Cadastre o ID em `companions/catalog.ts` e
+o modelo em `companions/index.js`. Confira o retrato isolado, o espaço entre
+os personagens, a sombra e as reações nos seis estágios. Preserve os IDs
+antigos em `retired` e os índices do catálogo ao migrar uma peça.
+
+### Folhas do Pomyo
+
+Preserve a geometria, a posição e a animação das cinco folhas em todos os
+visuais. Para corrigir interseções, ajuste a altura, a inclinação ou o perfil
+da aba no arquivo do chapéu. No Broto, uma cobertura fechada pode ocultar o
+broto inteiro sem deformar suas folhas. Confira de frente, de lado e durante
+o carinho e a comemoração.

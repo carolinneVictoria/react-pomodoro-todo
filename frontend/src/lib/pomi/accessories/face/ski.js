@@ -1,5 +1,6 @@
-export default function ski(parent, { line, ball, young }) {
-  const pts = Array.from({ length: 49 }, (_, i) => {
+import { rim } from "./rim.js";
+export default function ski(parent, { line, ball, young, mesh }) {
+  const pts = Array.from({ length: 48 }, (_, i) => {
     const a = (i * Math.PI) / 24;
     const x = 0.729 * Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.65;
     return [
@@ -10,12 +11,13 @@ export default function ski(parent, { line, ball, young }) {
       0.071 - x * x * (young ? 0.518 : 0.446),
     ];
   });
-  line(parent, 0xfff2de, 0.077, ...pts);
-  line(
+  rim(parent, mesh, 0xfff2de, 0.077, pts);
+  rim(
     parent,
+    mesh,
     0x52b6ed,
     0.043,
-    ...pts.map(([x, y, z]) => [x * 0.966, y * 0.93, z + 0.057])
+    pts.map(([x, y, z]) => [x * 0.966, y * 0.93, z + 0.057])
   );
   for (const s of [-1, 1]) {
     line(

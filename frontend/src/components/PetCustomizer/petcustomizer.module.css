@@ -59,7 +59,7 @@
 
 .customizer .tabs {
     display: grid;
-    grid-template-columns: 1fr 0.9fr 0.9fr 1.18fr 1fr;
+    grid-template-columns: 1fr .9fr .9fr 1.22fr 1fr 1fr;
     padding: 0;
     gap: 6px;
     background: none;
@@ -318,4 +318,33 @@
     .customizer .collection button.remove {
         grid-column: 1 / -1;
     }
+}
+
+@container (max-width: 390px) {
+    .customizer .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 9px; }
+}
+
+.customizer .lashes {
+    display: flex;
+    padding: 4px;
+    gap: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-soft);
+}
+
+.customizer .lashes button {
+    flex: 1;
+    min-height: 40px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-title);
+    border: 1px solid transparent;
+    font-weight: 800;
+    box-shadow: none;
+}
+
+.customizer .lashes button[aria-pressed="true"] {
+    background: var(--cream-face, var(--color-bg));
+    border-color: var(--color-border);
+    box-shadow: var(--relief);
 }

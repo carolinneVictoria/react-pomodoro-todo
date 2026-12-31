@@ -102,3 +102,39 @@ export function crossing(seconds, scale, angle) {
     phase: (back ? -time : time) / 0.84,
   };
 }
+
+// Short trips with a smooth start and stop. Reactions share the stride clock.
+export function stroll(seconds, scale, angle, side = 1) {
+  const reach = 0.64 * side;
+  const turn = 0.48;
+  const ease = t => t * t * (3 - 2 * t);
+  let x = 0, yaw = angle;
+  for (const target of [reach, -reach, 0]) {
+    const delta = target - x;
+    const heading = Math.sign(delta) * 90;
+    const duration = 1.5 * Math.abs(delta) * 0.84 / (scale * 0.972);
+    if (seconds < turn)
+      return { travel: x, yaw: yaw + (heading - yaw) * ease(seconds / turn), walk: 0, phase: 0 };
+    seconds -= turn;
+    if (seconds < duration) {
+      const u = seconds / duration;
+      const distance = delta * ease(u);
+      return { travel: x + distance, yaw: heading, walk: 4 * u * (1-u),
+        phase: Math.abs(distance) / (scale * 0.972) };
+    }
+    seconds -= duration;
+    x = target;
+    yaw = x ? -Math.sign(x) * 14 : angle;
+    if (seconds < turn)
+      return { travel: x, yaw: heading + (yaw - heading) * ease(seconds / turn), walk: 0, phase: 0 };
+    seconds -= turn;
+    if (!x) return null;
+    const kind = x === reach ? "look" : "happy";
+    const pause = kind === "look" ? 4.71 : 1.8;
+    if (seconds < pause)
+      return { travel: x, yaw, walk: 0, phase: 0,
+        reaction: { kind, age: seconds, duration: pause * 1000 } };
+    seconds -= pause;
+  }
+  return null;
+}

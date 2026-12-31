@@ -1,7 +1,5 @@
-export default function sleepycat(parent, { ball, group, line, young }) {
+export default function sleepycat(parent, { ball, group, line }) {
   const g = group(parent);
-  g.position.set(0, young ? 0.189 : 0.078, 0.266);
-  g.rotation.z = -0.04;
   const fur = 0xf3a45d,
     ink = 0x773c32;
   ball(g, fur, 0.097, 0.056, 0, 0.462, 0.227, 0.263);

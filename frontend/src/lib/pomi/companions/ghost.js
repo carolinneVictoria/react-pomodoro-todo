@@ -1,12 +1,6 @@
 import { LatheGeometry, Vector2 } from "three";
-export default function ghost(parent, { mesh, ball, group, line, young }) {
+export default function ghost(parent, { mesh, ball, group, line }) {
   const g = group(parent);
-  g.position.set(
-    young ? -0.078 : -0.13,
-    young ? 0.122 : 0.151,
-    young ? -0.121 : -0.142
-  );
-  g.rotation.set(-0.21, 0.343, -0.25);
   const white = 0xfff5df,
     ink = 0x453052;
   // The rim flares out before folding back under the ghost.

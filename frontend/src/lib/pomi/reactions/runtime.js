@@ -143,13 +143,13 @@ export function createReactions({
     hadBook = false,
     puffOut = -Infinity;
   const bookCenter = new T.Vector3();
-  function paint(pose, renderer) {
+  function paint(pose, renderer, stopReaction) {
     const { wink, sleepFace } = refs;
     let t = still ? 0 : now() / 1000,
       cheer = now() < joy,
       patting = now() < love;
     const elapsed = now() - last;
-    let auto;
+    let auto = stopReaction;
     if (
       elapsed >= 0 &&
       !walking() &&
@@ -184,7 +184,7 @@ export function createReactions({
       if (music && !music.paused) auto.kind = "dance";
       auto.sampled = true;
     }
-    const ageAuto = auto ? (elapsed - auto.start) / 1000 : 0;
+    const ageAuto = stopReaction?.age ?? (auto ? (elapsed - auto.start) / 1000 : 0);
     const curiosity = directLook
       ? now() - curiousAt
       : auto?.kind === "look"
@@ -224,6 +224,7 @@ export function createReactions({
     // Only fill gaps in the routine. Never override a gesture, sleep or a celebration.
     const missing =
       lonely &&
+      !walking() &&
       !auto &&
       !gesture &&
       !directLook &&

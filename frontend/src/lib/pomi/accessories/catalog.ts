@@ -210,7 +210,7 @@ export const headItems = [
   {
     category: "head",
     id: "donut",
-    name: "Donut",
+    name: "Donut real",
     anchor: "top",
     unlock: "free",
     centered: true,
@@ -334,7 +334,8 @@ export const faceItems = [
     id: "kitty",
     name: "Gatinho",
     unlock: "free",
-    anchor: "cheek",
+    anchor: "mouth",
+    centered: true,
   },
   {
     category: "face",
@@ -407,8 +408,8 @@ export const faceItems = [
   },
   {
     category: "face",
-    id: "lolly",
-    name: "Pirulito",
+    id: "blackcat",
+    name: "Gatinho preto",
     anchor: "mouth",
     unlock: "free",
     centered: true,

@@ -1,3 +1,4 @@
+import { retired } from "../src/lib/pomi/accessories/collections.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { headItems, faceItems } from "../src/lib/pomi/accessories/catalog.ts";
@@ -23,8 +24,11 @@ test("IDs estáveis, sem duplicação e com geometria registrada", () => {
     const ids = items.map((i) => i.id);
     assert.deepEqual(ids.slice(0, legacy.split(" ").length), legacy.split(" "));
     assert.equal(ids.length, new Set(ids).size);
-    assert.deepEqual(ids.slice(1).sort(), Object.keys(models).sort());
-    for (const id of ids.slice(1)) assert.equal(typeof models[id], "function");
+    const active = ids
+      .slice(1)
+      .filter((id) => !retired[items[0].category].includes(id));
+    assert.ok(Object.keys(models).every((id) => ids.includes(id)));
+    for (const id of active) assert.equal(typeof models[id], "function");
   }
 });
 test("coroa e fone preservam o talo", () => {
@@ -88,7 +92,9 @@ test("encaixes antigos preservam a ordem de iluminação em todos os estágios",
 test("talo, carinho e sono respeitam as peças abertas e fechadas", () => {
   const fit = (id) => placement({ head: head(id), face: 0, stage: 1 });
   assert.ok(fit("crown").sproutHeight > fit("none").sproutHeight);
-  assert.ok(fit("straw").sproutHeight < fit("none").sproutHeight);
+  assert.ok(fit("straw").covered);
+  for (const hat of ["straw", "starmage", "rainhat", "bucket"])
+    assert.equal(fit(hat).sproutHeight, fit("none").sproutHeight);
   assert.ok(fit("crown").stem.at(-1)[1] > fit("none").stem.at(-1)[1]);
   assert.equal(headClearance(head("crown")).raisedGlove, true);
   assert.ok(headClearance(head("headphones")).sleepX > headClearance(0).sleepX);
@@ -103,6 +109,8 @@ test("peças que cobrem a boca escondem a curva sem mudar as demais peças", () 
         "mask",
         "mustache",
         "muzzle",
+        "blackcat",
+        "kitty",
         "pacifier",
         "stitches",
         "fangs",
@@ -115,14 +123,14 @@ test("peças que cobrem a boca escondem a curva sem mudar as demais peças", () 
 });
 
 test("Bosque encantado permite todos os pares sem alterar a luz dos seis estágios", () => {
-  for (const cap of ["mushroom", "cub", "wizard", "honeybee"]) {
+  for (const cap of ["mushroom", "cub", "starmage"]) {
     for (const detail of ["heartframes", "muzzle", "stardust", "pacifier"]) {
       const h = head(cap),
         f = face(detail);
       assert.ok(headItems[h]?.centered && faceItems[f]?.centered);
       for (let stage = 0; stage < 6; stage++) {
         const combo = placement({ head: h, face: f, stage });
-        assert.equal(combo.covered, cap === "wizard" || cap === "mushroom");
+        assert.equal(combo.covered, cap === "starmage" || cap === "mushroom");
         assert.equal(
           combo.showMouth,
           detail !== "muzzle" && detail !== "pacifier"
@@ -136,11 +144,11 @@ test("Bosque encantado permite todos os pares sem alterar a luz dos seis estági
   }
 });
 
-test("Halloween mantém a máscara original e permite combinar as quatro duplas", () => {
+test("Halloween mantém a máscara original e combina os acessórios", () => {
   assert.equal(face("mask"), 4);
   assert.equal(faceItems.filter((it) => it.id === "mask").length, 1);
-  for (const cap of ["pumpkin", "batwings", "ghost", "spider"]) {
-    for (const detail of ["stitches", "fangs", "lolly", "mask"]) {
+  for (const cap of ["pumpkin", "batwings"]) {
+    for (const detail of ["stitches", "fangs", "blackcat", "mask"]) {
       const h = head(cap),
         f = face(detail);
       assert.ok(h > 0 && f > 0);
@@ -148,12 +156,33 @@ test("Halloween mantém a máscara original e permite combinar as quatro duplas"
         const item = placement({ head: h, face: f, stage });
         assert.equal(item.covered, cap === "pumpkin");
         assert.equal(item.masked, detail === "mask");
-        assert.equal(item.showMouth, detail === "lolly");
+        assert.equal(item.showMouth, false);
         assert.equal(
           item.lightIndex,
           placement({ head: 0, face: 0, stage }).lightIndex
         );
       }
     }
+  }
+});
+
+test("Pó de estrela e sardinhas substituem o blush só enquanto equipados", () => {
+  for (let stage = 0; stage < 6; stage++) {
+    for (const [index, item] of faceItems.entries()) {
+      const fit = placement({ stage, head: 0, face: index });
+      assert.equal(fit.showCheeks, !["stardust", "freckles"].includes(item.id));
+    }
+  }
+});
+
+test("Focinhos ocupam o centro da boca sem sobrepor a boca original", () => {
+  assert.equal(face("blackcat"), 15);
+  assert.equal(face("lolly"), -1);
+  for (const id of ["kitty", "blackcat", "muzzle", "fox"]) {
+    const index = face(id);
+    assert.equal(faceItems[index].anchor, "mouth");
+    assert.ok(faceItems[index].centered);
+    for (let stage = 0; stage < 6; stage++)
+      assert.equal(placement({ head: 0, face: index, stage }).showMouth, false);
   }
 });

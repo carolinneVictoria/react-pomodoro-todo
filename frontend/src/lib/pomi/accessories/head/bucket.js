@@ -2,8 +2,8 @@ import { LatheGeometry, Vector2 } from "three";
 import { hoop } from "../details.js";
 export function brim(parent, { mesh, group, young }, rain) {
   const g = group(parent);
-  g.position.set(0, young ? 0.04 : 0.006, -0.022);
-  g.rotation.set(-0.055, 0, -0.044);
+  g.position.set(0, young ? 0.04 : 0.058, -0.008);
+  g.rotation.set(-0.035, 0, -0.023);
   const profile = rain
     ? [
         [0, 0.59],

@@ -1,3 +1,4 @@
+import { hasMuzzle } from "./animalMuzzle.js";
 import { headItems, faceItems } from "./catalog.ts";
 import { headBuilders, faceBuilders } from "./builders.js";
 import { mount } from "./mount.js";
@@ -38,13 +39,11 @@ export function headClearance(index) {
       "straw",
       "crown",
       "beanie",
-      "wizard",
       "chef",
       "rainhat",
       "starmage",
       "bucket",
       "antenna",
-      "bearband",
       "wreath",
       "mushroom",
       "pumpkin",
@@ -54,7 +53,6 @@ export function headClearance(index) {
       "frog",
       "donut",
       "crab",
-      "sleepycat",
     ].includes(id),
     sleepX: id === "headphones" ? 1.29 : 1.07,
   };
@@ -73,7 +71,7 @@ export function placement({ head, face, stage, fits }, standardFit = false) {
       ? stems.beanie
       : covered
       ? stems.closed
-      : id === "crown"
+      : id === "crown" || id === "donut"
       ? stems.crown
       : id === "headphones"
       ? stems.headphones
@@ -81,20 +79,15 @@ export function placement({ head, face, stage, fits }, standardFit = false) {
   return {
     covered,
     stem,
-    lowBrim: id === "rainhat" || id === "bucket",
-    sproutHeight: covered ? 0.247 : id === "crown" ? 0.83 : 0.706,
+    sproutHeight: id === "crown" ? 0.83 : 0.706,
     masked,
+    showCheeks: !["stardust", "freckles"].includes(accessory.id),
     showMouth:
       !masked &&
-      ![
-        "mustache",
-        "muzzle",
-        "pacifier",
-        "stitches",
-        "fangs",
-        "snorkel",
-        "fox",
-      ].includes(accessory.id),
+      !hasMuzzle(accessory.id) &&
+      !["mustache", "pacifier", "stitches", "fangs", "snorkel"].includes(
+        accessory.id
+      ),
     brow: masked ? [0.201, 1.089] : [0.224, 0.923],
     lightIndex: legacy.lightIndex,
     attach(body, top, faceGroup, tools) {
@@ -128,7 +121,6 @@ export function placement({ head, face, stage, fits }, standardFit = false) {
       let q = 1;
       if (
         id === "mushroom" ||
-        id === "wizard" ||
         [
           "pumpkin",
           "chef",
@@ -142,17 +134,12 @@ export function placement({ head, face, stage, fits }, standardFit = false) {
           "frog",
           "donut",
           "crab",
-          "sleepycat",
         ].includes(id)
       ) {
         const edge = young ? 0.65 : 0.74;
         q *= 1 - 0.36 * bell((y - edge) / 0.174, x / 0.89);
       }
-      if (
-        ["honeybee", "ghost", "spider", "butterfly", "moon", "saturn"].includes(
-          id
-        )
-      )
+      if (["butterfly", "moon", "saturn"].includes(id))
         q *=
           1 -
           0.32 * bell((x - 0.39) / 0.21, (y - (young ? 0.5 : 0.625)) / 0.18);
@@ -168,7 +155,7 @@ export function placement({ head, face, stage, fits }, standardFit = false) {
         const d = Math.hypot(Math.abs(x) - 0.36, y - 0.025);
         q *= 1 - 0.16 * bell((d - 0.208) / 0.066, 0);
       }
-      if (accessory.id === "muzzle" || accessory.id === "pacifier")
+      if (hasMuzzle(accessory.id) || accessory.id === "pacifier")
         q *= 1 - 0.38 * bell(x / 0.213, (y + 0.119) / 0.132);
       if (glasses) {
         const radius = Math.hypot(Math.abs(x) - 0.36, y + 0.005);

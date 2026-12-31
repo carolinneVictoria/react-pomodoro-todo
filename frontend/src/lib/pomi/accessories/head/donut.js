@@ -1,8 +1,15 @@
+import crown from "./crown.js";
 import { hoop } from "../details.js";
-export default function donut(parent, { ball, mesh, young, group }) {
+export default function donut(parent, kit) {
+  const { ball, mesh, young, group } = kit;
   const g = group(parent);
-  g.position.set(0, young ? 0.136 : 0.066, 0);
-  g.rotation.z = -0.096;
+  g.position.set(0.082, young ? 0.142 : 0.092, 0);
+  g.rotation.set(0.088, 0, -0.22);
+  const topper = group(g);
+  topper.position.set(0.395, 0.194, 0.16);
+  topper.scale.setScalar(0.45);
+  topper.rotation.z = -0.21;
+  crown(topper, kit);
   hoop(g, mesh, 0xeb9440, 0.491, 0.213, 0);
   const glaze = hoop(g, mesh, 0xf467a2, 0.496, 0.206, 0.081);
   const p = glaze.geometry.attributes.position;

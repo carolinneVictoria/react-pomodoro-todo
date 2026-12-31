@@ -4,7 +4,6 @@ import oval from "./face/oval.js";
 import wheat from "./face/wheat.js";
 import ski from "./face/ski.js";
 import caramel from "./face/caramel.js";
-import bearband from "./head/bearband.js";
 import bucket from "./head/bucket.js";
 import antenna from "./head/antenna.js";
 import rainhat from "./head/rainhat.js";
@@ -28,22 +27,17 @@ import crab from "./head/crab.js";
 import dreams from "./face/dreams.js";
 import nightcap from "./head/nightcap.js";
 import cookie from "./face/cookie.js";
-import sleepycat from "./head/sleepycat.js";
 import daisies from "./face/daisies.js";
 import butterfly from "./head/butterfly.js";
-import lolly from "./face/lolly.js";
+import blackcat from "./face/blackcat.js";
 import fangs from "./face/fangs.js";
 import stitches from "./face/stitches.js";
-import spider from "./head/spider.js";
-import ghost from "./head/ghost.js";
 import batwings from "./head/batwings.js";
 import pumpkin from "./head/pumpkin.js";
 import pacifier from "./face/pacifier.js";
 import stardust from "./face/stardust.js";
 import muzzle from "./face/muzzle.js";
 import heartframes from "./face/heartframes.js";
-import honeybee from "./head/honeybee.js";
-import wizard from "./head/wizard.js";
 import cub from "./head/cub.js";
 import mushroom from "./head/mushroom.js";
 import bow from "./head/bow.js";
@@ -65,7 +59,6 @@ import monocle from "./face/monocle.js";
 import patch from "./face/patch.js";
 import square from "./face/square.js";
 export const headBuilders = {
-  bearband,
   bucket,
   antenna,
   rainhat,
@@ -80,14 +73,9 @@ export const headBuilders = {
   earflaps,
   crab,
   nightcap,
-  sleepycat,
   butterfly,
-  spider,
-  ghost,
   batwings,
   pumpkin,
-  honeybee,
-  wizard,
   cub,
   mushroom,
   bow,
@@ -118,7 +106,7 @@ export const faceBuilders = {
   dreams,
   cookie,
   daisies,
-  lolly,
+  blackcat,
   fangs,
   stitches,
   pacifier,

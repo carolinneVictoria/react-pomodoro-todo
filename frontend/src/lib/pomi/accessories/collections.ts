@@ -28,16 +28,7 @@ export const collections: Collection[] = [
   {
     id: "basic",
     name: "Básicos",
-    head: [
-      "bow",
-      "straw",
-      "flower",
-      "beanie",
-      "headphones",
-      "beret",
-      "bucket",
-      "bearband",
-    ],
+    head: ["bow", "straw", "flower", "beanie", "headphones", "beret", "bucket"],
     face: [
       "glasses",
       "mustache",
@@ -58,33 +49,35 @@ export const collections: Collection[] = [
   {
     id: "fantasy",
     name: "Fantasia",
-    head: ["crown", "cowboy", "bunny", "star"],
+    head: ["crown", "cowboy", "bunny", "star", "donut", "frog", "acorn"],
     face: ["monocle", "patch", "starframes", "visor"],
   },
   {
     id: "enchanted",
     name: "Bosque Encantado",
-    head: ["mushroom", "cub", "wizard", "honeybee"],
+    head: ["mushroom", "cub"],
     face: ["heartframes", "muzzle", "stardust", "pacifier"],
   },
   {
     id: "halloween",
     name: "Halloween",
-    head: ["pumpkin", "batwings", "ghost", "spider"],
-    face: ["stitches", "fangs", "lolly", "mask"],
+    head: ["pumpkin", "batwings"],
+    face: ["stitches", "fangs", "blackcat", "mask"],
   },
 ];
 // Keep v15 indices valid for existing looks, without offering retired prototypes.
 export const retired = {
   head: [
+    "bearband",
+    "wizard",
+    "ghost",
+    "spider",
+    "honeybee",
     "butterfly",
     "sleepycat",
     "crab",
     "earflaps",
     "moon",
-    "acorn",
-    "donut",
-    "frog",
     "saturn",
   ],
   face: ["daisies", "cookie", "dreams", "carrot", "fox", "sweet", "drops"],

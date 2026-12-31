@@ -1,11 +1,5 @@
-export default function spider(parent, { group, ball, line, young }) {
+export default function spider(parent, { group, ball, line }) {
   const g = group(parent);
-  g.position.set(
-    young ? -0.062 : -0.112,
-    young ? 0.101 : 0.131,
-    young ? -0.111 : -0.154
-  );
-  g.rotation.set(-0.35, 0.35, -0.26);
   const ink = 0x382641;
   for (const s of [-1, 1]) {
     for (let j = 0; j < 4; j++) {

@@ -1,5 +1,6 @@
 import type { Todo } from "../contexts/types";
 import { DEFAULT_DURATIONS } from "../components/Timer/Timer";
+import { migrateLook } from "../lib/pomi/companions/catalog";
 import { DEFAULT_LOOK } from "../lib/petLook";
 import type {
     FocusSession,
@@ -65,7 +66,7 @@ export const localSettingsRepository: SettingsRepository = {
             ...DEFAULT_SETTINGS,
             ...saved,
             durations: { ...DEFAULT_DURATIONS, ...saved?.durations },
-            petLook: { ...DEFAULT_LOOK, ...saved?.petLook },
+            petLook: migrateLook({ ...DEFAULT_LOOK, ...saved?.petLook }),
         };
         return settings;
     },

@@ -10,6 +10,7 @@ const CATEGORIES: { key: LookCategory; label: string }[] = [
     { key: "palette", label: "Cores" },
     { key: "expression", label: "Expressão" },
     { key: "scene", label: "Cenário" },
+    { key: "companion", label: "Amigos" },
 ];
 
 type Props = {
@@ -20,7 +21,7 @@ type Props = {
 };
 
 export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
-    const { none, items, collections, collection, setCollection, cycle, look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall } = usePetCustomizer(preview, onPreview);
+    const { setLashes, none, items, collections, collection, setCollection, cycle, look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall } = usePetCustomizer(preview, onPreview);
 
     return (
         <section className={styles.customizer} aria-label="Personalizar">
@@ -47,6 +48,22 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                 </div>
             )}
 
+            {category === "companion" && none && (
+                <button className={styles.reset} type="button" disabled={shown.companion === "none"} onClick={() => choose(none)}>
+                    Sem companheiro
+                </button>
+            )}
+
+            {category === "expression" && stage === 5 && (
+                <div className={styles.lashes} role="group" aria-label="Cílios">
+                    {[false, true].map(value => (
+                        <button type="button" key={String(value)} aria-pressed={!!look.lashes === value} onClick={() => setLashes(value)}>
+                            {value ? "Com cílios" : "Sem cílios"}
+                        </button>
+                    ))}
+                </div>
+            )}
+
             <div className={styles.grid} data-category={category} data-small={stage < 3 && category !== "palette"} role="radiogroup" aria-label={CATEGORIES.find((c) => c.key === category)?.label}>
                 {items.map((item) => {
                     const locked = isLocked(item);
@@ -61,7 +78,7 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                                 onChange={() => choose(item)}
                                 aria-label={locked ? `${item.name} (bloqueado)` : item.name}
                             />
-                            <PetPortrait stage={category === "palette" ? 5 : stage} size={112} look={withItem(look, item)} />
+                            <PetPortrait friendOnly={category === "companion"} stage={category === "palette" ? 5 : stage} size={112} look={withItem(look, item)} />
                             <span className={styles.name}>{item.name}</span>
                             {(locked || selected) && <span className={styles.mark} data-locked={locked} aria-hidden><PomyoIcon name={locked ? "lock" : "check"} /></span>}
                         </label>

@@ -1,4 +1,5 @@
-export default function snorkel(parent, { line, ball, young }) {
+import { rim } from "./rim.js";
+export default function snorkel(parent, { line, ball, young, mesh }) {
   const teal = 0x148f9c,
     aqua = 0x59e5dd;
   const loop = [
@@ -15,7 +16,7 @@ export default function snorkel(parent, { line, ball, young }) {
   const outline = [
     ...loop,
     ...loop
-      .slice(0, -1)
+      .slice(1, -1)
       .reverse()
       .map(([x, y]) => [-x, y]),
   ];
@@ -24,8 +25,14 @@ export default function snorkel(parent, { line, ball, young }) {
     y,
     0.051 - x * x * (young ? 0.54 : 0.46),
   ]);
-  line(parent, teal, 0.069, ...points);
-  line(parent, aqua, 0.045, ...points.map(([x, y, z]) => [x, y, z + 0.036]));
+  rim(parent, mesh, teal, 0.069, points);
+  rim(
+    parent,
+    mesh,
+    aqua,
+    0.045,
+    points.map(([x, y, z]) => [x, y, z + 0.036])
+  );
   for (const s of [-1, 1]) {
     line(
       parent,

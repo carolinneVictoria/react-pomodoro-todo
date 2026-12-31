@@ -134,10 +134,17 @@ function checkFit(slot, id, index, stage) {
 for (const id of [
   ...Object.values(scenePieces),
   "bucket",
-  "bearband",
   "oval",
   "freckles",
   "plaster",
+  "stardust",
+  "blackcat",
+  "kitty",
+  "muzzle",
+  "fox",
+  "acorn",
+  "donut",
+  "frog",
 ])
   test("Encaixe nos seis estágios · " + id, () => {
     const slot = headItems.some((item) => item.id === id) ? "head" : "face";

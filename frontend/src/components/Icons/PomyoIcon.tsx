@@ -80,6 +80,15 @@ const art = {
       <ellipse cx="12" cy="16" rx="10" ry="3.5" fill="var(--icon-gold)" />
     </>
   ),
+  companion: (
+    <>
+      <path d="M5 17c0-3 4-7 7-7s7 4 7 7c0 5-5 3-7 3s-7 2-7-3Z" fill="var(--icon-tint)" />
+      <ellipse cx="4" cy="10" rx="2" ry="2.6" fill="var(--icon-gold)" />
+      <ellipse cx="9" cy="5.6" rx="2" ry="2.6" fill="var(--icon-gold)" />
+      <ellipse cx="15" cy="5.6" rx="2" ry="2.6" fill="var(--icon-gold)" />
+      <ellipse cx="20" cy="10" rx="2" ry="2.6" fill="var(--icon-gold)" />
+    </>
+  ),
   face: (
     <>
       <path d="M2 10V7m20 3V7m-12 5q2-2 4 0" />

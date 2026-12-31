@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { crossing, stepFeet } from "../src/lib/pomi/stride.js";
+import { crossing, stepFeet, stroll } from "../src/lib/pomi/stride.js";
 
 test("cada passada mantém uma sola apoiada, sem deslizar", () => {
   const feet = [0, 1].map(() => ({ position: {}, rotation: {}, userData: {} }));
@@ -48,4 +48,26 @@ test("o passinho alterna o apoio e devolve os pés à posição de repouso", () 
   }
   stepFeet(feet, 0, 0);
   assert.deepEqual(feet, neutral);
+});
+
+test("passeio pausa nos dois lados, reage parado e volta ao centro", () => {
+  for (const scale of [0.77, 0.888, 1]) for (const side of [-1, 1]) {
+    const stops = new Map();
+    let last = stroll(0, scale, 30, side);
+    for (let i = 1; i <= 1600; i++) {
+      const frame = stroll(i / 100, scale, 30, side);
+      if (!frame) break;
+      assert.ok(Math.abs(frame.travel - last.travel) < 0.012);
+      assert.ok(Math.abs(frame.yaw - last.yaw) < 4);
+      if (frame.reaction) {
+        assert.equal(frame.walk, 0);
+        stops.set(frame.reaction.kind, frame.travel);
+      }
+      last = frame;
+    }
+    assert.deepEqual([...stops], [["look", side * 0.64], ["happy", -side * 0.64]]);
+    assert.equal(last.travel, 0);
+    assert.ok(Math.abs(last.yaw - 30) < 0.2);
+    assert.equal(stroll(16, scale, 30, side), null);
+  }
 });

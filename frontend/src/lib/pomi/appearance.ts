@@ -1,8 +1,10 @@
+import {companions} from "./companions/catalog";
 import {headItems, faceItems} from "./accessories/catalog";
 import { DEFAULT_LOOK, type LookCategory, type PetLook } from '../petLook';
 
 // a posição de cada id é o índice no catálogo do motor 3D (pomi.js)
 const ORDER: { [C in LookCategory]: PetLook[C][] } = {
+    companion: companions.map(item => item.id),
     head: headItems.map(item => item.id),
     face: faceItems.map(item => item.id),
     palette: ['classic', 'peach', 'lavender', 'autumn', 'pomodoro', 'mint', 'blueberry', 'berry', 'cream'],
@@ -14,6 +16,8 @@ const index = <C extends LookCategory>(category: C, look: PetLook) => Math.max(0
 // o cenário fica por conta do app (worldUrl), por isso scene é sempre 0 no motor
 export const toAppearance = (stage: number, look: PetLook = DEFAULT_LOOK) => ({
     stage,
+    companion: look.companion ?? "none",
+    lashes: stage === 5 && look.lashes === true,
     head: index('head', look),
     face: index('face', look),
     color: index('palette', look),
