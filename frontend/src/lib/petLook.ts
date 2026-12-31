@@ -1,6 +1,7 @@
+import {headItems, faceItems} from "./pomi/accessories/catalog";
 export type PetLook = {
-    head: "none" | "bow" | "straw" | "flower" | "crown" | "beanie" | "headphones" | "cowboy" | "bunny" | "beret" | "star";
-    face: "none" | "glasses" | "mustache" | "sunglasses" | "mask" | "kitty" | "monocle" | "patch" | "square";
+    head: typeof headItems[number]["id"];
+    face: typeof faceItems[number]["id"];
     palette: "classic" | "peach" | "lavender" | "autumn" | "pomodoro" | "mint" | "blueberry" | "berry" | "cream";
     expression: "default" | "wink" | "sleepy" | "determined" | "sad" | "happy" | "surprise" | "shy" | "calm";
     scene: "none" | "garden" | "living" | "bedroom" | "beach" | "winter" | "night" | "woods" | "candy" | "rain" | "cosmos";
@@ -15,18 +16,7 @@ export const DEFAULT_LOOK: PetLook = { head: "none", face: "none", palette: "cla
 
 // As conquistas usam os mesmos limites de STAGES (lib/pet.ts): cada evolução libera um item.
 export const LOOK_ITEMS: LookItem[] = [
-    { category: "head", id: "none", name: "Nenhum", unlock: "free" },
-    { category: "head", id: "bow", name: "Laço", unlock: "free" },
-    { category: "head", id: "straw", name: "Chapéu de palha", unlock: "free" },
-    { category: "head", id: "flower", name: "Flor", unlock: { pomodoros: 5 } },
-    { category: "head", id: "crown", name: "Coroa", unlock: { pomodoros: 20 } },
-    { category: "head", id: "beanie", name: "Gorro", unlock: "pro" },
-    { category: "head", id: "headphones", name: "Fones", unlock: "pro" },
-    { category: "face", id: "none", name: "Nenhum", unlock: "free" },
-    { category: "face", id: "glasses", name: "Óculos redondos", unlock: "free" },
-    { category: "face", id: "mustache", name: "Bigode", unlock: { pomodoros: 15 } },
-    { category: "face", id: "sunglasses", name: "Óculos escuros", unlock: "pro" },
-    { category: "face", id: "mask", name: "Máscara", unlock: "free" },
+    ...headItems, ...faceItems,
     { category: "palette", id: "classic", name: "Clássica", unlock: "free" },
     { category: "palette", id: "peach", name: "Pêssego", unlock: "free" },
     { category: "palette", id: "lavender", name: "Lavanda", unlock: { pomodoros: 2 } },
@@ -42,14 +32,6 @@ export const LOOK_ITEMS: LookItem[] = [
     { category: "scene", id: "beach", name: "Praia", unlock: "pro" },
     { category: "scene", id: "winter", name: "Inverno", unlock: "pro" },
     { category: "scene", id: "night", name: "Noite", unlock: "free" },
-    { category: "head", id: "cowboy", name: "Cowboy", unlock: "free" },
-    { category: "head", id: "bunny", name: "Coelhinho", unlock: "free" },
-    { category: "head", id: "beret", name: "Boina", unlock: "free" },
-    { category: "head", id: "star", name: "Presilha estrela", unlock: "free" },
-    { category: "face", id: "kitty", name: "Gatinho", unlock: "free" },
-    { category: "face", id: "monocle", name: "Monóculo", unlock: "free" },
-    { category: "face", id: "patch", name: "Curativo", unlock: "free" },
-    { category: "face", id: "square", name: "Óculos menta", unlock: "free" },
     { category: "palette", id: "pomodoro", name: "Pomodoro", unlock: "free" },
     { category: "palette", id: "mint", name: "Menta", unlock: "free" },
     { category: "palette", id: "blueberry", name: "Mirtilo", unlock: "free" },

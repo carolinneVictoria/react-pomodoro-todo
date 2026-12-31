@@ -1,3 +1,4 @@
+import { startStudio } from "./studio";
 import "@fontsource-variable/fredoka";
 import "@fontsource-variable/nunito";
 import "./design.css";
@@ -13,8 +14,8 @@ import {
 import { needMood } from "./lib/tamagotchi";
 
 const get = (id: string) => document.getElementById(id)!;
-const look: PetLook = { ...DEFAULT_LOOK, head: "cowboy", scene: "woods" };
-let stage = 0;
+const look: PetLook = { ...DEFAULT_LOOK, head: "none", scene: "woods" };
+let stage = 5;
 const pet = createPet(get("pet"), {
   appearance: toAppearance(stage, look),
   muted: true,
@@ -24,9 +25,11 @@ const pet = createPet(get("pet"), {
     pet.setLonely(false);
   },
   onBusyChange(busy) {
-    document.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
-      "#actions button,#again,#auto,#eat,#play,#fed,#fun,#affection"
-    ).forEach(control => control.disabled = busy);
+    document
+      .querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+        "#walk,#cross,#actions button,#again,#auto,#eat,#play,#fed,#fun,#affection",
+      )
+      .forEach((control) => (control.disabled = busy));
     if (!busy) sync();
   },
 });
@@ -64,6 +67,7 @@ function highlight(id: string) {
     });
 }
 function run(id: string) {
+  pet.customize({ stride: "" });
   highlight(id);
   if (id !== "idle") last = id;
   if (persistent.includes(id as PomiState)) pet.setState(id as PomiState);
@@ -79,7 +83,9 @@ function sync() {
   get("status").textContent = {
     hungry: "Com fome, ele fica cansado.",
     bored: "Com pouca diversão, ele apoia o rosto nas mãos.",
-    happy: lonely ? "Sem carinho, ele fica triste, entediado e cansado entre as ações." : "Tudo bem com o Pomyo. Simulação local.",
+    happy: lonely
+      ? "Sem carinho, ele fica triste, entediado e cansado entre as ações."
+      : "Tudo bem com o Pomyo. Simulação local.",
   }[mood];
   run(mood === "happy" ? "idle" : mood);
   if (mood === "happy") highlight("auto");
@@ -92,6 +98,8 @@ for (const [id, label] of Object.entries(actions)) {
   get("actions").append(button);
 }
 function update() {
+  get("steps").hidden = stage < 3;
+  pet.customize({ stride: "" });
   get("eat").textContent = stage < 3 ? "Regar" : "Alimentar";
   get("title").textContent = STAGES[stage].name;
   get("stage").style.background =
@@ -101,6 +109,7 @@ function update() {
       ? "A paleta aparece no Tomatão."
       : "Clique no Pomyo para fazer carinho.";
   pet.customize(toAppearance(stage, look), { feedback: true });
+  studio.refresh();
 }
 function menu(
   label: string,
@@ -140,7 +149,10 @@ for (const key of Object.keys(labels) as LookCategory[]) {
     look[key],
     (v) => {
       Object.assign(look, { [key]: v });
-      if (key === "expression" && !(get("auto") as HTMLButtonElement).disabled) run("idle");
+      if (key === "head" || key === "face")
+        (get("slot") as HTMLSelectElement).value = key;
+      if (key === "expression" && !(get("auto") as HTMLButtonElement).disabled)
+        run("idle");
     },
   );
 }
@@ -167,5 +179,18 @@ get("audio").onclick = () => {
   button.textContent = muted ? "Som desligado" : "Som ligado";
   button.setAttribute("aria-pressed", String(!muted));
 };
+get("walk").onclick = () => pet.customize({ stride: "walk" });
+get("cross").onclick = () => pet.customize({ stride: "cross" });
+get("stopWalk").onclick = () => pet.customize({ stride: "" });
+const studio = startStudio(
+  pet,
+  look,
+  () => stage,
+  (i) => {
+    stage = i;
+    get("looks").querySelector("select")!.value = String(i);
+    update();
+  },
+);
 update();
 sync();

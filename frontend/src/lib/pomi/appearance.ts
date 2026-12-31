@@ -1,9 +1,10 @@
+import {headItems, faceItems} from "./accessories/catalog";
 import { DEFAULT_LOOK, type LookCategory, type PetLook } from '../petLook';
 
 // a posição de cada id é o índice no catálogo do motor 3D (pomi.js)
 const ORDER: { [C in LookCategory]: PetLook[C][] } = {
-    head: ['none', 'bow', 'straw', 'flower', 'crown', 'beanie', 'headphones', 'cowboy', 'bunny', 'beret', 'star'],
-    face: ['none', 'glasses', 'mustache', 'sunglasses', 'mask', 'kitty', 'monocle', 'patch', 'square'],
+    head: headItems.map(item => item.id),
+    face: faceItems.map(item => item.id),
     palette: ['classic', 'peach', 'lavender', 'autumn', 'pomodoro', 'mint', 'blueberry', 'berry', 'cream'],
     expression: ['default', 'wink', 'sleepy', 'determined', 'sad', 'happy', 'surprise', 'shy', 'calm'],
     scene: ['none', 'garden', 'living', 'bedroom', 'beach', 'winter', 'night', 'woods', 'candy', 'rain', 'cosmos'],

@@ -1,3 +1,9 @@
+import {makeReach} from "./reach.js";
+import {readingArm} from "./reading.js";
+import {bodyDrop,ankleY,crossing,stepFeet,paintFloor} from "./stride.js";
+import {mount} from "./accessories/mount.js";
+import {headItems,faceItems} from "./accessories/catalog.ts";
+import {headBuilders,faceBuilders} from "./accessories/builders.js";
 import { ballShadow, carePose, careProps } from "./care.js";
 import { addDetails } from "./extras.js";
 import {vertices, indices} from './glove.js';
@@ -6,16 +12,8 @@ import { effects } from "./effects.js";
 import bakedLight from "./light.js";
 import * as T from "three";
 export const catalog = {
-  head: [
-    "Nenhum",
-    "Laço",
-    "Chapéu de palha",
-    "Flor",
-    "Coroa",
-    "Gorro",
-    "Fones", "Cowboy", "Coelhinho", "Boina", "Presilha estrela"
-  ],
-  face: ["Nenhum", "Óculos redondos", "Bigode", "Óculos escuros", "Máscara", "Gatinho", "Monóculo", "Curativo", "Óculos menta"],
+  head: headItems.map(item => item.name),
+  face: faceItems.map(item => item.name),
   color: ["Clássica", "Pêssego", "Lavanda", "Outono", "Pomodoro", "Menta", "Mirtilo", "Framboesa", "Baunilha"],
   expression: ["Padrão", "Piscando", "Sonolento", "Determinado", "Triste", "Radiante", "Surpreso", "Envergonhado", "Zen"],
   scene: ["Nenhum", "Jardim", "Sala", "Quarto", "Praia", "Inverno", "Noite", "Bosque", "Docelândia", "Chuvinha", "Cosmos"],
@@ -94,7 +92,7 @@ export function createPet(
   }
   function action(name) {
     const start = now();
-    if (still || stop || start < busyUntil) return false;
+    if (still || stop || start < busyUntil || strideMode) return false;
     wake();
     hadBook = false;
     puffOut = -Infinity;
@@ -242,309 +240,9 @@ export function createPet(
     );
   }
   const dark = 0x6a3023,
-    green = 0x95b83f,
     gold = 0xffbb31,
     rose = 0xf45073;
-  function flower(g, x, y, z) {
-    for (let i = 0; i < 5; i++) {
-      let a = i * 1.257;
-      ball(
-        g,
-        0xffdb42,
-        x + 0.138 * Math.cos(a),
-        y + 0.138 * Math.sin(a),
-        z,
-        0.096,
-        0.096,
-        0.052,
-      );
-    }
-    ball(g, 0xff9130, x, y, z + 0.055, 0.094, 0.094, 0.065);
-  }
-  function hat(g, h, fitted) {
-    if (h === 1) {
-      for (let s of [-1, 1])
-        ball(g, rose, s * 0.205, 0.15, 0.475, 0.223, 0.187, 0.126).rotation.z =
-          s * 0.27;
-      ball(g, 0xff8393, 0, 0.14, 0.58, 0.113, 0.116, 0.095);
-    }
-    if (h === 2) {
-      // Each course follows the curved brim. A staggered relief catches the light like woven straw.
-      const straw = group(g);
-      straw.rotation.z = -0.131;
-      straw.scale.y = 0.91;
-      straw.position.set(0.014, -0.011, 0);
-      const bend = (x, z) => -0.323 * x * x + 0.19 * z + 0.024 * z * z;
-      function rows(profile, clr, weave) {
-        const positions = [],
-          colors = [],
-          indices = [],
-          seg = 128;
-        for (let j = 0; j < profile.length; j++) {
-          let [radius, height] = profile[j];
-          for (let i = 0; i < seg; i++) {
-            let a = (i * 2 * Math.PI) / seg,
-              u = 32 * a + j * 1.24;
-            let relief = weave ? 0.007 * Math.cos(u) : 0;
-            let x = (radius + relief) * Math.sin(a),
-              z = (radius + relief) * Math.cos(a);
-            let y = height + bend(x, z) + relief;
-            positions.push(x, y, z);
-            const c = new T.Color(clr).multiplyScalar(
-              weave
-                ? 0.91 + 0.085 * Math.cos(u) + 0.026 * Math.sin(a * 11 + j)
-                : 1,
-            );
-            colors.push(c.r, c.g, c.b);
-            let k = j * seg + i,
-              m = j * seg + ((i + 1) % seg);
-            if (j) indices.push(k - seg, m - seg, k, m - seg, m, k);
-          }
-        }
-        let geo = new T.BufferGeometry();
-        geo.setAttribute(
-          "position",
-          new T.Float32BufferAttribute(positions, 3),
-        );
-        geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-        geo.setIndex(indices);
-        geo.computeVertexNormals();
-        mesh(straw, geo, clr, 0, 0, 0, 0.014);
-      }
-      rows(
-        [
-          [0.51, 0.06],
-          [0.67, 0.064],
-          [1.06, 0.026],
-          [1.15, 0.04],
-          [1.193, 0.106],
-          [1.165, 0.153],
-          [1.105, 0.184],
-          [1.04, 0.194],
-          [1.013, 0.203],
-          [0.985, 0.219],
-          [0.94, 0.202],
-          [0.917, 0.222],
-          [0.866, 0.225],
-          [0.84, 0.214],
-          [0.795, 0.228],
-          [0.735, 0.231],
-          [0.6, 0.228],
-          [0.51, 0.215],
-        ],
-        0xffda93,
-        true,
-      );
-      rows(
-        [
-          [0.77, 0.189],
-          [0.77, 0.282],
-          [0.735, 0.373],
-          [0.7, 0.402],
-          [0.67, 0.467],
-          [0.598, 0.549],
-          [0.55, 0.565],
-          [0.515, 0.604],
-          [0.436, 0.648],
-          [0.354, 0.661],
-          [0.28, 0.691],
-          [0.15, 0.703],
-          [0, 0.709],
-        ],
-        0xffda8a,
-        true,
-      );
-      rows(
-        [
-          [0.787, 0.237],
-          [0.797, 0.252],
-          [0.783, 0.302],
-          [0.765, 0.369],
-          [0.74, 0.39],
-          [0.714, 0.388],
-        ],
-        0xff8193,
-        false,
-      );
-
-      // Rolled edge and diagonal straw stitches, anchored to the same bent surface.
-      function strip(r, y, width, color, frequency, amount) {
-        const pts = [];
-        for (let i = 0; i <= 200; i++) {
-          const a = (i * Math.PI) / 100,
-            rr = r + amount * Math.sin(frequency * a);
-          let x = rr * Math.sin(a),
-            z = rr * Math.cos(a);
-          pts.push(
-            new T.Vector3(
-              x,
-              y + bend(x, z) + amount * Math.cos(frequency * a),
-              z,
-            ),
-          );
-        }
-        mesh(
-          straw,
-          new T.TubeGeometry(
-            new T.CatmullRomCurve3(pts, true),
-            230,
-            width,
-            6,
-            true,
-          ),
-          color,
-          0,
-          0,
-          0,
-          0.008,
-        );
-      }
-      strip(1.125, 0.111, 0.08, 0xffdb89, 40, 0.011);
-      strip(1.158, 0.142, 0.03, 0xf8c474, 40, -0.012);
-      strip(0.68, 0.439, 0.018, 0xf3bb5e, 26, 0.01);
-      strip(0.6, 0.535, 0.019, 0xffdc84, 23, 0.01);
-      strip(0.476, 0.62, 0.016, 0xffda81, 20, 0.01);
-    }
-    if (h === 3) flower(g, 0.447, 0.052, 0.48);
-    if (h === 4) {
-      // A continuous hollow crown with a lower valley facing the camera.
-      const pos = [],
-        idx = [],
-        steps = 96,
-        peaks = 6;
-      for (let i = 0; i < steps; i++) {
-        const a = (i * 2 * Math.PI) / steps,
-          u = (0.5 - 0.5 * Math.cos(peaks * a)) ** 1.55;
-        const rows = [
-          [0.392, 0.11],
-          [0.437, 0.11],
-          [0.464, 0.269],
-          [0.49 + 0.058 * u, 0.344 + 0.234 * u],
-          [0.435 + 0.058 * u, 0.344 + 0.234 * u],
-          [0.403, 0.269],
-        ];
-        for (const [r, y] of rows)
-          pos.push(r * Math.sin(a), y, r * Math.cos(a));
-        for (let j = 0; j < 6; j++) {
-          const a = i * 6 + j,
-            b = ((i + 1) % steps) * 6 + j,
-            c = i * 6 + ((j + 1) % 6),
-            d = ((i + 1) % steps) * 6 + ((j + 1) % 6);
-          idx.push(a, b, c, b, d, c);
-        }
-      }
-      const ring = new T.BufferGeometry();
-      ring.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-      ring.setIndex(idx);
-      ring.computeVertexNormals();
-      mesh(g, ring, gold, 0, 0, 0, 0.05);
-      mesh(
-        g,
-        new T.TorusGeometry(0.44, 0.033, 10, 56),
-        0xffce54,
-        0,
-        0.143,
-        0,
-      ).rotation.x = 1.57;
-      for (let i = 0; i < peaks; i++) {
-        let a = ((i + 0.5) * Math.PI * 2) / peaks;
-        ball(
-          g,
-          0xffdb64,
-          0.52 * Math.sin(a),
-          0.573,
-          0.52 * Math.cos(a),
-          0.058,
-          0.058,
-          0.058,
-        );
-      }
-      ball(g, rose, 0, 0.243, 0.478, 0.078, 0.083, 0.045);
-    }
-    if (h === 5) {
-      const knit = mesh(
-        g,
-        new T.SphereGeometry(1, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.515),
-        0x759fe6,
-        0,
-        0.12,
-        0,
-        0.02,
-      );
-      knit.scale.set(0.727, 0.45, 0.67);
-      mesh(
-        g,
-        new T.TorusGeometry(0.664, 0.102, 12, 60),
-        0xffefd5,
-        0,
-        0.117,
-        0,
-      ).rotation.x = 1.57;
-      ball(g, 0xffefd5, 0, 0.585, 0, 0.155, 0.155, 0.155);
-    }
-    if (h === 6) {
-      line(
-        g,
-        0x734faa,
-        0.064,
-        ...Array.from({ length: 15 }, (_, i) => [
-          1.17 * Math.cos((i * Math.PI) / 14),
-          (fitted ? 1.12 : 1.27) * Math.sin((i * Math.PI) / 14) - 0.795,
-          0.02 - 0.21 * Math.sin((i * Math.PI) / 14) ** 2,
-        ]),
-      );
-      for (let s of [-1, 1]) {
-        ball(g, 0x6750ac, 1.16 * s, -0.72, 0.08, 0.184, 0.335, 0.32);
-        ball(g, 0xb59af5, 1.27 * s, -0.72, 0.099, 0.14, 0.282, 0.26);
-      }
-    }
-  }
-  // Curved shell with open eye sockets. The pet's eyes stay behind the rim.
-  function hockeyMask(face) {
-    const shell = new T.Shape();
-    shell.moveTo(0, 0.465);
-    shell.bezierCurveTo(0.54, 0.465, 0.79, 0.255, 0.695, -0.09);
-    shell.bezierCurveTo(0.59, -0.46, 0.32, -0.6, 0, -0.6);
-    shell.bezierCurveTo(-0.32, -0.6, -0.59, -0.46, -0.695, -0.09);
-    shell.bezierCurveTo(-0.79, 0.255, -0.54, 0.465, 0, 0.465);
-    for (const s of [-1, 1]) {
-      const socket = new T.Path();
-      socket.absellipse(s * 0.355, 0.075, 0.216, 0.182, 0, Math.PI * 2);
-      shell.holes.push(socket);
-      line(face, 0x523339, 0.055, [s * 0.63, 0.08, 0.83],
-        [s * 0.84, 0.08, 0.62], [s * 0.99, 0.08, 0.27]);
-    }
-    const geo = new T.ExtrudeGeometry(shell, {
-      depth: 0.035, curveSegments: 8, bevelSegments: 2,
-      bevelThickness: 0.019, bevelSize: 0.018,
-    });
-    const depth = (x, y) => 1.07 - 0.48 * x * x - 0.35 * y * y - 0.16 * Math.min(y, 0);
-    const { position: p, normal: n } = geo.attributes;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i);
-      p.setZ(i, p.getZ(i) + depth(x, y));
-      const v = new T.Vector3(n.getX(i) + 0.96*x*n.getZ(i),
-        n.getY(i) + (0.7*y + (y < 0 ? 0.16 : 0))*n.getZ(i), n.getZ(i)).normalize();
-      n.setXYZ(i, v.x, v.y, v.z);
-    }
-    // The software renderer expects indexed geometry.
-    geo.setIndex(Array.from({ length: p.count }, (_, i) => i));
-    mesh(face, geo, 0xffedcd, 0, 0, 0, 0.04);
-    for (const s of [-1, 1]) {
-      ball(face, 0xf58e83, s*0.434, -0.185, depth(0.434,-0.185)+0.055,
-        0.088, 0.042, 0.024).rotation.y = s*0.4;
-      ball(face, 0x769947, s*0.055, 0.315, 1.103,
-        0.078, 0.04, 0.024).rotation.z = s*0.52;
-      ball(face, 0xf05952, s*0.033, 0.243, 1.118, 0.063, 0.072, 0.03);
-    }
-    for (const [y, count] of [[-0.265, 3], [-0.395, 2]]) {
-      for (let i = 0; i < count; i++) {
-        const x = (i - (count - 1)/2)*0.16;
-        ball(face, 0x653e38, x, y, depth(x,y)+0.047, 0.043, 0.043, 0.022);
-      }
-    }
-  }
-
+  let adjustHead, adjustFace, support, floorKey;
   function build() {
     let { stage: k, color, face: access, head } = opts,
       pot = k <= 2,
@@ -565,8 +263,11 @@ export function createPet(
       top = group(body);
     sleepFace = face;
     const scale = [0.555, 0.605, 0.65, 0.77, 0.888, 1][k];
+    const feet = [];
+    support = pot ? null : { root, feet };
+    floorKey = null;
     root.scale.setScalar(scale);
-    root.position.y = -1.19 * (1 - scale) + (pot ? 0.678 * scale : 0);
+    root.position.y = -1.19 * (1 - scale) + ((pot ? 0.678 : -bodyDrop) * scale);
     const fruit = ball(
       body,
       red,
@@ -596,7 +297,7 @@ export function createPet(
         x * f,
         y -
           (young ? 0 : y > 0 ? 0.144 * Math.exp(-7 * r * r) : 0) +
-          (pot ? 0 : -0.064 * Math.pow(Math.max(0, -y), 3)),
+          (pot ? 0 : 0.065 * Math.pow(Math.max(0, -y), 4)),
         z * f,
       );
       let v = 1 - (y > 0 ? 0.18 * Math.exp(-4 * r * r) : 0.095 * y * y);
@@ -707,7 +408,7 @@ export function createPet(
         );
       }
       if (k === 1) {
-        const covered = [2, 5, 7, 9].includes(head);
+        const covered = headItems[head]?.covered;
         const height = covered ? 0.247 : head === 4 ? 0.83 : 0.706;
         const z = covered ? -0.19 : 0.096;
         line(
@@ -771,9 +472,9 @@ export function createPet(
           [-0.183, 0.31, -0.175],
         ],
         4: [
-          [0.027, 0.32, 0],
-          [0.006, 0.519, 0.022],
-          [-0.125, 0.68, 0.046],
+          [0.027, 0.37, 0],
+          [0.006, 0.615, 0.022],
+          [-0.158, 0.779, 0.052],
         ],
         6: [
           [0.026, 0.304, 0.024],
@@ -781,7 +482,7 @@ export function createPet(
           [-0.118, 0.615, 0.084],
         ],
       };
-      const path = paths[[7, 9].includes(head) ? 2 : head] || [
+      const path = paths[headItems[head]?.covered && head !== 5 ? 2 : head] || [
         [0.026, 0.299, 0],
         [-0.082, 0.49, 0],
       ];
@@ -796,8 +497,9 @@ export function createPet(
       cap.rotation.x = -0.015;
     }
     if (head === 3) {
-      cap.position.set(0.015, -0.061, 0.423);
-      cap.rotation.y = 0.055;
+      // Sit across the gap between the front leaves, following their slope.
+      cap.position.set(0.36, -0.012, 0.68);
+      cap.rotation.set(-0.68, 0.46, 0, "YXZ");
     }
     if (head === 2) {
       cap.scale.y = 0.88;
@@ -806,7 +508,7 @@ export function createPet(
     }
     if (head === 4) {
       cap.scale.y = 0.9;
-      cap.position.y = 0.074;
+      cap.position.y = 0.045;
     }
     if (head === 5) {
       cap.scale.y = 0.9;
@@ -835,7 +537,9 @@ export function createPet(
         cap.rotation.z = 0.06;
       }
       if (head === 3) {
-        cap.position.set(-0.011, 0.399, 0.24);
+        // Tangent to the round fruit, with the petals just above the skin.
+        cap.position.set(0.427, 0.462, 0.7);
+        cap.rotation.set(-0.645, 0.548, 0, "YXZ");
         cap.scale.setScalar(0.96);
       }
       if (head === 2) {
@@ -860,9 +564,16 @@ export function createPet(
       }
       face.scale.set(1.025, 1.025, 1);
     }
-    if (head <= 6) hat(cap, head, fitted);
+
     let renderCare;
-    const details = addDetails({ body, face, root, head, access, young, ball, line, mesh, group });
+    const {star, effects: details} = addDetails({body, root, ball, mesh, group});
+    const tools = {ball, line, mesh, group, dark, gold, rose, star, young, fitted};
+    const headMount = head <= 6 ? cap : group(body);
+    const faceMount = group(face);
+    const headItem = headItems[head], faceItem = faceItems[access];
+    adjustHead = mount(headMount, headItem, headBuilders[headItem?.id], tools, "head", k, opts.fits,
+      head === 3 ? [0, 0, 0] : head <= 6 ? [0, .14, head === 1 ? .48 : 0] : undefined);
+    adjustFace = mount(faceMount, faceItem, faceBuilders[faceItem?.id], tools, "face", k, opts.fits);
     const cheeks = [];
     face.position.y = pot ? 0.009 : 0.031;
 
@@ -877,6 +588,9 @@ export function createPet(
       ball(e, dark, 0, 0, 0, 0.09, 0.095, 0.079, 0.19);
       ball(e, 0xfff8ea, -0.021, 0.033, 0.075, 0.021, 0.022, 0.012);
       ball(e, 0xffdaba, 0.028, -0.021, 0.076, 0.009, 0.009, 0.008);
+      e.scale.z=.27;
+      e.scale.x=1.05;
+      e.rotation.order="YXZ";
       let brow = ball(face, dark, s * 0.349, 0.224, 0.923, 0.116, 0.023, 0.027);
       if (access === 4) brow.position.set(s * 0.349, 0.201, 1.089);
       brows.push(brow);
@@ -891,6 +605,10 @@ export function createPet(
         0.037,
       );
       cheek.rotation.y = 0.47 * s;
+      if (!pot) {
+        cheek.position.z=.852;
+        cheek.rotation.y=.51*s;
+      }
       cheeks.push(cheek);
       {
         let a = group(body);
@@ -904,72 +622,18 @@ export function createPet(
           }
           hand.geometry.computeVertexNormals();
         }
-        if (!pot)
-          ball(
-            root,
-            red,
-            s * 0.467,
-            -1.064,
-            0.554,
-            0.249,
-            0.169,
-            0.255,
-          ).rotation.z = -0.123 * s;
+        if (!pot) {
+          const foot = ball(root, red, s*.41, ankleY, .164, .278, .215, .398);
+          foot.rotation.y = s*.118;
+          feet.push(foot);
+        }
       }
-      if (access === 1 || access === 3) {
-        mesh(
-          face,
-          new T.TorusGeometry(0.222, 0.021, 10, 48),
-          dark,
-          s * 0.355,
-          0.064,
-          1.027,
-        ).rotation.y = s * (young ? 0.13 : 0.24);
-        line(
-          face,
-          dark,
-          0.018,
-          [0.58 * s, 0.058, 0.979],
-          [0.659 * s, 0.051, 0.898],
-          [0.732 * s, 0.044, 0.703],
-        );
-        if (access === 3)
-          ball(
-            face,
-            0x302540,
-            s * 0.355,
-            0.082,
-            1.021,
-            0.23,
-            0.23,
-            0.043,
-            0.089,
-          ).rotation.y = s * (young ? 0.13 : 0.24);
-      }
-      if (access === 2)
-        ball(
-          face,
-          dark,
-          s * 0.118,
-          -0.056,
-          1.053,
-          0.153,
-          0.062,
-          0.06,
-        ).rotation.z = -s * 0.28;
     }
-    if (access === 1 || access === 3)
-      line(
-        face,
-        dark,
-        0.021,
-        [-0.135, 0.063, 1.071],
-        [0, 0.105, 1.085],
-        [0.135, 0.063, 1.071],
-      );
+    let readingArms;
+    const reach = makeReach(young,pot);
     const mouth = group(face);
     const masked = access === 4;
-    if (masked) hockeyMask(face);
+
     const showMouth = access !== 2 && !masked;
     mouth.position.set(0, -0.086, 1.016);
     line(
@@ -995,6 +659,14 @@ export function createPet(
         [s * 0.26, 0.046, 0.986],
       ),
     );
+    if (!pot) {
+      mouth.position.z=.977;
+      open.position.z=.994;
+      open.scale.z=.022;
+      tongue.position.z=1.012;
+      tongue.scale.z=.009;
+      closed.forEach(lid=>lid.position.z=-.039);
+    }
     // Static contact lighting in model space. Broad occluders under the brim, narrower at each contact.
     function contact(obj, factor) {
       const p = obj.geometry.attributes.position,
@@ -1025,22 +697,13 @@ export function createPet(
           if (y < -0.48) p.setY(i, -0.48 + 0.35 * Math.tanh((y + 0.48) / 0.35));
         }
         foot.geometry.computeVertexNormals();
-        contact(
-          foot,
-          (x, y, z) =>
-            (1 - 0.78 * bell((y + 1.2) / 0.069, 0)) *
-            (1 - 0.29 * bell((y + 0.941) / 0.1, (z - 0.52) / 0.145)),
-        );
+        contact(foot, (x,y,z) => 1 - .30 * bell((y-ankleY-.206)/.115, z/.38));
       }
     }
     {
       contact(fruit, (x, y, z) => {
         let X = Math.abs(x),
           q = 1;
-        if (!pot) {
-          q *= 1 - 0.72 * bell((y + 1.215) / 0.108, 0);
-          q *= 1 - 0.43 * bell((X - 0.465) / 0.255, (y + 0.955) / 0.089);
-        }
         if (z > 0) {
           if ([7,9].includes(head)) {
             const brim = head === 7 ? (young ? 0.545 : 0.689) : (young ? 0.64 : 0.80);
@@ -1080,18 +743,23 @@ export function createPet(
     // Transform the seated fruit surface and both hands into the same frame.
     const handAxes = arms.map(() => new T.Vector3());
     const fixedSurface = new T.Vector3(), surface = new T.Vector3();
-    function updateArms() {
+    function updateArms(read) {
       body.updateMatrix();
       arms.forEach((arm, index) => {
         handOrigins[index].copy(arm.position).applyMatrix4(body.matrix);
+        if (read) handOrigins[index].lerp(readingArms[index].anchor,read);
         handAxes[index].set(0, -1, 0).applyQuaternion(arm.quaternion)
           .transformDirection(body.matrix);
       });
       const weights = fruit.userData.seat.weights;
       for (let i = 0; i < p.count; i++) {
         fixedSurface.fromBufferAttribute(p, i).applyMatrix4(fruit.matrix);
+        if (!pot && fixedSurface.y < -.62) {
+          const foot = feet[fixedSurface.x < 0 ? 0 : 1].position;
+          const dx=(fixedSurface.x-foot.x)/.282,dy=(fixedSurface.y-foot.y)/.232,dz=(fixedSurface.z-foot.z)/.39;
+          armsAO[i]=.42*Math.exp(-1.55*Math.max(0,dx*dx+dy*dy+dz*dz-.72));
+        } else armsAO[i]=0;
         if (fixedSurface.y > 0.86 || fixedSurface.z < -0.53) {
-          armsAO[i] = 0;
           continue;
         }
         surface.copy(fixedSurface).applyMatrix4(body.matrix).lerp(fixedSurface, weights[i]);
@@ -1101,7 +769,7 @@ export function createPet(
         surface.sub(handOrigins[index]);
         const along = surface.dot(axis);
         const dist = surface.lengthSq() - along * along + 0.32 * (along - 0.144 * scale) ** 2;
-        armsAO[i] = 0.28 * Math.exp(-dist * 29 / (scale * scale));
+        armsAO[i] += 0.28 * Math.exp(-dist * 29 / (scale * scale));
       }
     }
     const handOrigins = arms.map(() => new T.Vector3());
@@ -1231,7 +899,7 @@ export function createPet(
         volume.position.set(
           0,
           (pot ? -0.568 : -0.563) + 0.004 * Math.sin(t * 1.4),
-          pot ? 1.825 : 1.52,
+          pot ? 1.665 : 1.45,
         );
         volume.rotation.x = 0.35;
         volume.rotation.z = 0.006 * Math.sin(t * 1.2);
@@ -1313,7 +981,21 @@ export function createPet(
         let s = i ? 1 : -1;
         e.position.x = 0.355 * s + eyeX * (masked ? 0.065 : 0.123);
         e.position.y = 0.054 + eyeY * (masked ? 0.057 : 0.143);
-        e.position.z = 0.942 - s * eyeX * 0.044 - eyeY * 0.01;
+        // Evaluate in body space, including the round stages' independent face scale.
+        const rx = fruit.scale.x;
+        const x = e.position.x * face.scale.x / rx;
+        const y = e.position.y * face.scale.y + face.position.y - fruit.position.y;
+        const radius = Math.sqrt(Math.max(0,1-y*y));
+        let z = Math.sqrt(Math.max(0,radius*radius-x*x));
+        if (!young) {
+          for(let j=0;j<2;j++){
+            const f=1-.057*y+.013*Math.cos(6*Math.atan2(z,x))*radius*radius;
+            z=Math.sqrt(Math.max(0,(radius*f)**2-x*x));
+          }
+        }
+        e.position.z=z+.003;
+        e.rotation.y=Math.atan2(x*face.scale.x/rx,z);
+        e.rotation.x=-Math.asin(y)-(young ? 0 : .045);
         e.visible = yawn < 0.19 && !cheer && !patting && !sleep;
         e.scale.y = blink;
         e.children[1].visible = blink > 0.5;
@@ -1330,6 +1012,7 @@ export function createPet(
             pot ? -0.569 + 0.68 * cheer : -0.319 + cheer * 0.45,
             pot ? (young ? 1.048 : 0.95) - 0.47 * cheer : 0.42 + cheer * 0.045,
           );
+          a.rotation.y = 0;
           a.rotation.z =
             s *
             ((pot ? 0.04 : -0.045) +
@@ -1360,7 +1043,7 @@ export function createPet(
       }
       eyes.forEach((eye,i)=>{
         const sign = i ? 1 : -1;
-        cheeks[i].scale.set(0.147 + shy*0.039,0.099 + shy*0.035,0.037);
+        cheeks[i].scale.set(0.147 + shy*0.039,0.099 + shy*0.035,pot ? .037 : .031);
         cheeks[i].material.color.setHex(0xffb6ab).lerp(new T.Color(0xff4871),shy);
         eye.scale.y *= 1 + 0.34*surprise - 0.61*droop - 0.28*shy;
         if (eye.scale.y < 0.5) eye.children[1].visible=false;
@@ -1372,39 +1055,19 @@ export function createPet(
         }
         const arm = arms[i];
         arm.rotation.z += sign*(2.29*stretch + 0.53*Math.abs(sway));
-        arm.children[0].userData.bakedWeight = 1 - rest * 0.69;
+        arm.children[0].userData.bakedWeight = (1 - rest * 0.69) * (1 - read);
         if (rest && !pot) {
           grip.set(sign * 0.746, -0.507, 0.678);
           arm.position.lerp(grip.applyMatrix4(inverseBody), rest);
           arm.rotation.set(-0.19, 0, -sign * 0.245);
           arm.quaternion.premultiply(inverseTurn);
         }
-        const gather = magic+power("cold");
-        if(gather) {
-          arm.position.lerp(grip.set(
-            sign * (magic ? 0.46 : 0.62), -0.46, pot ? 1.24 : 1.11,
-          ),gather);
-          arm.rotation.x += (-0.54-arm.rotation.x)*gather;
-          arm.rotation.z += (-sign*0.86-arm.rotation.z)*gather;
-        }
       });
-      if (fx) {
-        renderCare ??= careProps({root,ball,line,group,mesh,cam});
-        if (fx.left !== undefined) {
-          arms.forEach((arm,i) => {
-            const sign = i ? 1 : -1;
-            grip.set(sign*(0.31 + 0.125*fx.left), -0.286 - 0.109*fx.left + fx.biteLift, 1.28);
-            grip.sub(body.position).applyQuaternion(body.quaternion.clone().invert()).divide(body.scale);
-            arm.position.lerp(grip,fx.grip);
-            arm.rotation.x += (-0.76-arm.rotation.x)*fx.grip;
-            arm.rotation.z += (-sign*1.13-arm.rotation.z)*fx.grip;
-          });
-        }
-      }
+      if (fx) renderCare ??= careProps({root,ball,line,group,mesh,cam});
       // Like the lower fruit, the resting wrists stay in the pot's frame.
       // Release them progressively for gestures that need the hands.
       if (pot) {
-        const seated = 1 - Math.min(1, Math.max(read, cheer, stretch, magic, power("cold")));
+        const seated = 1 - Math.min(1, Math.max(read, cheer, stretch));
         body.updateMatrix();
         inverseBody.copy(body.matrix).invert();
         inverseTurn.copy(body.quaternion).invert();
@@ -1420,9 +1083,38 @@ export function createPet(
           arm.children[0].userData.bakedWeight = 0.38 * seated;
         });
       }
+      const gather = magic || power("cold") || fx?.grip;
+      if (gather) {
+        if (fx) {
+          body.updateMatrix();
+          inverseBody.copy(body.matrix).invert();
+        }
+        arms.forEach((arm,i) => {
+          const side = i ? 1 : -1;
+          if (fx) {
+            grip.set(side*(.155+.14*fx.left),-.232-.12*fx.left+fx.biteLift,1.292).applyMatrix4(inverseBody);
+          } else if (magic) {
+            grip.set(side*.16, pot ? -.505 : -.59, 1.246);
+          } else {
+            grip.set(side*.246, pot ? -.47 : -.568, 1.112);
+          }
+          reach(arm,side,grip,gather);
+        });
+      }
+      if (read) readingArms ??= arms.map((arm,i) => readingArm(arm,i ? 1 : -1,pot,young));
+      readingArms?.forEach(({fit}) => fit(body,volume,read));
       renderCare?.(fx ? gesture : "",fx,seconds,calm);
       details(joy ? 3-(joy-now())/1000 : -1, shy, magic, clock, calm);
-      updateArms();
+      if (!pot) {
+        const walk=opts.walk ?? 0, phase=opts.phase ?? 0;
+        stepFeet(feet,phase,walk);
+        const swing = Math.sin(phase*2*Math.PI)*walk;
+        body.position.x -= .068*swing;
+        body.rotation.z += .053*swing;
+        body.position.y += .041*swing*swing;
+        arms.forEach((a,i)=>a.rotation.x+=(i?1:-1)*.39*walk*Math.cos(phase*2*Math.PI));
+      }
+      updateArms(read);
       mouth.visible = showMouth && !cheer && !sleep && yawn < 0.1;
       mouth.scale.y = sad ? -1 : 1;
       open.visible = showMouth && !!(cheer || sleep || yawn >= 0.1);
@@ -1475,6 +1167,12 @@ export function createPet(
             values = new Float32Array(geo.attributes.position.count);
           for (let i = 0; i < values.length; i++)
             values[i] = bytes.charCodeAt(pos++) / 255;
+          // The old bake contains contacts from the forward, seated feet.
+          if (!pot && obj === fruit) {
+            for(let i=0;i<values.length;i++)
+              values[i]*=Math.max(0,Math.min(1,(p.getY(i)+.56)/.25));
+          }
+          if (feet.includes(obj)) values.fill(0);
           geo.setAttribute("occlusion", new T.BufferAttribute(values, 1));
         }
       }
@@ -1504,14 +1202,7 @@ export function createPet(
         let d =
           0.18 * Math.exp(-sq((x - 0.118) / 0.926) - sq((y + 0.041) / 0.126)) +
           1.49 * Math.exp(-sq(x / 0.632) - sq((y + 0.036) / 0.066));
-        if (k >= 3) {
-          d +=
-            2.05 *
-              Math.exp(
-                -sq((Math.abs(x) - 0.467) / 0.245) - sq((y - 0.012) / 0.031),
-              ) +
-            0.54 * Math.exp(-sq((Math.abs(x) - 0.485) / 0.303) - sq(y / 0.064));
-        } else {
+        {
           d += 0.77 * Math.exp(-sq(x / 0.92) - sq(y / 0.06));
           d += 1.32 * Math.exp(-((x / 0.68) ** 6) - sq((y - 0.012) / 0.029));
         }
@@ -1533,6 +1224,13 @@ export function createPet(
   const renderer = {
     render(toy) {
       scene.updateMatrixWorld();
+      if (support) {
+        const key=[scene.rotation.y,scene.position.x,opts.walk,opts.phase].join(",");
+        if(key!==floorKey) {
+          paintFloor(shade,W,H,cam,support.root,support.feet,stillPoint);
+          floorKey=key;
+        }
+      }
       Z.fill(-100);
       buf.set(shade);
       ballShadow(buf, W, H, toy);
@@ -1702,13 +1400,24 @@ export function createPet(
     pressure = 0;
   let exitPlayed=true,hadBook=false, puffOut=-Infinity;
   const bookCenter = new T.Vector3();
+  let strideStart=0, strideMode="";
   function paint() {
+    if (strideMode) {
+      const age=(now()-strideStart)/1000;
+      const frame=strideMode==="cross" ? crossing(age,support.root.scale.x,opts.yaw??0)
+        : {yaw:opts.yaw??0,phase:age/.84,walk:Math.min(1,age/.32),travel:0};
+      if(!frame) {strideMode="";last=now();}
+      scene.rotation.y=(frame?.yaw ?? opts.yaw ?? 0)*Math.PI/180;
+      scene.position.x=frame?.travel ?? 0;
+      opts.walk=frame?.walk??0;
+      opts.phase=frame?.phase??0;
+    }
     let t = still ? 0 : now() / 1000,
       cheer = now() < joy,
       patting = now() < love;
     const elapsed = now() - last;
     let auto;
-    if (elapsed >= 0 && !still && !reduced() && !cheer && !patting && opts.expression !== 4) {
+    if (elapsed >= 0 && !strideMode && !still && !reduced() && !cheer && !patting && opts.expression !== 4) {
       if (!routine) routine = plan();
       auto = routine.find(
         (a) => elapsed >= a.start && elapsed < a.start + a.duration,
@@ -1751,7 +1460,7 @@ export function createPet(
     const yawn = ease(yTime / 1.15) * ease((3.25 - yTime) / 1.18);
     activeMotion = !!auto;
     let sleep =
-      !read &&
+      !strideMode && !read &&
       !yawn &&
       curiosity < 0 &&
       !cheer &&
@@ -1878,7 +1587,7 @@ export function createPet(
     const {cloud,glove,hearts}=affection;
     cloud.visible=true;
     glove.visible=hand;
-    const k=opts.stage,s=[.555,.605,.65,.77,.888,1][k],base=-1.19*(1-s)+(k<3?.678*s:0);
+    const k=opts.stage,s=[.555,.605,.65,.77,.888,1][k],base=-1.19*(1-s)+(k<3?.678:-bodyDrop)*s;
     const calm=reduced(),phase=calm?0:age*7;
     const fade=calm?1:ease(age/.19)*ease(remaining/.24);
     glove.scale.setScalar((.48+.52*s)*fade);
@@ -2141,10 +1850,23 @@ export function createPet(
     if (data.environment !== undefined && opts.environment !== data.environment) routine=null;
     Object.assign(opts, data);
     if (!stageIds.includes(opts.stage)) opts.stage = 0;
+    if(data.stride!==undefined || (strideMode && opts.stage<3)){
+      strideMode = opts.stage<3 ? "" : data.stride;
+      strideStart=now();
+      opts.walk=opts.phase=opts.travel=0;
+      scene.rotation.y=(opts.yaw??0)*Math.PI/180;
+      if (strideMode) {state="idle";wake();}
+    }
+    scene.position.x = opts.stage >= 3 ? opts.travel ?? 0 : 0;
+    if (data.yaw !== undefined) scene.rotation.y = data.yaw * Math.PI / 180;
+    if (!rebuild && data.fits) {
+      adjustHead?.(data.fits);
+      adjustFace?.(data.fits);
+    }
     if (rebuild) {
       clear();
       pose = build();
-      ground();
+      if (!support) ground();
     }
     pet.toggleAttribute("data-landscape", !still);
     pet.style.aspectRatio = still ? "1.24" : "1.58";
@@ -2158,7 +1880,7 @@ export function createPet(
     frame = requestAnimationFrame(animate);
     if (
       ms - prev <
-        (asleep ||
+        (strideMode || asleep ||
         now()-puffOut<610 || activeMotion ||
         gesture ||
         tilt > 0 || pressure > 0 || now() < love ||

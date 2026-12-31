@@ -1,6 +1,7 @@
+import type { Fits } from "./accessories/fit";
 export type PomiState = 'idle' | 'focus' | 'shortBreak' | 'longBreak' | 'sleep' | 'sad' | 'hungry' | 'bored';
 
-export type PomiAppearance = { environment?: string; head: number; face: number; color: number; expression: number; scene: number; stage: number };
+export type PomiAppearance = { fits?: Fits; yaw?: number; stride?: "walk" | "cross" | ""; walk?: number; phase?: number; travel?: number; environment?: string; head: number; face: number; color: number; expression: number; scene: number; stage: number };
 
 export function createPet(
     host: HTMLElement,
