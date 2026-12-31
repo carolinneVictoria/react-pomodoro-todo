@@ -1,3 +1,18 @@
+import lolly from "./face/lolly.js";
+import fangs from "./face/fangs.js";
+import stitches from "./face/stitches.js";
+import spider from "./head/spider.js";
+import ghost from "./head/ghost.js";
+import batwings from "./head/batwings.js";
+import pumpkin from "./head/pumpkin.js";
+import pacifier from "./face/pacifier.js";
+import stardust from "./face/stardust.js";
+import muzzle from "./face/muzzle.js";
+import heartframes from "./face/heartframes.js";
+import honeybee from "./head/honeybee.js";
+import wizard from "./head/wizard.js";
+import cub from "./head/cub.js";
+import mushroom from "./head/mushroom.js";
 import bow from "./head/bow.js";
 import straw from "./head/straw.js";
 import flower from "./head/flower.js";
@@ -17,6 +32,14 @@ import monocle from "./face/monocle.js";
 import patch from "./face/patch.js";
 import square from "./face/square.js";
 export const headBuilders = {
+  spider,
+  ghost,
+  batwings,
+  pumpkin,
+  honeybee,
+  wizard,
+  cub,
+  mushroom,
   bow,
   straw,
   flower,
@@ -29,6 +52,13 @@ export const headBuilders = {
   star,
 };
 export const faceBuilders = {
+  lolly,
+  fangs,
+  stitches,
+  pacifier,
+  stardust,
+  muzzle,
+  heartframes,
   glasses,
   mustache,
   sunglasses,

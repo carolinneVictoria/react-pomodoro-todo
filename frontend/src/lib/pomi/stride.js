@@ -5,6 +5,9 @@ export const ankleY = sole + 0.162;
 export function stepFeet(feet, phase, amount) {
   const cycle = 2 * Math.PI * phase;
   feet.forEach((foot, i) => {
+    const side = i ? 1 : -1;
+    foot.position.x = side * 0.41;
+    foot.rotation.y = side * 0.118;
     const a = cycle + i * Math.PI;
     const swing = Math.max(0, Math.sin(a));
     const lift = 0.112 * swing * swing * amount;

@@ -27,3 +27,25 @@ test("travessia vira fora da tela e volta para o ponto inicial nos três tamanho
     assert.ok(last.travel < 0.001 && Math.abs(last.yaw) < 0.1);
   }
 });
+
+import { beat, tapFeet } from "../src/lib/pomi/reactions/dance.js";
+import { swingAt } from "../src/lib/pomi/reactions/celebrate.js";
+
+test("o passinho alterna o apoio e devolve os pés à posição de repouso", () => {
+  const feet = [0, 1].map(() => ({ position: {}, rotation: {}, userData: {} }));
+  stepFeet(feet, 0, 0);
+  const neutral = structuredClone(feet);
+  for (let i = 0; i < 300; i++) {
+    const t = i / 100;
+    stepFeet(feet, 0, 0);
+    tapFeet(feet, beat(t));
+    const support = beat(t) > 0 ? 0 : 1;
+    assert.deepEqual(feet[support], neutral[support]);
+    assert.ok(feet[1 - support].userData.lift <= 0.07);
+    assert.equal(swingAt(t, 1, t, true, false).step, 0);
+    assert.equal(swingAt(t, 1, t, false, true).step, 0);
+    assert.ok(Math.abs(swingAt(t, 1, t, false, false).roll) < 0.08);
+  }
+  stepFeet(feet, 0, 0);
+  assert.deepEqual(feet, neutral);
+});

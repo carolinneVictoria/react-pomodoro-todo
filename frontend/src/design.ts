@@ -1,3 +1,4 @@
+import { reactions } from "./lib/pomi/reactions/catalog";
 import { startStudio } from "./studio";
 import "@fontsource-variable/fredoka";
 import "@fontsource-variable/nunito";
@@ -27,33 +28,12 @@ const pet = createPet(get("pet"), {
   onBusyChange(busy) {
     document
       .querySelectorAll<HTMLButtonElement | HTMLInputElement>(
-        "#walk,#cross,#actions button,#again,#auto,#eat,#play,#fed,#fun,#affection",
+        "#walk,#cross,#actions button,#again,#auto,#eat,#play,#fed,#fun,#affection"
       )
       .forEach((control) => (control.disabled = busy));
     if (!busy) sync();
   },
 });
-const actions = {
-  celebrate: "Comemorar",
-  shy: "Vergonha",
-  magic: "Estrelinha",
-  pat: "Carinho",
-  hungry: "Cansado",
-  bored: "Tédio",
-  sad: "Triste",
-  surprise: "Surpresa",
-  sneeze: "Espirrar",
-  dance: "Dançar",
-  stretch: "Espreguiçar",
-  zen: "Meditar",
-  cold: "Frio",
-  stars: "Olhar o céu",
-  wondering: "Curioso",
-  read: "Ler",
-  yawn: "Bocejar",
-  sleep: "Dormir",
-};
-const persistent: PomiState[] = ["sleep", "hungry", "bored", "sad", "idle"];
 const fed = get("fed") as HTMLInputElement;
 const affection = get("affection") as HTMLInputElement;
 const fun = get("fun") as HTMLInputElement;
@@ -70,7 +50,8 @@ function run(id: string) {
   pet.customize({ stride: "" });
   highlight(id);
   if (id !== "idle") last = id;
-  if (persistent.includes(id as PomiState)) pet.setState(id as PomiState);
+  if (id === "idle" || reactions[id]?.mode === "state")
+    pet.setState(id as PomiState);
   else pet.react(id);
 }
 function sync() {
@@ -90,7 +71,8 @@ function sync() {
   run(mood === "happy" ? "idle" : mood);
   if (mood === "happy") highlight("auto");
 }
-for (const [id, label] of Object.entries(actions)) {
+for (const [id, { label, mode }] of Object.entries(reactions)) {
+  if (mode !== "action" && mode !== "state") continue;
   const button = document.createElement("button");
   button.textContent = label;
   button.id = id;
@@ -115,7 +97,7 @@ function menu(
   label: string,
   items: string[][],
   current: string,
-  onChange: (id: string) => void,
+  onChange: (id: string) => void
 ) {
   const field = document.createElement("label");
   field.textContent = label;
@@ -133,7 +115,7 @@ menu(
   "Estágio",
   STAGES.map((s, i) => [String(i), s.name]),
   String(stage),
-  (v) => (stage = +v),
+  (v) => (stage = +v)
 );
 const labels = {
   head: "Cabeça",
@@ -153,7 +135,7 @@ for (const key of Object.keys(labels) as LookCategory[]) {
         (get("slot") as HTMLSelectElement).value = key;
       if (key === "expression" && !(get("auto") as HTMLButtonElement).disabled)
         run("idle");
-    },
+    }
   );
 }
 fed.oninput = fun.oninput = affection.oninput = sync;
@@ -190,7 +172,7 @@ const studio = startStudio(
     stage = i;
     get("looks").querySelector("select")!.value = String(i);
     update();
-  },
+  }
 );
 update();
 sync();

@@ -1,5 +1,7 @@
 # Pomyo · DEV DESIGN
 
+Para criar ou alterar uma reação, siga o [guia das reações](src/lib/pomi/reactions/REACTIONS.md). O modelo está em `reactions/TEMPLATE.js`.
+
 Em `frontend`, execute `npm run dev` e abra `/design.html` no endereço local do Vite. Essa entrada separada fica fora do build normal. Ela usa o motor real e simula os cuidados em memória.
 
 - Escolha o estágio e o visual. A cor do fruto maduro aparece no Tomatão.
@@ -7,7 +9,7 @@ Em `frontend`, execute `npm run dev` e abra `/design.html` no endereço local do
 - Em 30% ou menos de saciedade, o pet fica cansado. Com saciedade acima disso e diversão em 30% ou menos, ele apoia o rosto nas mãos. No app a tristeza por ausência prolongada tem prioridade. Durante um timer ativo, prevalece a rotina do timer.
 - Confira os pontos de contato do vaso, o espaço acima dos chapéus e a passagem do livro na frente do vaso. Compare **Comemorar** com **Vergonha** e **Estrelinha**. Teste o botão **Carinho** e o toque direto no pet.
 
-Os IDs persistidos ficam em `src/lib/petLook.ts`. Mantenha os índices de `src/lib/pomi/appearance.ts` estáveis. As geometrias extras em `src/lib/pomi/extras.js` ficam fora da sequência de malhas usada pela iluminação pré-calculada.
+Os IDs de cabeça e rosto vêm de `src/lib/pomi/accessories/catalog.ts`. Mantenha os IDs e a ordem dos itens existentes.
 
 ## Encaixe no talo
 
@@ -26,19 +28,7 @@ Abra `/design.html` no servidor Vite. O editor também funciona na versão HTML 
 
 ## Criar um acessório
 
-Em `frontend`, escolha um identificador novo em minúsculas, iniciado por letra. Exemplos independentes:
-
-```sh
-npm run accessory -- head wizard "Chapéu de mago" top closed
-npm run accessory -- face freckles "Sardas" cheek
-```
-
-O comando cria uma esfera de teste e registra a peça em `src/lib/pomi/accessories`. Substitua a esfera no arquivo gerado em `head/` ou `face/`. O construtor recebe um grupo e ferramentas como `ball`, `line`, `mesh`, `group`, `star` e `young`. A origem da peça nova já está no ponto de encaixe. Nos modelos antigos o pivô preserva as coordenadas originais.
-
-- Cabeça aceita `top`, `front`, `back` e `side`. Acrescente `closed` só quando o item cobrir toda a cabeça.
-- Rosto aceita `eyes`, `cheek` e `mouth`. O ponto de bochecha fica à esquerda de quem olha a tela.
-- Em `catalog.ts`, revise nome e desbloqueio. Itens novos começam livres. Preserve a ordem dos itens antigos para manter os índices de iluminação e as escolhas existentes.
-- Antes do PR, rode `node --test scripts/accessories.test.mjs` com Node 24, `npm run build` e `npm run lint`. Anexe a prancha para revisão de arte.
+Siga o [guia de acessórios](src/lib/pomi/accessories/ACCESSORIES.md) para gerar, modelar e testar peças de cabeça e rosto. Ele reúne os comandos, exemplos de geometria, encaixes por estágio e cuidados com a iluminação.
 
 ## Movimento fora do vaso
 

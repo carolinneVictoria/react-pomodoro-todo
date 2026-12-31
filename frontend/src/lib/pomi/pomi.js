@@ -1,13 +1,10 @@
-import {makeReach} from "./reach.js";
-import {readingArm} from "./reading.js";
-import {bodyDrop,ankleY,crossing,stepFeet,paintFloor} from "./stride.js";
-import {mount} from "./accessories/mount.js";
+import {createPose} from "./reactions/pose.js";
+import {createReactions} from "./reactions/runtime.js";
+import {bodyDrop,ankleY,crossing,paintFloor} from "./stride.js";
+import { placement } from "./accessories/placement.js";
 import {headItems,faceItems} from "./accessories/catalog.ts";
-import {headBuilders,faceBuilders} from "./accessories/builders.js";
-import { ballShadow, carePose, careProps } from "./care.js";
+import { ballShadow } from "./care.js";
 import { addDetails } from "./extras.js";
-import {vertices, indices} from './glove.js';
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { effects } from "./effects.js";
 import bakedLight from "./light.js";
 import * as T from "three";
@@ -65,138 +62,12 @@ export function createPet(
     '<canvas style="display:block;width:100%;height:100%;position:absolute;inset:0"></canvas>';
   host.append(pet);
   const canvas = pet.firstChild;
-  let pointerUntil = 0, pointerY = 0;
-  let motion = "", weight = 0, seconds = 0;
-  let look = 0,
-    last = now(),
-    love = 0,
-    joy = 0,
-    state = "idle",
-    frame,
-    stop = false,
-    opts = { head: 0, face: 0, color: 0, expression: 0, scene: 0, stage: 5 };
+  let frame, stop = false;
+  const refs = {};
+  const opts = { head: 0, face: 0, color: 0, expression: 0, scene: 0, stage: 5 };
   const sound = effects(audioContext, muted || still);
-  let curiousAt = -Infinity,
-    asleep = false;
   const reduced = () =>
     globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  // A single clock owns manual gestures. Ignore extra input rather than queueing it.
-  const durations = { read: 12000, wondering: 4710, pat: 1900, celebrate: 3000 };
-  const recovery = 750;
-  let gesture = "", actionStart = 0, busyUntil = 0, releaseTimer;
-  function release() {
-    clearTimeout(releaseTimer);
-    busyUntil = 0;
-    pet.disabled = false;
-    onBusyChange?.(false);
-  }
-  function action(name) {
-    const start = now();
-    if (still || stop || start < busyUntil || strideMode) return false;
-    wake();
-    hadBook = false;
-    puffOut = -Infinity;
-    love = joy = 0;
-    actionStart = start;
-    busyUntil = start + (durations[name] ?? 3250) + recovery;
-    // Schedule a fresh routine only after the full animation and recovery.
-    last = busyUntil;
-    pet.disabled = true;
-    clearTimeout(releaseTimer);
-    releaseTimer = setTimeout(release, busyUntil - start);
-    onBusyChange?.(true);
-    if (name === "pat") {
-      onPat?.();
-      patStart = start;
-      love = start + durations.pat;
-      sound.play("pat");
-    } else if (name === "celebrate") {
-      joy = start + durations.celebrate;
-      sound.play("celebrate");
-    } else if (name === "wondering") {
-      curiousAt = start;
-    } else gesture = name;
-    return true;
-  }
-  const wondering = () => action("wondering");
-  const pat = () => action("pat");
-  const celebrate = () => action("celebrate");
-  // Build the routine once after each interaction, never once per frame.
-  let lonely = false;
-  let routine = null,
-    activeMotion = false;
-  function plan() {
-    const canNap = state === "idle" || state === "longBreak";
-    const deadline = canNap ? (state === "idle" ? idleMs : napMs) : Infinity;
-    const slots = [];
-    if (state === "hungry" || state === "bored") {
-      const kind = Math.random() < 0.5 ? "look" : "yawn";
-      return [{ kind, start: 3500, duration: kind === "look" ? 4710 : 3250 }];
-    }
-    if (!canNap && state !== "focus" && state !== "shortBreak") return slots;
-    if (state === "idle") {
-      const favorite = ["surprise", "shy", "stretch", "sneeze", "magic", "zen"][opts.stage];
-      const scene = { winter: "cold", night: "stars", cosmos: "stars", rain: "zen" }[opts.environment];
-      const pool = [favorite, "sneeze", "magic", "shy", "surprise", "zen"];
-      const kind = scene || pool[Math.floor(Math.random()*pool.length)];
-      if (deadline > 9400) slots.push({kind, start: 2300, duration: 3250, contextual: true});
-    }
-    const finalYawn = deadline - 3250;
-    const bag = Math.random() < 0.5 ? ["read", "look"] : ["look", "read"];
-    let cursor = state === "focus" ? 3500 : 6000 + Math.random() * 4000;
-    for (let i = 0; i < 3; i++) {
-      if (i === 2 && canNap && Math.random() < 0.4) break;
-      const kind =
-        i < 2 ? bag[i] : !canNap && Math.random() < 0.4 ? "yawn" : bag[0];
-      const duration =
-        kind === "read"
-          ? 10600 + Math.random() * 4400
-          : kind === "look"
-            ? 4710
-            : 3250;
-      if (cursor + duration + 1600 > finalYawn || slots.at(-1)?.kind === kind)
-        continue;
-      slots.push({ kind, start: cursor, duration });
-      cursor += duration + 3700 + Math.random() * 4200;
-    }
-    if (canNap && finalYawn >= 0)
-      slots.push({ kind: "yawn", start: finalYawn, duration: 3250 });
-    return slots;
-  }
-  function wake() {
-    routine = null;
-    gesture = "";
-    curiousAt = -Infinity;
-    last = now();
-  }
-  function setState(s) {
-    if (s === "wondering") return wondering();
-    const rising = asleep && s !== "sleep";
-    state = s;
-    // Let the running animation finish even if a care meter changes mid-frame.
-    if (now() < busyUntil) {
-      routine = null;
-      return;
-    }
-    tilt = pressure = love = joy = 0;
-    wake();
-    if (rising && !reduced() && !["hungry","bored","sad"].includes(s)) action("stretch");
-  }
-  if (!still) {
-    pet.onpointerdown = sound.unlock;
-    pet.onclick = () => {
-      if (asleep && state !== "sleep" && !reduced()) action("stretch");
-      else pat();
-    };
-    pet.onpointermove = (e) => {
-      let r = pet.getBoundingClientRect();
-      look = (e.clientX - r.left) / r.width - 0.5;
-      pointerUntil = now()+1650;
-      pointerY = 0.5 - (e.clientY-r.top)/r.height;
-      if (e.buttons) pat();
-    };
-    pet.onpointerleave = () => { look = pointerUntil = 0; };
-  }
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-1.95, 1.95, 1.57, -1.57, 0.1, 30);
   cam.position.set(0, 1.32, 9);
@@ -244,7 +115,8 @@ export function createPet(
     rose = 0xf45073;
   let adjustHead, adjustFace, support, floorKey;
   function build() {
-    let { stage: k, color, face: access, head } = opts,
+    const gear = placement(opts, standardFit);
+    let { stage: k, color } = opts,
       pot = k <= 2,
       young = k < 2,
       golden = k === 5 && color === 4,
@@ -261,7 +133,7 @@ export function createPet(
       body = group(root),
       face = group(body),
       top = group(body);
-    sleepFace = face;
+    refs.sleepFace = face;
     const scale = [0.555, 0.605, 0.65, 0.77, 0.888, 1][k];
     const feet = [];
     support = pot ? null : { root, feet };
@@ -408,8 +280,7 @@ export function createPet(
         );
       }
       if (k === 1) {
-        const covered = headItems[head]?.covered;
-        const height = covered ? 0.247 : head === 4 ? 0.83 : 0.706;
+        const { covered, sproutHeight: height } = gear;
         const z = covered ? -0.19 : 0.096;
         line(
           bud,
@@ -459,121 +330,16 @@ export function createPet(
         }
         leaf.geometry.computeVertexNormals();
       }
-      // The same stem stays attached to the calyx. Under closed hats it folds into the cavity.
-      const paths = {
-        2: [
-          [0.02, 0.22, -0.024],
-          [-0.057, 0.342, -0.083],
-          [-0.18, 0.359, -0.145],
-        ],
-        5: [
-          [0.02, 0.212, -0.045],
-          [-0.052, 0.302, -0.12],
-          [-0.183, 0.31, -0.175],
-        ],
-        4: [
-          [0.027, 0.37, 0],
-          [0.006, 0.615, 0.022],
-          [-0.158, 0.779, 0.052],
-        ],
-        6: [
-          [0.026, 0.304, 0.024],
-          [-0.008, 0.483, 0.061],
-          [-0.118, 0.615, 0.084],
-        ],
-      };
-      const path = paths[headItems[head]?.covered && head !== 5 ? 2 : head] || [
-        [0.026, 0.299, 0],
-        [-0.082, 0.49, 0],
-      ];
+      const path = gear.stem;
       line(top, 0x88aa38, 0.083, [0, 0.053, 0], ...path);
       ball(top, 0x88aa38, ...path.at(-1), 0.083, 0.083, 0.083);
     }
-    const fitted = head === 6 && k === 5 && !standardFit;
-    const cap = group(young || fitted ? body : top);
-    // All sizes use the same local attachment points.
-    if (head === 1) {
-      cap.position.set(-0.032, -0.058, 0.49);
-      cap.rotation.x = -0.015;
-    }
-    if (head === 3) {
-      // Sit across the gap between the front leaves, following their slope.
-      cap.position.set(0.36, -0.012, 0.68);
-      cap.rotation.set(-0.68, 0.46, 0, "YXZ");
-    }
-    if (head === 2) {
-      cap.scale.y = 0.88;
-      cap.position.set(0, 0.011, -0.121);
-      cap.rotation.x = -0.089;
-    }
-    if (head === 4) {
-      cap.scale.y = 0.9;
-      cap.position.y = 0.045;
-    }
-    if (head === 5) {
-      cap.scale.y = 0.9;
-      cap.position.set(0, 0.016, -0.133);
-      cap.rotation.x = -0.105;
-      cap.rotation.z = -0.048;
-    }
-    if (head === 6) {
-      cap.position.set(0, 0.016, -0.128);
-      cap.rotation.x = -0.118;
-      cap.rotation.z = 0.032;
-      cap.scale.x = 0.935;
-      if (fitted) {
-        cap.position.set(0, 0.628, -0.078);
-        cap.rotation.set(-0.085, 0, -0.018);
-        cap.scale.set(0.946, 0.958, 1);
-      }
-    }
-    if (young) {
-      // Round head with center at -0.166 and radius 1. Seat each rim on the sphere.
-      cap.rotation.set(0, 0, 0);
-      cap.scale.setScalar(1);
-      if (head === 1) {
-        cap.position.set(-0.058, 0.31, 0.338);
-        cap.scale.setScalar(0.93);
-        cap.rotation.z = 0.06;
-      }
-      if (head === 3) {
-        // Tangent to the round fruit, with the petals just above the skin.
-        cap.position.set(0.427, 0.462, 0.7);
-        cap.rotation.set(-0.645, 0.548, 0, "YXZ");
-        cap.scale.setScalar(0.96);
-      }
-      if (head === 2) {
-        cap.position.set(0, 0.47, -0.042);
-        cap.scale.set(0.975, 0.86, 0.975);
-        cap.rotation.x = -0.035;
-      }
-      if (head === 4) {
-        cap.position.set(0, 0.622, 0);
-        cap.scale.setScalar(0.95);
-      }
-      if (head === 5) {
-        cap.position.set(0, 0.463, -0.028);
-        cap.scale.set(1.08, 1, 1.13);
-        cap.rotation.x = -0.045;
-        cap.rotation.z = -0.055;
-      }
-      if (head === 6) {
-        cap.position.set(0, 0.52, -0.072);
-        cap.scale.set(0.926, 0.862, 0.935);
-        cap.rotation.x = -0.07;
-      }
-      face.scale.set(1.025, 1.025, 1);
-    }
-
-    let renderCare;
+    if (young) face.scale.set(1.025, 1.025, 1);
     const {star, effects: details} = addDetails({body, root, ball, mesh, group});
-    const tools = {ball, line, mesh, group, dark, gold, rose, star, young, fitted};
-    const headMount = head <= 6 ? cap : group(body);
-    const faceMount = group(face);
-    const headItem = headItems[head], faceItem = faceItems[access];
-    adjustHead = mount(headMount, headItem, headBuilders[headItem?.id], tools, "head", k, opts.fits,
-      head === 3 ? [0, 0, 0] : head <= 6 ? [0, .14, head === 1 ? .48 : 0] : undefined);
-    adjustFace = mount(faceMount, faceItem, faceBuilders[faceItem?.id], tools, "face", k, opts.fits);
+    const mounted = gear.attach(body, top, face, {
+      ball, line, mesh, group, dark, gold, rose, star,
+    });
+    ({ adjustHead, adjustFace } = mounted);
     const cheeks = [];
     face.position.y = pot ? 0.009 : 0.031;
 
@@ -584,15 +350,14 @@ export function createPet(
       let e = group(face);
       e.position.set(0.355 * s, 0.054, 0.942);
       eyes.push(e);
-      wink = e;
+      refs.wink = e;
       ball(e, dark, 0, 0, 0, 0.09, 0.095, 0.079, 0.19);
       ball(e, 0xfff8ea, -0.021, 0.033, 0.075, 0.021, 0.022, 0.012);
       ball(e, 0xffdaba, 0.028, -0.021, 0.076, 0.009, 0.009, 0.008);
       e.scale.z=.27;
       e.scale.x=1.05;
       e.rotation.order="YXZ";
-      let brow = ball(face, dark, s * 0.349, 0.224, 0.923, 0.116, 0.023, 0.027);
-      if (access === 4) brow.position.set(s * 0.349, 0.201, 1.089);
+      const brow = ball(face, dark, s * 0.349, ...gear.brow, 0.116, 0.023, 0.027);
       brows.push(brow);
       const cheek = ball(
         face,
@@ -629,12 +394,9 @@ export function createPet(
         }
       }
     }
-    let readingArms;
-    const reach = makeReach(young,pot);
-    const mouth = group(face);
-    const masked = access === 4;
 
-    const showMouth = access !== 2 && !masked;
+    const mouth = group(face);
+    const { masked, showMouth } = gear;
     mouth.position.set(0, -0.086, 1.016);
     line(
       mouth,
@@ -705,15 +467,7 @@ export function createPet(
         let X = Math.abs(x),
           q = 1;
         if (z > 0) {
-          if ([7,9].includes(head)) {
-            const brim = head === 7 ? (young ? 0.545 : 0.689) : (young ? 0.64 : 0.80);
-            q *= 1 - 0.43 * bell((y - brim)/0.14, x/0.85);
-          }
-          if (head === 10) q *= 1 - 0.34 * bell((y - (young ? 0.48 : 0.63))/0.19, (x-0.52)/0.2);
-          if (access === 1 || access === 3) {
-            let radius = Math.hypot(X - 0.36, y + 0.005);
-            q *= 1 - 0.22 * bell((radius - 0.223) / 0.043, 0);
-          }
+          q = gear.contact(x, y, bell);
           q *= 1 - 0.215 * bell((X - 0.36) / 0.115, (y - 0.018) / 0.12);
         }
         return q;
@@ -743,7 +497,7 @@ export function createPet(
     // Transform the seated fruit surface and both hands into the same frame.
     const handAxes = arms.map(() => new T.Vector3());
     const fixedSurface = new T.Vector3(), surface = new T.Vector3();
-    function updateArms(read) {
+    function updateArms(read,readingArms) {
       body.updateMatrix();
       arms.forEach((arm, index) => {
         handOrigins[index].copy(arm.position).applyMatrix4(body.matrix);
@@ -773,375 +527,14 @@ export function createPet(
       }
     }
     const handOrigins = arms.map(() => new T.Vector3());
-    const inverseBody = new T.Matrix4();
-    const inverseTurn = new T.Quaternion();
-    const wristRotation = new T.Quaternion();
-    const wristAngles = new T.Euler();
-    let volume;
-    const grip = new T.Vector3();
-    function makeBook() {
-      volume = group(root);
-      bookMesh = volume;
-      const box = (parent, c, x, y, z, w, h, d, r = 0.02) => {
-        const shape = new RoundedBoxGeometry(w, h, d, 2, r);
-        if (!shape.index)
-          shape.setIndex(
-            Array.from(
-              { length: shape.attributes.position.count },
-              (_, i) => i,
-            ),
-          );
-        return mesh(parent, shape, c, x, y, z);
-      };
-      for (const side of [-1, 1]) {
-        const half = group(volume);
-        half.rotation.y = side * 0.42;
-        half.rotation.z = side * 0.105;
-        box(half, 0x246967, side * 0.36, 0, 0, 0.72, 0.59, 0.066, 0.03);
-        for (let i = 0; i < 4; i++) {
-          box(
-            half,
-            i % 2 ? 0xfff2d1 : 0xffdfac,
-            side * 0.36,
-            0.026 - i * 0.002,
-            -0.056 - i * 0.037,
-            0.664,
-            0.565,
-            0.036,
-            0.007,
-          );
-        }
-        box(half, 0xfffbdf, side * 0.36, 0.019, -0.202, 0.657, 0.552, 0.02);
-        for (const y of [-0.237, 0.237])
-          box(half, 0xffca74, side * 0.36, y, 0.036, 0.57, 0.012, 0.01);
-        if (side === 1) {
-          ball(half, 0xffcb68, 0.36, 0, 0.04, 0.124, 0.119, 0.018);
-          for (const s of [-1, 1])
-            ball(
-              half,
-              0x98d590,
-              0.36 + 0.04 * s,
-              0.115,
-              0.049,
-              0.064,
-              0.03,
-              0.016,
-            ).rotation.z = s * 0.5;
-        } else {
-          for (const y of [-0.066, 0, 0.066])
-            box(
-              half,
-              0x8bc2a0,
-              -0.35,
-              y,
-              0.036,
-              y === -0.066 ? 0.17 : 0.27,
-              0.019,
-              0.009,
-            );
-        }
-      }
-      box(volume, 0x174f54, 0, 0, 0.012, 0.072, 0.596, 0.078, 0.032);
-      for (const y of [-0.209, 0.209])
-        box(volume, 0xffbe62, 0, y, 0.054, 0.067, 0.026, 0.01);
-      box(volume, 0xe55150, -0.455, -0.29, -0.224, 0.073, 0.168, 0.024);
-    }
-    const poseModel = (
-      t,
-      cheer,
-      patting,
-      sad,
-      sleep,
-      blink,
-      curiosity = -1,
-      yawn = 0,
-      read = 0,
-      bookTime = 0,
-      fx = null,
-    ) => {
-      // Pause at each sight line. The eyes lead the head.
-      function gaze(ms) {
-        const keys = [
-          [0, 0, 0],
-          [480, -0.36, 0.02],
-          [1110, -0.36, 0.02],
-          [1880, 0.38, 0.04],
-          [2480, 0.38, 0.04],
-          [3240, 0.14, 0.32],
-          [3980, -0.09, 0.34],
-          [4710, 0, 0],
-        ];
-        if (ms < 0 || ms >= 4710) return [0, 0];
-        const i = keys.findIndex((k) => k[0] > ms),
-          a = keys[i - 1],
-          b = keys[i];
-        let u = (ms - a[0]) / (b[0] - a[0]);
-        u = u * u * (3 - 2 * u);
-        return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
-      }
-      let [yaw, up] = gaze(curiosity),
-        [eyeX, eyeY] = gaze(curiosity < 0 ? -1 : curiosity + 120);
-      const scan = (bookTime % 4.6) / 4.6;
-      const phase = Math.min(1, scan < 0.82 ? scan / 0.78 : (1 - scan) / 0.18);
-      const sweep = phase * phase * (3 - 2 * phase);
-      const curious =
-        (curiosity >= 0 && curiosity < 4710) || read > 0 || yawn > 0;
-      if (read) {
-        eyeX = read * (sweep - 0.5) * 0.52;
-        eyeY = -read * (0.26 + 0.032 * Math.sin(bookTime * 0.54));
-        yaw = eyeX * 0.085;
-        up = -0.118 * read;
-        if (!volume) makeBook();
-        // Lock the book to the pot, independently of the fruit's breathing and gaze.
-        const pop = reduced()
-          ? 0
-          : 0.045 * Math.exp(-(((bookTime - 0.245) / 0.083) ** 2));
-        volume.position.set(
-          0,
-          (pot ? -0.568 : -0.563) + 0.004 * Math.sin(t * 1.4),
-          pot ? 1.665 : 1.45,
-        );
-        volume.rotation.x = 0.35;
-        volume.rotation.z = 0.006 * Math.sin(t * 1.2);
-        volume.scale.setScalar(read * (1 + pop) * (pot ? 0.93 : 1));
-      }
-      if (volume) volume.visible = read > 0;
-      if (yawn) up = 0.167 * yawn;
-      if (fx) {
-        eyeX = fx.eyeX;
-        eyeY = fx.eyeY;
-        yaw = eyeX * 0.4;
-      }
-      const power = name => motion === name ? weight : 0;
-      const shy = power("shy"), tired = power("hungry"), bored = power("bored");
-      const stretch = power("stretch"), zen = power("zen"), magic = power("magic");
-      const surprise = power("surprise"), smile = power("happy"), stars = power("stars");
-      const sneeze = power("sneeze"), snap = sneeze * Math.exp(-(((seconds-1.39)/0.19)**2));
-      const calm = still || reduced(), clock = calm ? 0 : t;
-      const sway = power("dance") * Math.sin(clock * 4.6);
-      const tremble = power("cold") * Math.sin(clock * 32);
-      const droop = tired + bored;
-      const follow = !calm && !curious && !sleep && !cheer && !patting && !fx && !motion && state==="idle"
-        ? Math.max(0,Math.min(1,(pointerUntil-now())/550)) : 0;
-      eyeX += look*follow*0.69 - shy*0.39 + stars*0.36*Math.sin(clock*2) + bored*0.26;
-      eyeY += pointerY*follow*0.56 + stars*0.47 - shy*0.25 - magic*0.41 - tired*0.2;
-      const pitch = droop*0.116 + shy*0.085 + snap*0.38 - sneeze*0.107 - stars*0.24 - stretch*0.11;
-      let swing = Math.sin(t * 4.8),
-        stroke = Math.sin(t * 7),
-        breath = Math.sin(t * (sleep ? 1.5 : 2.55));
-      body.scale.y =
-        1 +
-        breath * 0.01 +
-        0.022 * yawn -
-        sleep * 0.045;
-      body.scale.y += stretch*0.049 - droop*0.043 - snap*0.078 + zen*0.021*Math.sin(clock*1.9);
-      body.scale.y -= fx?.squash || 0;
-      if (young) face.scale.y = face.scale.x / body.scale.y;
-      body.position.y = (body.scale.y - 1) * 0.85;
-      body.rotation.y +=
-        ((curious || fx ? yaw : look * 0.44 * (patting || follow)) - shy*0.205 + stars*0.18*Math.sin(clock*2) +
-          0.025 * Math.sin(t) -
-          body.rotation.y) *
-        0.15;
-      body.rotation.x +=
-        ((curious
-          ? -up
-          : sleep
-            ? 0.17
-            : sad
-              ? 0.091
-              : state === "focus"
-                ? 0.057
-                : 0) -
-          body.rotation.x + pitch) *
-        0.15;
-      body.rotation.z =
-        sway*0.16 + tremble*0.028 + shy*0.088 - bored*0.136 + snap*0.09 +
-        -yaw * 0.16 +
-        up * 0.14 +
-        cheer * 0.153 * swing +
-        patting * (look * -0.36 + 0.09 * stroke) +
-        (0.018 - 0.013 * read) * Math.sin(t) +
-        (state === "shortBreak" ? 0.061 * Math.sin(t * 2.6) : 0);
-      body.position.x = -body.rotation.z * 0.61;
-      body.rotation.z += fx?.lean || 0;
-      top.rotation.z =
-        -0.043 * Math.sin(3 * t) -
-        0.075 * patting * stroke -
-        0.064 * cheer * swing;
-      top.rotation.z += sway*0.069 + snap*0.09;
-      top.position.y = 0.643 - 0.012 * sad + 0.017 * patting;
-      bud.rotation.z = 0.054 * Math.sin(t * 2.6) + 0.1 * cheer * Math.sin(t*4.8-0.85)
-        + 0.13*sway - 0.2*snap + 0.055*tremble;
-      if (read) {
-        body.updateMatrix();
-        volume.updateMatrix();
-      }
-      eyes.forEach((e, i) => {
-        let s = i ? 1 : -1;
-        e.position.x = 0.355 * s + eyeX * (masked ? 0.065 : 0.123);
-        e.position.y = 0.054 + eyeY * (masked ? 0.057 : 0.143);
-        // Evaluate in body space, including the round stages' independent face scale.
-        const rx = fruit.scale.x;
-        const x = e.position.x * face.scale.x / rx;
-        const y = e.position.y * face.scale.y + face.position.y - fruit.position.y;
-        const radius = Math.sqrt(Math.max(0,1-y*y));
-        let z = Math.sqrt(Math.max(0,radius*radius-x*x));
-        if (!young) {
-          for(let j=0;j<2;j++){
-            const f=1-.057*y+.013*Math.cos(6*Math.atan2(z,x))*radius*radius;
-            z=Math.sqrt(Math.max(0,(radius*f)**2-x*x));
-          }
-        }
-        e.position.z=z+.003;
-        e.rotation.y=Math.atan2(x*face.scale.x/rx,z);
-        e.rotation.x=-Math.asin(y)-(young ? 0 : .045);
-        e.visible = yawn < 0.19 && !cheer && !patting && !sleep;
-        e.scale.y = blink;
-        e.children[1].visible = blink > 0.5;
-        closed[i].visible = !e.visible;
-        closed[i].scale.y = cheer ? 1 : -1;
-        closed[i].position.y = cheer ? 0 : 0.126;
-        brows[i].visible =
-          !!sad || (!cheer && !sleep && !patting && opts.expression === 3);
-        brows[i].rotation.z = s * (sad ? -0.44 : 0.42);
-        if (arms[i]) {
-          let a = arms[i];
-          a.position.set(
-            s * (pot ? (0.635 + 0.36 * cheer) * width : 0.955 + cheer * 0.06),
-            pot ? -0.569 + 0.68 * cheer : -0.319 + cheer * 0.45,
-            pot ? (young ? 1.048 : 0.95) - 0.47 * cheer : 0.42 + cheer * 0.045,
-          );
-          a.rotation.y = 0;
-          a.rotation.z =
-            s *
-            ((pot ? 0.04 : -0.045) +
-              cheer * (2.33 + 0.155 * swing * s) -
-              sad * 0.065 -
-              patting * 0.16);
-          a.rotation.x = pot ? -1.12 + cheer : -0.12;
-          if (read) {
-            // Convert the cover grip from book coordinates to the moving body's frame.
-            grip.set(s * 0.68, 0.06, -0.208).applyMatrix4(volume.matrix);
-            grip
-              .add(new T.Vector3(s * 0.038, 0.017, 0.12))
-              .sub(body.position)
-              .applyQuaternion(body.quaternion.clone().invert())
-              .divide(body.scale);
-            a.position.lerp(grip, read);
-            a.rotation.x += (-0.25 - a.rotation.x) * read;
-            a.rotation.z += (-s * 0.43 - a.rotation.z) * read;
-            a.scale.setScalar(1 - 0.21 * read);
-          } else a.scale.setScalar(1);
-        }
-      });
-      const rest = pot ? droop : bored;
-      if (rest && !pot) {
-        body.updateMatrix();
-        inverseBody.copy(body.matrix).invert();
-        inverseTurn.copy(body.quaternion).invert();
-      }
-      eyes.forEach((eye,i)=>{
-        const sign = i ? 1 : -1;
-        cheeks[i].scale.set(0.147 + shy*0.039,0.099 + shy*0.035,pot ? .037 : .031);
-        cheeks[i].material.color.setHex(0xffb6ab).lerp(new T.Color(0xff4871),shy);
-        eye.scale.y *= 1 + 0.34*surprise - 0.61*droop - 0.28*shy;
-        if (eye.scale.y < 0.5) eye.children[1].visible=false;
-        if (zen+stretch+snap+smile+(fx?.happy || 0)>0.45 || (sneeze && seconds>1.18 && seconds<1.79)) {
-          eye.visible=false;
-          closed[i].visible=true;
-          closed[i].scale.y=smile || stretch || fx?.happy ? 1 : -1;
-          closed[i].position.y=smile || stretch || fx?.happy ? 0 : 0.126;
-        }
-        const arm = arms[i];
-        arm.rotation.z += sign*(2.29*stretch + 0.53*Math.abs(sway));
-        arm.children[0].userData.bakedWeight = (1 - rest * 0.69) * (1 - read);
-        if (rest && !pot) {
-          grip.set(sign * 0.746, -0.507, 0.678);
-          arm.position.lerp(grip.applyMatrix4(inverseBody), rest);
-          arm.rotation.set(-0.19, 0, -sign * 0.245);
-          arm.quaternion.premultiply(inverseTurn);
-        }
-      });
-      if (fx) renderCare ??= careProps({root,ball,line,group,mesh,cam});
-      // Like the lower fruit, the resting wrists stay in the pot's frame.
-      // Release them progressively for gestures that need the hands.
-      if (pot) {
-        const seated = 1 - Math.min(1, Math.max(read, cheer, stretch));
-        body.updateMatrix();
-        inverseBody.copy(body.matrix).invert();
-        inverseTurn.copy(body.quaternion).invert();
-        arms.forEach((arm, i) => {
-          const side = i ? 1 : -1;
-          grip.set(side * ((young ? 0.54 : 0.59) - 0.046 * droop),
-            -0.506 + 0.023 * droop, 0.91);
-          arm.position.lerp(grip.applyMatrix4(inverseBody), seated);
-          wristAngles.set(-1.16 + 0.09 * droop, 0, -side * 0.11);
-          wristRotation.setFromEuler(wristAngles).premultiply(inverseTurn);
-          arm.quaternion.slerp(wristRotation, seated);
-          arm.scale.y *= 1 + 0.14 * seated;
-          arm.children[0].userData.bakedWeight = 0.38 * seated;
-        });
-      }
-      const gather = magic || power("cold") || fx?.grip;
-      if (gather) {
-        if (fx) {
-          body.updateMatrix();
-          inverseBody.copy(body.matrix).invert();
-        }
-        arms.forEach((arm,i) => {
-          const side = i ? 1 : -1;
-          if (fx) {
-            grip.set(side*(.155+.14*fx.left),-.232-.12*fx.left+fx.biteLift,1.292).applyMatrix4(inverseBody);
-          } else if (magic) {
-            grip.set(side*.16, pot ? -.505 : -.59, 1.246);
-          } else {
-            grip.set(side*.246, pot ? -.47 : -.568, 1.112);
-          }
-          reach(arm,side,grip,gather);
-        });
-      }
-      if (read) readingArms ??= arms.map((arm,i) => readingArm(arm,i ? 1 : -1,pot,young));
-      readingArms?.forEach(({fit}) => fit(body,volume,read));
-      renderCare?.(fx ? gesture : "",fx,seconds,calm);
-      details(joy ? 3-(joy-now())/1000 : -1, shy, magic, clock, calm);
-      if (!pot) {
-        const walk=opts.walk ?? 0, phase=opts.phase ?? 0;
-        stepFeet(feet,phase,walk);
-        const swing = Math.sin(phase*2*Math.PI)*walk;
-        body.position.x -= .068*swing;
-        body.rotation.z += .053*swing;
-        body.position.y += .041*swing*swing;
-        arms.forEach((a,i)=>a.rotation.x+=(i?1:-1)*.39*walk*Math.cos(phase*2*Math.PI));
-      }
-      updateArms(read);
-      mouth.visible = showMouth && !cheer && !sleep && yawn < 0.1;
-      mouth.scale.y = sad ? -1 : 1;
-      open.visible = showMouth && !!(cheer || sleep || yawn >= 0.1);
-      open.scale.x = yawn ? 0.05 + 0.073 * yawn : sleep ? 0.047 : 0.133;
-      open.scale.y = yawn ? 0.157 * yawn : sleep ? 0.062 : 0.102;
-      tongue.visible = showMouth && (!!cheer || yawn > 0.74);
-      tongue.position.y = yawn ? -0.192 : -0.159;
-      if (surprise+snap>0.15) {
-        mouth.visible=false;
-        open.visible=showMouth;
-        open.scale.x = 0.068;
-        open.scale.y = 0.098;
-      }
-      if (droop) mouth.scale.y = -0.49;
-      if (fx?.ball && fx.happy > 0.32) {
-        mouth.visible = false;
-        open.visible = tongue.visible = showMouth;
-      }
-      if (fx?.chew) {
-        mouth.visible = false;
-        open.visible = showMouth;
-        open.scale.x = 0.11;
-        open.scale.y = fx.chew;
-      }
-    };
+
+    const poseModel = createPose({
+      root, body, face, fruit, top, bud, feet, arms, eyes, brows, cheeks, closed,
+      mouth, open, tongue, showMouth, masked, young, pot, width, details,
+      updateArms, group, mesh, ball, line, cam, opts, refs, still, reduced,
+    });
     {
-      poseModel(0, 0, 0, 0, 0, 1);
+      poseModel();
       scene.updateMatrixWorld();
       const parts = [];
       function collect(obj) {
@@ -1151,13 +544,13 @@ export function createPet(
       }
       collect(fruit);
       collect(top);
-      if (young || fitted) collect(cap);
+      if (mounted.extraBakeGroup) collect(mounted.extraBakeGroup);
       for (const a of arms) {
         a.children[0].userData.moving = true;
         collect(a);
       }
       for (const o of root.children) if (o.isMesh) collect(o);
-      const lightIndex = fitted ? 28 : (head > 6 ? 0 : head) + (pot ? 7 * (3 - k) : 0);
+      const { lightIndex } = gear;
       if (bakeLight) bakeLight(parts);
       else if (bakedLight[lightIndex]) {
         const bytes = atob(bakedLight[lightIndex]);
@@ -1225,7 +618,9 @@ export function createPet(
     render(toy) {
       scene.updateMatrixWorld();
       if (support) {
-        const key=[scene.rotation.y,scene.position.x,opts.walk,opts.phase].join(",");
+        const key = [scene.rotation.y, scene.position.x, support.root.scale.x,
+          ...support.feet.flatMap(({ position }) => [position.x, position.y, position.z])
+        ].join(",");
         if(key!==floorKey) {
           paintFloor(shade,W,H,cam,support.root,support.feet,stillPoint);
           floorKey=key;
@@ -1394,354 +789,35 @@ export function createPet(
       t = i * 2.399;
     return Math.round(r * Math.sin(t)) * W + Math.round(r * Math.cos(t));
   });
-  let pose,
-    next = 2,
-    tilt = 0,
-    pressure = 0;
-  let exitPlayed=true,hadBook=false, puffOut=-Infinity;
-  const bookCenter = new T.Vector3();
-  let strideStart=0, strideMode="";
+
+  let pose;
+  let strideStart = 0, strideMode = "";
+  const reactions = createReactions({
+    now, pet, scene, cam, opts, ctx, W, H, refs, group, mesh, ball, reduced,
+    host, sound, still, onPat, onBusyChange, idleMs, napMs, walking: () => !!strideMode,
+  });
   function paint() {
     if (strideMode) {
       const age=(now()-strideStart)/1000;
       const frame=strideMode==="cross" ? crossing(age,support.root.scale.x,opts.yaw??0)
         : {yaw:opts.yaw??0,phase:age/.84,walk:Math.min(1,age/.32),travel:0};
-      if(!frame) {strideMode="";last=now();}
+      if(!frame) {strideMode="";reactions.endWalk();}
       scene.rotation.y=(frame?.yaw ?? opts.yaw ?? 0)*Math.PI/180;
       scene.position.x=frame?.travel ?? 0;
       opts.walk=frame?.walk??0;
       opts.phase=frame?.phase??0;
     }
-    let t = still ? 0 : now() / 1000,
-      cheer = now() < joy,
-      patting = now() < love;
-    const elapsed = now() - last;
-    let auto;
-    if (elapsed >= 0 && !strideMode && !still && !reduced() && !cheer && !patting && opts.expression !== 4) {
-      if (!routine) routine = plan();
-      auto = routine.find(
-        (a) => elapsed >= a.start && elapsed < a.start + a.duration,
-      );
-      if (["focus","shortBreak","hungry","bored"].includes(state) && elapsed > 75000) {
-        last = now();
-        routine = null;
-      }
-    }
-    const age = (now() - actionStart) / 1000;
-    if (age >= (durations[gesture] ?? 3250) / 1000) gesture = "";
-    const fx =
-      gesture === "eat" || gesture === "play"
-        ? carePose(gesture, age, opts.stage < 3, reduced()) : null;
-    const directLook = now() - curiousAt < 4710;
-    if (gesture || directLook) auto = null;
-    if (auto && auto.contextual && !auto.sampled) {
-      const music = document.querySelector("audio[data-pomyo-music]");
-      if (music && !music.paused) auto.kind = "dance";
-      auto.sampled = true;
-    }
-    const ageAuto = auto ? (elapsed - auto.start) / 1000 : 0;
-    const curiosity = directLook
-      ? now() - curiousAt
-      : auto?.kind === "look"
-        ? ageAuto * 1000
-        : -1;
-    const ease = (x) => {
-      const u = Math.max(0, Math.min(x, 1));
-      return u * u * (3 - 2 * u);
-    };
-    const bookTime = gesture === "read" ? age : ageAuto;
-    const length = gesture === "read" ? 12 : (auto?.duration || 0) / 1000;
-    const read =
-      gesture === "read" || auto?.kind === "read"
-        ? ease(bookTime / 0.205) * ease((length - bookTime) / 0.28)
-        : 0;
-    const yTime =
-      gesture === "yawn" ? age : auto?.kind === "yawn" ? ageAuto : 0;
-    const yawn = ease(yTime / 1.15) * ease((3.25 - yTime) / 1.18);
-    activeMotion = !!auto;
-    let sleep =
-      !strideMode && !read &&
-      !yawn &&
-      curiosity < 0 &&
-      !cheer &&
-      !patting &&
-      now() >= busyUntil &&
-      (state === "sleep" ||
-        (state === "idle" && now() - last > idleMs) ||
-        (state === "longBreak" && now() - last > napMs));
-    if (sleep && !asleep) sleepingSince = now();
-    if (sleep && !asleep && !still && !host.hidden) sound.play("sleep");
-    asleep = sleep;
-    // Only fill gaps in the routine. Never override a gesture, sleep or a celebration.
-    const missing = lonely && !auto && !gesture && !directLook && !sleep && !cheer && !patting &&
-      elapsed > 0 && state !== "sad" && !reduced();
-    const phase = elapsed % 24000;
-    const wistful = missing && phase < 6500;
-    const slouch = missing && !wistful ? (phase < 15000 ? "bored" : "hungry") : "";
-    let sad =
-      !fx &&
-      !read &&
-      !yawn &&
-      curiosity < 0 &&
-      !sleep &&
-      !cheer &&
-      !patting &&
-      (wistful || state === "sad" || (opts.expression === 4 && !gesture && state === "idle"));
-    if (t > next + 0.185) next = t + 2 + Math.random() * 3;
-    let blink =
-      1 -
-      0.95 *
-        Math.max(
-          0,
-          Math.sin(Math.PI * Math.min(1, Math.max(0, (t - next) / 0.185))),
-        );
-    tilt += (Number(cheer) - tilt) * (cheer ? 0.32 : 0.24);
-    pressure += (Number(patting) - pressure) * (patting ? 0.34 : 0.25);
-    if (tilt < 0.04) tilt = 0;
-    if (pressure < 0.04) pressure = 0;
-    const selected = {5:"happy",6:"surprise",7:"shy",8:"zen"}[opts.expression];
-    const persistent = state === "hungry" || state === "bored" ? state : selected;
-    const busy = sleep || cheer || patting || fx || read || yawn || curiosity>=0 || sad;
-    motion = busy ? "" : gesture || auto?.kind || slouch || persistent || "";
-    seconds = gesture ? age : ageAuto;
-    weight = gesture || auto ? ease(seconds/0.43)*ease((3.25-seconds)/0.48) : 1;
-    if (slouch) {
-      const start = phase < 15000 ? 6500 : 15000;
-      const end = phase < 15000 ? 15000 : 24000;
-      weight *= ease((phase - start) / 550) * ease((end - phase) / 550);
-    }
-    pose(
-      t,
-      tilt,
-      pressure,
-      +sad,
-      +sleep,
-      opts.expression === 2 && curiosity < 0 ? 0.36 : blink,
-      curiosity,
-      yawn,
-      read,
-      bookTime,
-      fx,
-    );
 
-    if (opts.expression === 1 && !sleep && !cheer && !patting && !motion)
-      wink.scale.y = 0.11;
-    if (opts.expression === 1 && !sleep && !cheer && !patting && !motion)
-      wink.children[1].visible = false;
-    // corações ao terminar de comer, sem a luva
-    const fed = gesture === "eat" && age > 2.2;
-    showPat(patting || fed, patting ? (now() - patStart) / 1000 : age - 2.2, patting ? (love - now()) / 1000 : 3.25 - age, patting);
-
-    renderer.render(fx?.ball);
-    if (!still && !reduced()) {
-      if (motion==="sneeze" && seconds>=1.31 && seconds<1.92) {
-        pin.set(0,-0.12,1.05).applyMatrix4(sleepFace.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
-        drawPuff(seconds-1.31,false,pin);
-      }
-      if(read){
-        if(!hadBook){sound.puff();exitPlayed=false;}
-        bookCenter.setFromMatrixPosition(bookMesh.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
-        puffOut=now()+1000*(length-bookTime-.29);
-        if(bookTime<.61)drawPuff(bookTime);
-      }else if(hadBook && puffOut>now()) {
-        // A tap can close the book early.
-        puffOut=now();
-      }
-      const exitAge=(now()-puffOut)/1000;
-      if(exitAge>=0 && exitAge<.61){if(!exitPlayed){sound.puff(true);exitPlayed=true}drawPuff(exitAge,true);}
-    }
-    hadBook=read>0;
-    if (sleep && !still) drawSleep(t);
-  }
-  let affection,patStart=0;
-  function makeAffection(){
-    const cloud=group(scene), glove=group(cloud);
-    const geometry=new T.BufferGeometry();
-    const xyz=new Float32Array(vertices.length);
-    for(let i=0;i<xyz.length;i+=3){
-      const x=vertices[i]/10000,y=vertices[i+1]/10000,z=vertices[i+2]/10000;
-      xyz[i]=-y*.385;
-      xyz[i+1]=-x*.34-.15*Math.max(y,0)**2;
-      xyz[i+2]=-z*.38;
-    }
-    geometry.setAttribute('position',new T.BufferAttribute(xyz,3));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
-    mesh(glove,geometry,0xfffcf7,0,0,0,.05);
-    const hearts=Array.from({length:5},(_,j)=>{
-      const h=ball(cloud,[0xff436b,0xff798b,0xf82b56][j%3],0,0,0,1,1,1,.21);
-      const pos=h.geometry.attributes.position;
-      for(let i=0;i<pos.count;i++){
-        const x=pos.getX(i), y=pos.getY(i);
-        pos.setXYZ(i,x*(.91+.22*y),.75*y+.56*Math.sqrt(Math.abs(x))-.29,pos.getZ(i)*.55);
-      }
-      h.geometry.computeVertexNormals();
-      return h;
-    });
-    return {cloud,glove,hearts};
-  }
-  function showPat(on, age, remaining, hand){
-    const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-    if(!on){if(affection)affection.cloud.visible=false;return}
-    affection??=makeAffection();
-    const {cloud,glove,hearts}=affection;
-    cloud.visible=true;
-    glove.visible=hand;
-    const k=opts.stage,s=[.555,.605,.65,.77,.888,1][k],base=-1.19*(1-s)+(k<3?.678:-bodyDrop)*s;
-    const calm=reduced(),phase=calm?0:age*7;
-    const fade=calm?1:ease(age/.19)*ease(remaining/.24);
-    glove.scale.setScalar((.48+.52*s)*fade);
-    const hat=[2,4,5].includes(opts.head);
-    glove.position.set((.28+look*.36+.19*Math.sin(phase))*s,base+s*(.995+(hat?.122:0)+.046*Math.cos(phase*2))+.22+.055*(1-fade),1.52);
-    glove.rotation.set(-.65+.12*Math.sin(phase),-.16,.22+.11*Math.sin(phase));
-    hearts.forEach((h,j)=>{
-      const side=j%2?1:-1,u=calm?(j+1)/6:((age-j*.3)%1.5)/1.05;
-      h.visible=u>0 && u<1;
-      if(!h.visible)return;
-      const r=(.166+j%3*.019)*(.66+.34*s)*Math.sin(Math.PI*u)**.65*fade;
-      h.scale.setScalar(r);
-      const origin=base+s*(hat?1.02:.92);
-      h.position.set(side*(.57+.09*(j%3))*u,origin+(1.425-origin)*(1-(1-u)**1.25)+.16,1.16);
-      h.rotation.set(.12,.55*Math.sin(6*u+j),side*(-.26+.23*Math.cos(5*u)));
-    });
+    reactions.paint(pose, renderer);
   }
   function clear() {
     scene.traverse((o) => {
       o.geometry?.dispose();
       o.material?.dispose();
     });
-    scene.clear(); affection=undefined;
-  }
-  let wink, bookMesh;
-  function drawPuff(age, departing=false, center=bookCenter) {
-    const u = age / 0.61,
-      fade = Math.sin(Math.PI * u) ** 0.7;
-    const sneeze = center !== bookCenter;
-    const scale =
-      opts.stage < 3
-        ? [0.555, 0.605, 0.65][opts.stage]
-        : [0.77, 0.888, 1][opts.stage - 3];
-    ctx.save();
-    ctx.scale(W / 620, H / 500);
-    ctx.translate(310 + (center.x * 620) / 3.9, 250 - (center.y * 500) / 3.14);
-    if (sneeze) {
-      ctx.translate(0,scale*(12+72*u));
-      ctx.scale(0.74,0.74);
-    }
-    ctx.scale(scale, scale);
-    for (let side of [-1, 1]) {
-      for (let j = 0; j < 5; j++) {
-        let x = side * ((departing ? 9+106*u*u : 26 + 112 * (1 - (1 - u) ** 2)) + Math.sin(j * 4) * 15);
-        let y = (j - 2) * (7 + u * 22) - u * 22;
-        if (sneeze) {
-          x = side * (6+u*58+Math.sin(j*4)*16);
-          y = (j-2)*(4+u*10)+Math.sin(j*2)*7;
-        }
-        ctx.globalAlpha = fade * 0.95;
-        ctx.fillStyle = j % 2 ? "#fff7da" : "#fffef8";
-        ctx.beginPath();
-        ctx.arc(x, y, ((sneeze ? 21 : departing ? 21 : 15) + 6 * Math.cos(j * 4)) * fade, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (sneeze) continue;
-      ctx.fillStyle = "#ffda65";
-      ctx.save();
-      ctx.translate(side * (94 + 74 * u), -58 * u);
-      ctx.scale(12 * fade, 17 * fade);
-      ctx.beginPath();
-      ctx.moveTo(0, -1);
-      for (let j = 0; j < 4; j++) {
-        ctx.quadraticCurveTo(0.1, -0.1, 1, 0);
-        ctx.rotate(Math.PI / 2);
-      }
-      ctx.fill();
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-  let sleepingSince = 0,
-    sleepFace;
-  const pin = new T.Vector3();
-  function drawSleep(t) {
-    const age = (now() - sleepingSince) / 1000;
-    const calm = reduced();
-    const scale = sleepFace.matrixWorld.elements;
-    const size = Math.hypot(scale[0], scale[1], scale[2]);
-    function project(x, y, z) {
-      pin
-        .set(x, y, z)
-        .applyMatrix4(sleepFace.matrixWorld)
-        .applyMatrix4(cam.matrixWorldInverse);
-      return [310 + (pin.x * 620) / 3.9, 250 - (pin.y * 500) / 3.14];
-    }
-    ctx.save();
-    ctx.scale(W / 620, H / 500);
-    const [sx, sy] = project(opts.head === 6 ? 1.29 : 1.07, 0.41, 0);
-    ctx.lineJoin = "round";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    for (let i = 0; i < 3; i++) {
-      const elapsed = age - i * 0.86;
-      if (elapsed < 0 && !calm) continue;
-      const u = calm ? 0.22 + i * 0.29 : (elapsed / 2.58) % 1;
-      ctx.save();
-      ctx.globalAlpha = calm ? 1 : Math.min(1, u * 7, (1 - u) * 5);
-      ctx.translate(
-        Math.min(277 + 310, sx + size * (50 * u + 8 * Math.sin(6 * u))),
-        Math.max(34, sy - (87 + 50 * size) * u),
-      );
-      ctx.rotate(-0.2 + 0.34 * u);
-      ctx.font =
-        "900 " +
-        Math.round((24 + 30 * u) * (0.68 + 0.32 * size)) +
-        "px system-ui, sans-serif";
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = "#fff5ec";
-      ctx.fillStyle = "#743964";
-      const letter = u < 0.36 ? "z" : "Z";
-      ctx.strokeText(letter, 0, 0);
-      ctx.fillText(letter, 0, 0);
-      ctx.restore();
-    }
-    if (age > 1.7) {
-      const growth = Math.min(1, (age - 1.7) / 1.1);
-      const breath = calm ? 0.65 : (1 + Math.sin(1.5 * t)) * 0.5;
-      const r =
-        (calm ? 1 : growth * growth * (3 - 2 * growth)) *
-        size *
-        (20 + 19 * breath);
-      if (r > 0.7) {
-        const [x, y] = project(0.022, -0.045, 1.06);
-        ctx.translate(x + r * 0.73, y + r * 0.56);
-        ctx.scale(r, r);
-        const gloss = ctx.createRadialGradient(-0.26, -0.35, 0.06, 0, 0, 1);
-        gloss.addColorStop(0, "rgba(243,254,255,.50)");
-        gloss.addColorStop(0.57, "rgba(166,224,250,.29)");
-        gloss.addColorStop(0.9, "rgba(138,207,248,.52)");
-        gloss.addColorStop(1, "rgba(242,255,255,.85)");
-        ctx.beginPath();
-        ctx.arc(0, 0, 1, 0, Math.PI * 2);
-        ctx.fillStyle = gloss;
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,.9)";
-        ctx.lineWidth = 0.055;
-        ctx.stroke();
-        ctx.lineCap = "round";
-        ctx.lineWidth = 0.14;
-        ctx.beginPath();
-        ctx.arc(0, 0, 0.73, 3.7, 4.32);
-        ctx.stroke();
-        ctx.lineWidth = 0.075;
-        ctx.beginPath();
-        ctx.arc(0, 0, 0.78, 0.52, 1.04);
-        ctx.stroke();
-        ctx.fillStyle = "white";
-        ctx.beginPath();
-        ctx.arc(-0.76, -0.16, 0.073, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
+    scene.clear();
+    reactions.reset();
+    refs.bookMesh = undefined;
   }
   let shown,
     revision = 0;
@@ -1847,7 +923,7 @@ export function createPet(
       ["head", "color", "face", "stage"].some(
         (k) => k in data && data[k] !== opts[k],
       );
-    if (data.environment !== undefined && opts.environment !== data.environment) routine=null;
+    if (data.environment !== undefined && opts.environment !== data.environment) reactions.refresh();
     Object.assign(opts, data);
     if (!stageIds.includes(opts.stage)) opts.stage = 0;
     if(data.stride!==undefined || (strideMode && opts.stage<3)){
@@ -1855,7 +931,7 @@ export function createPet(
       strideStart=now();
       opts.walk=opts.phase=opts.travel=0;
       scene.rotation.y=(opts.yaw??0)*Math.PI/180;
-      if (strideMode) {state="idle";wake();}
+      if (strideMode) {reactions.startWalk();}
     }
     scene.position.x = opts.stage >= 3 ? opts.travel ?? 0 : 0;
     if (data.yaw !== undefined) scene.rotation.y = data.yaw * Math.PI / 180;
@@ -1879,15 +955,7 @@ export function createPet(
     if (stop) return;
     frame = requestAnimationFrame(animate);
     if (
-      ms - prev <
-        (strideMode || asleep ||
-        now()-puffOut<610 || activeMotion ||
-        gesture ||
-        tilt > 0 || pressure > 0 || now() < love ||
-        now() < joy ||
-        now() - curiousAt < 4710
-          ? 32
-          : 65) ||
+      ms - prev < (reactions.active() ? 32 : 65) ||
       document.hidden ||
       host.hidden
     )
@@ -1897,7 +965,7 @@ export function createPet(
   }
   function destroy() {
     stop = true;
-    clearTimeout(releaseTimer);
+    reactions.destroy();
     sound.destroy();
     cancelAnimationFrame(frame);
     clear();
@@ -1911,22 +979,7 @@ export function createPet(
   customize(appearance);
   if (!still) frame = requestAnimationFrame(animate);
   return {
-    react(name) {
-      if (now() < busyUntil) return false;
-      state = "idle";
-      return action(name);
-    },
-    yawn: () => action("yawn"),
-    read: () => action("read"),
-    eat: () => action("eat"),
-    play: () => action("play"),
-    wondering,
-    setLonely(value) { lonely = value; },
-    setMuted: sound.setMuted,
-    setState,
-    pat,
-    wake,
-    celebrate,
+    ...reactions.api,
     destroy,
     customize,
   };
