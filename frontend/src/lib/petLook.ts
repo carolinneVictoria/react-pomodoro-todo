@@ -1,32 +1,26 @@
+import {companions, migrateLook, type Companion} from "./pomi/companions/catalog";
+import {headItems, faceItems} from "./pomi/accessories/catalog";
 export type PetLook = {
-    head: "none" | "bow" | "straw" | "flower" | "crown" | "beanie" | "headphones" | "cowboy" | "bunny" | "beret" | "star";
-    face: "none" | "glasses" | "mustache" | "sunglasses" | "mask" | "kitty" | "monocle" | "patch" | "square";
+    companion: Companion;
+    lashes?: boolean;
+    head: typeof headItems[number]["id"];
+    face: typeof faceItems[number]["id"];
     palette: "classic" | "peach" | "lavender" | "autumn" | "pomodoro" | "mint" | "blueberry" | "berry" | "cream";
     expression: "default" | "wink" | "sleepy" | "determined" | "sad" | "happy" | "surprise" | "shy" | "calm";
     scene: "none" | "garden" | "living" | "bedroom" | "beach" | "winter" | "night" | "woods" | "candy" | "rain" | "cosmos";
 };
-export type LookCategory = keyof PetLook;
+export type LookCategory = Exclude<keyof PetLook, "lashes">;
 
 type Unlock = "free" | "pro" | { pomodoros: number };
 export type LookItem = { [C in LookCategory]: { category: C; id: PetLook[C]; name: string; unlock: Unlock } }[LookCategory];
 export type LookContext = { isPro: boolean; total: number };
 
-export const DEFAULT_LOOK: PetLook = { head: "none", face: "none", palette: "classic", expression: "default", scene: "none" };
+export const DEFAULT_LOOK: PetLook = { companion: "none", head: "none", face: "none", palette: "classic", expression: "default", scene: "none" };
 
 // As conquistas usam os mesmos limites de STAGES (lib/pet.ts): cada evolução libera um item.
 export const LOOK_ITEMS: LookItem[] = [
-    { category: "head", id: "none", name: "Nenhum", unlock: "free" },
-    { category: "head", id: "bow", name: "Laço", unlock: "free" },
-    { category: "head", id: "straw", name: "Chapéu de palha", unlock: "free" },
-    { category: "head", id: "flower", name: "Flor", unlock: { pomodoros: 5 } },
-    { category: "head", id: "crown", name: "Coroa", unlock: { pomodoros: 20 } },
-    { category: "head", id: "beanie", name: "Gorro", unlock: "pro" },
-    { category: "head", id: "headphones", name: "Fones", unlock: "pro" },
-    { category: "face", id: "none", name: "Nenhum", unlock: "free" },
-    { category: "face", id: "glasses", name: "Óculos redondos", unlock: "free" },
-    { category: "face", id: "mustache", name: "Bigode", unlock: { pomodoros: 15 } },
-    { category: "face", id: "sunglasses", name: "Óculos escuros", unlock: "pro" },
-    { category: "face", id: "mask", name: "Máscara", unlock: "free" },
+    ...headItems, ...faceItems,
+    ...companions.map(({id,name}) => ({category: "companion", id, name, unlock: "free"} as const)),
     { category: "palette", id: "classic", name: "Clássica", unlock: "free" },
     { category: "palette", id: "peach", name: "Pêssego", unlock: "free" },
     { category: "palette", id: "lavender", name: "Lavanda", unlock: { pomodoros: 2 } },
@@ -42,14 +36,6 @@ export const LOOK_ITEMS: LookItem[] = [
     { category: "scene", id: "beach", name: "Praia", unlock: "pro" },
     { category: "scene", id: "winter", name: "Inverno", unlock: "pro" },
     { category: "scene", id: "night", name: "Noite", unlock: "free" },
-    { category: "head", id: "cowboy", name: "Cowboy", unlock: "free" },
-    { category: "head", id: "bunny", name: "Coelhinho", unlock: "free" },
-    { category: "head", id: "beret", name: "Boina", unlock: "free" },
-    { category: "head", id: "star", name: "Presilha estrela", unlock: "free" },
-    { category: "face", id: "kitty", name: "Gatinho", unlock: "free" },
-    { category: "face", id: "monocle", name: "Monóculo", unlock: "free" },
-    { category: "face", id: "patch", name: "Curativo", unlock: "free" },
-    { category: "face", id: "square", name: "Óculos menta", unlock: "free" },
     { category: "palette", id: "pomodoro", name: "Pomodoro", unlock: "free" },
     { category: "palette", id: "mint", name: "Menta", unlock: "free" },
     { category: "palette", id: "blueberry", name: "Mirtilo", unlock: "free" },
@@ -69,13 +55,15 @@ export const LOOK_ITEMS: LookItem[] = [
 export const isUnlocked = ({ unlock }: LookItem, { isPro, total }: LookContext) =>
     unlock === "free" || (unlock === "pro" ? isPro : total >= unlock.pomodoros);
 
-export const withItem = (look: PetLook, item: LookItem): PetLook => ({ ...look, [item.category]: item.id });
+export const withItem = (look: PetLook, item: LookItem): PetLook => ({ ...migrateLook(look), [item.category]: item.id });
 
 // O que pode ser exibido agora: item bloqueado ou desconhecido vira o padrão, sem apagar a escolha salva
 export function resolveLook(look: PetLook, context: LookContext): PetLook {
+    const selected = migrateLook(look);
+    if ((selected.face as string) === "lolly") selected.face = "blackcat";
     return LOOK_ITEMS
-        .filter((item) => look[item.category] === item.id && isUnlocked(item, context))
-        .reduce(withItem, DEFAULT_LOOK);
+        .filter((item) => selected[item.category] === item.id && isUnlocked(item, context))
+        .reduce<PetLook>(withItem, { ...DEFAULT_LOOK, lashes: look.lashes === true });
 }
 
 export const itemUnlockedAt = (total: number) =>

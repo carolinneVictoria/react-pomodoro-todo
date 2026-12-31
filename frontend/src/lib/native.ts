@@ -123,7 +123,7 @@ export async function scheduleTimerEnd({ endsAt, endingMode, end, invite, alarm 
                     body: invite.body,
                     ...common,
                     channelId: INVITE_CHANNEL,
-                    isExactNotification: false,
+                    isExactNotification: true,
                     schedule: { at: new Date(invite.at), allowWhileIdle: true },
                 }] : []),
         ];
@@ -188,7 +188,7 @@ export function syncReminders(reminders: Reminder[]) {
                 smallIcon: "ic_stat_notification",
                 iconColor: "#cc4552",
                 channelId: INVITE_CHANNEL,
-                isExactNotification: false,
+                isExactNotification: true,
                 schedule: { at: new Date(at), allowWhileIdle: true },
             })),
         });

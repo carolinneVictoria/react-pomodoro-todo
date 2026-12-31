@@ -59,7 +59,7 @@
 
 .customizer .tabs {
     display: grid;
-    grid-template-columns: 1fr 0.9fr 0.9fr 1.18fr 1fr;
+    grid-template-columns: 1fr .9fr .9fr 1.22fr 1fr 1fr;
     padding: 0;
     gap: 6px;
     background: none;
@@ -267,4 +267,105 @@
 /* celular: as categorias continuam à mão enquanto os itens rolam */
 @media (max-width: 768px) {
     .customizer .tabs { position: sticky; top: 0; z-index: 2; background: var(--color-bg-card); }
+}
+
+.customizer .collection {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.customizer .collection > button {
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    color: var(--color-title);
+    background: var(--cream-face, var(--color-bg-soft));
+    box-shadow: var(--relief);
+    text-align: center;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.customizer .collection > button {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.customizer .collection > button:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.customizer .collection button.remove {
+    font-size: 0.8125rem;
+}
+
+.customizer .collection button.remove:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+@container (max-width: 340px) {
+    .customizer .collection {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+    }
+    .customizer .collection button.remove {
+        grid-column: 1 / -1;
+    }
+}
+
+@container (max-width: 390px) {
+    .customizer .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 9px; }
+}
+
+.customizer .lashes {
+    display: flex;
+    padding: 4px;
+    gap: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-soft);
+}
+
+.customizer .lashes button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 8px;
+    flex: 1;
+    min-height: 40px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-title);
+    border: 1px solid transparent;
+    font-weight: 800;
+    box-shadow: none;
+}
+
+.customizer .lashes button[aria-pressed="true"] {
+    background: var(--cream-face, var(--color-bg));
+    border-color: var(--color-border);
+    box-shadow: var(--relief);
+}
+
+/* lista de coleções aberta */
+.customizer .collection [role="combobox"] {
+    --select-pad: 8px 14px;
+}
+.customizer .collection [role="option"] {
+    margin-block: 2px;
+}
+.customizer .collection [role="option"][aria-selected="true"] {
+    background: var(--honey);
+    color: var(--on-selected);
+    box-shadow: inset 0 0 0 1px var(--selected-edge);
+}
+.customizer .collection [role="option"][aria-selected="true"]::after {
+    color: inherit;
 }

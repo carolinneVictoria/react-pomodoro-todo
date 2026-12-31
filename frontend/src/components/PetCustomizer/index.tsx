@@ -1,8 +1,9 @@
 import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "./petcustomizer.module.css";
 import { PetPortrait } from "../Pomi/PetPortrait";
+import { Select } from "../Select";
 import { usePetCustomizer } from "../../hooks/usePetCustomizer";
-import { LOOK_ITEMS, withItem, type LookCategory, type LookItem } from "../../lib/petLook";
+import { withItem, type LookCategory, type LookItem } from "../../lib/petLook";
 
 const CATEGORIES: { key: LookCategory; label: string }[] = [
     { key: "head", label: "Cabeça" },
@@ -10,6 +11,7 @@ const CATEGORIES: { key: LookCategory; label: string }[] = [
     { key: "palette", label: "Cores" },
     { key: "expression", label: "Expressão" },
     { key: "scene", label: "Cenário" },
+    { key: "companion", label: "Amigos" },
 ];
 
 type Props = {
@@ -20,20 +22,55 @@ type Props = {
 };
 
 export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
-    const { look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall } = usePetCustomizer(preview, onPreview);
+    const { setLashes, none, items, collections, collection, setCollection, cycle, look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall } = usePetCustomizer(preview, onPreview);
 
     return (
         <section className={styles.customizer} aria-label="Personalizar">
             <div className={styles.tabs} role="tablist" aria-label="O que personalizar">
                 {CATEGORIES.map(({ key, label }) => (
-                    <button key={key} type="button" role="tab" aria-selected={category === key} className={styles.tab} onClick={() => setCategory(key)}>
+                    <button key={key} type="button" role="tab" aria-selected={category === key} className={styles.tab} onClick={() => { onPreview(null); setCategory(key); }}>
                         <PomyoIcon name={key} /> {label}
                     </button>
                 ))}
             </div>
 
+            {(category === "head" || category === "face") && (
+                <div className={styles.collection}>
+                    <button type="button" aria-label="Coleção anterior" onClick={() => cycle(-1)}>‹</button>
+                    <Select
+                        label="Coleção"
+                        hideLabel
+                        value={collection}
+                        options={collections.map(group => ({ value: group.id, label: group.name }))}
+                        onChange={setCollection}
+                    />
+                    <button type="button" aria-label="Próxima coleção" onClick={() => cycle(1)}>›</button>
+                    {none && (
+                        <button className={styles.remove} type="button" disabled={shown[category] === "none"} onClick={() => choose(none)}>
+                            Remover
+                        </button>
+                    )}
+                </div>
+            )}
+
+            {category === "companion" && none && (
+                <button className={styles.reset} type="button" disabled={shown.companion === "none"} onClick={() => choose(none)}>
+                    Sem companheiro
+                </button>
+            )}
+
+            {category === "expression" && stage === 5 && (
+                <div className={styles.lashes} role="group" aria-label="Cílios">
+                    {[false, true].map(value => (
+                        <button type="button" key={String(value)} aria-pressed={!!look.lashes === value} onClick={() => setLashes(value)}>
+                            {value ? "Com cílios" : "Sem cílios"}
+                        </button>
+                    ))}
+                </div>
+            )}
+
             <div className={styles.grid} data-category={category} data-small={stage < 3 && category !== "palette"} role="radiogroup" aria-label={CATEGORIES.find((c) => c.key === category)?.label}>
-                {LOOK_ITEMS.filter((item) => item.category === category).map((item) => {
+                {items.map((item) => {
                     const locked = isLocked(item);
                     const selected = shown[category] === item.id;
                     return (
@@ -46,7 +83,7 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                                 onChange={() => choose(item)}
                                 aria-label={locked ? `${item.name} (bloqueado)` : item.name}
                             />
-                            <PetPortrait stage={category === "palette" ? 5 : stage} size={112} look={withItem(look, item)} />
+                            <PetPortrait friendOnly={category === "companion"} stage={category === "palette" ? 5 : stage} size={112} look={withItem(look, item)} />
                             <span className={styles.name}>{item.name}</span>
                             {(locked || selected) && <span className={styles.mark} data-locked={locked} aria-hidden><PomyoIcon name={locked ? "lock" : "check"} /></span>}
                         </label>

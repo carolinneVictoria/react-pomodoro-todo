@@ -18,34 +18,109 @@
           <button id="again">↻ Repetir</button
           ><button id="auto">Automático</button>
         </div>
+        <div class="orbit">
+          <label
+            >Girar<input
+              id="yaw"
+              type="range"
+              min="-180"
+              max="180"
+              value="0" /></label
+          ><output id="angle">0°</output><button id="front">Frente</button>
+        </div>
+        <div class="tools" id="steps">
+          <button id="walk">Caminhar</button>
+          <button id="stroll">Passear</button>
+          <button id="cross">Sair e voltar</button>
+          <button id="stopWalk">Parar</button>
+        </div>
         <div id="looks"></div>
         <small id="note">Clique no Pomyo para fazer carinho.</small>
       </section>
       <aside>
-        <h2>Reações</h2>
-        <div id="actions"></div>
-        <h2>Cuidados</h2>
-        <div class="meters">
-          <label
-            >Saciedade <output id="fedText">80%</output
-            ><input type="range" id="fed" value="80"
-          /></label>
-          <label>Carinho <output id="affectionText">80%</output>
-            <input type="range" id="affection" value="80" />
-          </label>
-          <label
-            >Diversão <output id="funText">80%</output
-            ><input type="range" id="fun" value="80"
-          /></label>
+        <nav class="tools">
+          <button id="editTab" aria-pressed="true">Encaixe</button
+          ><button id="motionTab" aria-pressed="false">Reações</button>
+        </nav>
+        <div id="fitPanel">
+          <div class="tools">
+            <label
+              >Peça<select id="slot">
+                <option value="head">Cabeça</option>
+                <option value="face">Rosto</option>
+              </select></label
+            >
+            <label
+              >Aplicar em<select id="scope">
+                <option value="all">Todos os estágios</option>
+                <option value="stage">Estágio atual</option>
+              </select></label
+            >
+          </div>
+          <p id="anchor"></p>
+          <fieldset id="fields">
+            <div id="sliders"></div>
+            <div class="tools">
+              <label class="tint"
+                >Tonalidade<input
+                  type="color"
+                  id="tint"
+                  value="#ffffff" /></label
+              ><button id="resetFit">Restaurar peça</button>
+            </div>
+          </fieldset>
+          <div class="tools">
+            <button id="loadFit">Importar JSON</button
+            ><button id="saveFit" class="primary">Exportar JSON</button>
+          </div>
+          <input hidden type="file" id="jsonFile" accept=".json" />
+          <small role="status" id="fitStatus"
+            >Edições locais. Exporte para guardar os ajustes.</small
+          >
         </div>
-        <div class="care">
-          <button id="eat">Alimentar</button><button id="play">Brincar</button>
+        <div hidden id="motions">
+          <h2>Reações</h2>
+          <div id="actions"></div>
+          <h2>Cuidados</h2>
+          <div class="meters">
+            <label
+              >Saciedade <output id="fedText">80%</output
+              ><input type="range" id="fed" value="80"
+            /></label>
+            <label
+              >Carinho <output id="affectionText">80%</output>
+              <input type="range" id="affection" value="80" />
+            </label>
+            <label
+              >Diversão <output id="funText">80%</output
+              ><input type="range" id="fun" value="80"
+            /></label>
+          </div>
+          <div class="care">
+            <button id="eat">Alimentar</button
+            ><button id="play">Brincar</button>
+          </div>
+          <small id="status" role="status"
+            >Simulação local. O pet do app fica intacto.</small
+          >
         </div>
-        <small id="status" role="status"
-          >Simulação local. O pet do app fica intacto.</small
-        >
       </aside>
     </main>
+    <section class="review">
+      <div class="tools">
+        <h2>Seis estágios</h2>
+        <button id="pin">Fixar visual A</button
+        ><button id="unpin" hidden>Remover A</button
+        ><button id="sheet" class="primary">Prancha PNG</button>
+      </div>
+      <p id="reviewStatus" role="status"></p>
+      <div id="comparison"></div>
+      <div id="current"></div>
+      <small
+        >Selecione um estágio para ajustar. A prancha inclui frente, perfil,
+        sono, tédio e cansaço.</small
+      >
+    </section>
     <script type="module" src="/src/design.ts"></script>
   </body>
 </html>
