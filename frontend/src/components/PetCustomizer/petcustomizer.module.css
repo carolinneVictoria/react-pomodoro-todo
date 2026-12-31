@@ -268,3 +268,36 @@
 @media (max-width: 768px) {
     .customizer .tabs { position: sticky; top: 0; z-index: 2; background: var(--color-bg-card); }
 }
+
+.customizer .collection {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 8px;
+    align-items: center;
+}
+
+.customizer .collection :is(button, select) {
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    color: var(--color-title);
+    background: var(--cream-face, var(--color-bg-soft));
+    box-shadow: var(--relief);
+    text-align: center;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.customizer .collection button {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.customizer .collection button:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}

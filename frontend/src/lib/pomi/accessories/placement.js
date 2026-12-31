@@ -41,6 +41,13 @@ export function headClearance(index) {
       "wizard",
       "mushroom",
       "pumpkin",
+      "nightcap",
+      "earflaps",
+      "acorn",
+      "frog",
+      "donut",
+      "crab",
+      "sleepycat",
     ].includes(id),
     sleepX: id === "headphones" ? 1.29 : 1.07,
   };
@@ -71,9 +78,15 @@ export function placement({ head, face, stage, fits }, standardFit = false) {
     masked,
     showMouth:
       !masked &&
-      !["mustache", "muzzle", "pacifier", "stitches", "fangs"].includes(
-        accessory.id
-      ),
+      ![
+        "mustache",
+        "muzzle",
+        "pacifier",
+        "stitches",
+        "fangs",
+        "snorkel",
+        "fox",
+      ].includes(accessory.id),
     brow: masked ? [0.201, 1.089] : [0.224, 0.923],
     lightIndex: legacy.lightIndex,
     attach(body, top, faceGroup, tools) {
@@ -105,11 +118,28 @@ export function placement({ head, face, stage, fits }, standardFit = false) {
     },
     contact(x, y, bell) {
       let q = 1;
-      if (id === "mushroom" || id === "wizard" || id === "pumpkin") {
+      if (
+        id === "mushroom" ||
+        id === "wizard" ||
+        [
+          "pumpkin",
+          "nightcap",
+          "earflaps",
+          "acorn",
+          "frog",
+          "donut",
+          "crab",
+          "sleepycat",
+        ].includes(id)
+      ) {
         const edge = young ? 0.65 : 0.74;
         q *= 1 - 0.36 * bell((y - edge) / 0.174, x / 0.89);
       }
-      if (["honeybee", "ghost", "spider"].includes(id))
+      if (
+        ["honeybee", "ghost", "spider", "butterfly", "moon", "saturn"].includes(
+          id
+        )
+      )
         q *=
           1 -
           0.32 * bell((x - 0.39) / 0.21, (y - (young ? 0.5 : 0.625)) / 0.18);

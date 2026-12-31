@@ -1,3 +1,23 @@
+import visor from "./face/visor.js";
+import saturn from "./head/saturn.js";
+import drops from "./face/drops.js";
+import frog from "./head/frog.js";
+import sweet from "./face/sweet.js";
+import donut from "./head/donut.js";
+import fox from "./face/fox.js";
+import acorn from "./head/acorn.js";
+import starframes from "./face/starframes.js";
+import moon from "./head/moon.js";
+import carrot from "./face/carrot.js";
+import earflaps from "./head/earflaps.js";
+import snorkel from "./face/snorkel.js";
+import crab from "./head/crab.js";
+import dreams from "./face/dreams.js";
+import nightcap from "./head/nightcap.js";
+import cookie from "./face/cookie.js";
+import sleepycat from "./head/sleepycat.js";
+import daisies from "./face/daisies.js";
+import butterfly from "./head/butterfly.js";
 import lolly from "./face/lolly.js";
 import fangs from "./face/fangs.js";
 import stitches from "./face/stitches.js";
@@ -32,6 +52,16 @@ import monocle from "./face/monocle.js";
 import patch from "./face/patch.js";
 import square from "./face/square.js";
 export const headBuilders = {
+  saturn,
+  frog,
+  donut,
+  acorn,
+  moon,
+  earflaps,
+  crab,
+  nightcap,
+  sleepycat,
+  butterfly,
   spider,
   ghost,
   batwings,
@@ -52,6 +82,16 @@ export const headBuilders = {
   star,
 };
 export const faceBuilders = {
+  visor,
+  drops,
+  sweet,
+  fox,
+  starframes,
+  carrot,
+  snorkel,
+  dreams,
+  cookie,
+  daisies,
   lolly,
   fangs,
   stitches,

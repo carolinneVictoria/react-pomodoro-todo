@@ -99,9 +99,16 @@ test("peças que cobrem a boca escondem a curva sem mudar as demais peças", () 
     const fit = placement({ head: 0, face: face(item.id), stage: 5 });
     assert.equal(
       fit.showMouth,
-      !["mask", "mustache", "muzzle", "pacifier", "stitches", "fangs"].includes(
-        item.id
-      )
+      ![
+        "mask",
+        "mustache",
+        "muzzle",
+        "pacifier",
+        "stitches",
+        "fangs",
+        "snorkel",
+        "fox",
+      ].includes(item.id)
     );
     assert.equal(fit.masked, item.id === "mask");
   }

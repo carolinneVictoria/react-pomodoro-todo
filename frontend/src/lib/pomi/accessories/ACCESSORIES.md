@@ -83,3 +83,16 @@ Se um bigode novo precisar ocultar a boca, trate o ID em `placement.js`. A ânco
 ## Verificar antes do PR
 
 Em `frontend`, rode `node --test scripts/*.test.mjs`, `npm run build` e `npm run lint`. Confira os seis estágios de frente, de perfil e em três quartos. Combine cabeça e rosto. Teste Carinho, Sono, Leitura e Comemorar. Procure interseções com o talo e as folhas, peças flutuando, olhos encobertos, mudanças de tamanho e sombras deslocadas. Os testes verificam regras e registros. A revisão de colisões continua visual.
+
+## Coleções
+
+Depois de gerar a peça, adicione o ID a uma única lista `head` ou `face` em
+`collections.ts`. Para um novo cenário, use o mesmo ID de `petLook.ts` e
+inclua pelo menos uma peça de cada tipo. Preserve a ordem de `catalog.ts`
+para manter os índices do motor. A opção `none` fica disponível em todas as
+coleções. O filtro do app e os grupos do Studio usam a mesma lista.
+
+Em `frontend`, rode `node --test scripts/*.test.mjs` com Node 24. O teste
+de coleções monta cada acessório de cenário nos seis estágios e verifica
+a posição e a distância aproximada ao corpo. Para avaliar interseções finas,
+gire o personagem de perfil no Studio e confira também as reações.

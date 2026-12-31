@@ -2,7 +2,7 @@ import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "./petcustomizer.module.css";
 import { PetPortrait } from "../Pomi/PetPortrait";
 import { usePetCustomizer } from "../../hooks/usePetCustomizer";
-import { LOOK_ITEMS, withItem, type LookCategory, type LookItem } from "../../lib/petLook";
+import { withItem, type LookCategory, type LookItem } from "../../lib/petLook";
 
 const CATEGORIES: { key: LookCategory; label: string }[] = [
     { key: "head", label: "Cabeça" },
@@ -20,7 +20,7 @@ type Props = {
 };
 
 export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
-    const { look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall } = usePetCustomizer(preview, onPreview);
+    const { items, collections, collection, setCollection, cycle, look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall } = usePetCustomizer(preview, onPreview);
 
     return (
         <section className={styles.customizer} aria-label="Personalizar">
@@ -32,8 +32,18 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                 ))}
             </div>
 
+            {(category === "head" || category === "face") && (
+                <div className={styles.collection}>
+                    <button type="button" aria-label="Coleção anterior" onClick={() => cycle(-1)}>‹</button>
+                    <select aria-label="Coleção" value={collection} onChange={e => setCollection(e.target.value)}>
+                        {collections.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
+                    </select>
+                    <button type="button" aria-label="Próxima coleção" onClick={() => cycle(1)}>›</button>
+                </div>
+            )}
+
             <div className={styles.grid} data-category={category} data-small={stage < 3 && category !== "palette"} role="radiogroup" aria-label={CATEGORIES.find((c) => c.key === category)?.label}>
-                {LOOK_ITEMS.filter((item) => item.category === category).map((item) => {
+                {items.map((item) => {
                     const locked = isLocked(item);
                     const selected = shown[category] === item.id;
                     return (

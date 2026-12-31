@@ -1,3 +1,4 @@
+import { collectionFor } from "./lib/pomi/accessories/collections";
 import { reactions } from "./lib/pomi/reactions/catalog";
 import { startStudio } from "./studio";
 import "@fontsource-variable/fredoka";
@@ -102,7 +103,22 @@ function menu(
   const field = document.createElement("label");
   field.textContent = label;
   const select = document.createElement("select");
-  for (const [id, name] of items) select.add(new Option(name, id));
+  const groups = new Map<string, HTMLOptGroupElement>();
+  for (const [id, name, collection] of items) {
+    const option = new Option(name, id);
+    if (!collection) {
+      select.add(option);
+      continue;
+    }
+    let group = groups.get(collection);
+    if (!group) {
+      group = document.createElement("optgroup");
+      group.label = collection;
+      groups.set(collection, group);
+      select.append(group);
+    }
+    group.append(option);
+  }
   select.value = current;
   select.onchange = () => {
     onChange(select.value);
@@ -127,7 +143,9 @@ const labels = {
 for (const key of Object.keys(labels) as LookCategory[]) {
   menu(
     labels[key],
-    LOOK_ITEMS.filter((i) => i.category === key).map((i) => [i.id, i.name]),
+    LOOK_ITEMS.filter((i) => i.category === key).map((i) => [
+      i.id, i.name, (key === "head" || key === "face") && i.id !== "none" ? collectionFor(key, i.id).name : ""
+    ]),
     look[key],
     (v) => {
       Object.assign(look, { [key]: v });
