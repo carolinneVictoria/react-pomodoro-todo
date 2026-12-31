@@ -1,8 +1,9 @@
 import { Shape, ExtrudeGeometry } from "three";
 import { pin } from "../details.js";
 export default function moon(parent, kit) {
-  const { star, mesh } = kit;
-  const g = pin(parent, kit);
+  return crescent(pin(parent, kit), kit);
+}
+export function crescent(g, { star, mesh }) {
   const path = new Shape();
   path.moveTo(0.068, 0.236);
   path.bezierCurveTo(-0.286, 0.188, -0.226, -0.257, 0.066, -0.226);

@@ -1,4 +1,4 @@
-import { collectionFor } from "./lib/pomi/accessories/collections";
+import { retired, collectionFor } from "./lib/pomi/accessories/collections";
 import { reactions } from "./lib/pomi/reactions/catalog";
 import { startStudio } from "./studio";
 import "@fontsource-variable/fredoka";
@@ -143,7 +143,7 @@ const labels = {
 for (const key of Object.keys(labels) as LookCategory[]) {
   menu(
     labels[key],
-    LOOK_ITEMS.filter((i) => i.category === key).map((i) => [
+    LOOK_ITEMS.filter((i) => i.category === key && ((key !== "head" && key !== "face") || !retired[key].includes(i.id))).map((i) => [
       i.id, i.name, (key === "head" || key === "face") && i.id !== "none" ? collectionFor(key, i.id).name : ""
     ]),
     look[key],

@@ -5,15 +5,15 @@ import * as T from "three";
 import { headItems, faceItems } from "../src/lib/pomi/accessories/catalog.ts";
 import {
   collections,
+  retired,
+  scenePieces,
   collectionFor,
 } from "../src/lib/pomi/accessories/collections.ts";
 import { placement } from "../src/lib/pomi/accessories/placement.js";
 import { addDetails } from "../src/lib/pomi/extras.js";
 
-const scenes = collections.filter(
-  (c) => !["classic", "enchanted", "halloween"].includes(c.id)
-);
-test("Cada peça pertence a uma coleção e cada cenário tem um par", () => {
+const scenes = collections.find((c) => c.id === "scenes");
+test("Cada peça ativa tem uma coleção e cada cenário tem uma peça", () => {
   const source = readFileSync(
     new URL("../src/lib/petLook.ts", import.meta.url),
     "utf8"
@@ -22,14 +22,21 @@ test("Cada peça pertence a uma coleção e cada cenário tem um par", () => {
     source.matchAll(/category:\s*["']scene["'],\s*id:\s*["']([^"']+)["']/g),
     (m) => m[1]
   ).filter((id) => id !== "none");
-  assert.deepEqual(scenes.map((c) => c.id).sort(), ids.sort());
+  assert.deepEqual(Object.keys(scenePieces).sort(), ids.sort());
+  assert.deepEqual(
+    [...scenes.head, ...scenes.face].sort(),
+    Object.values(scenePieces).sort()
+  );
   assert.equal(new Set(collections.map((c) => c.id)).size, collections.length);
   for (const [slot, catalog] of [
     ["head", headItems],
     ["face", faceItems],
   ]) {
     assert.deepEqual(
-      collections.flatMap((c) => c[slot]).sort(),
+      collections
+        .flatMap((c) => c[slot])
+        .concat(retired[slot])
+        .sort(),
       catalog
         .slice(1)
         .map((i) => i.id)
@@ -124,18 +131,22 @@ function checkFit(slot, id, index, stage) {
   else
     assert.ok(box.min.z > 0.15 && box.max.z > 0.74 && box.min.y > -0.65, label);
 }
-for (const scene of scenes)
-  test("Encaixe nos seis estágios · " + scene.name, () => {
-    for (const [slot, catalog] of [
-      ["head", headItems],
-      ["face", faceItems],
-    ])
-      for (const id of scene[slot])
-        for (let stage = 0; stage < 6; stage++)
-          checkFit(
-            slot,
-            id,
-            catalog.findIndex((item) => item.id === id),
-            stage
-          );
+for (const id of [
+  ...Object.values(scenePieces),
+  "bucket",
+  "bearband",
+  "oval",
+  "freckles",
+  "plaster",
+])
+  test("Encaixe nos seis estágios · " + id, () => {
+    const slot = headItems.some((item) => item.id === id) ? "head" : "face";
+    const catalog = slot === "head" ? headItems : faceItems;
+    for (let stage = 0; stage < 6; stage++)
+      checkFit(
+        slot,
+        id,
+        catalog.findIndex((item) => item.id === id),
+        stage
+      );
   });

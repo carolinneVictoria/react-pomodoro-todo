@@ -39,6 +39,13 @@ export function headClearance(index) {
       "crown",
       "beanie",
       "wizard",
+      "chef",
+      "rainhat",
+      "starmage",
+      "bucket",
+      "antenna",
+      "bearband",
+      "wreath",
       "mushroom",
       "pumpkin",
       "nightcap",
@@ -74,6 +81,7 @@ export function placement({ head, face, stage, fits }, standardFit = false) {
   return {
     covered,
     stem,
+    lowBrim: id === "rainhat" || id === "bucket",
     sproutHeight: covered ? 0.247 : id === "crown" ? 0.83 : 0.706,
     masked,
     showMouth:
@@ -123,6 +131,11 @@ export function placement({ head, face, stage, fits }, standardFit = false) {
         id === "wizard" ||
         [
           "pumpkin",
+          "chef",
+          "rainhat",
+          "starmage",
+          "bucket",
+          "wreath",
           "nightcap",
           "earflaps",
           "acorn",

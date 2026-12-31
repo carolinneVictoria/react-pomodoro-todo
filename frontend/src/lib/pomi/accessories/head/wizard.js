@@ -1,10 +1,24 @@
+import { crescent } from "./moon.js";
 import { LatheGeometry, Vector2 } from "three";
-export default function wizard(parent, { group, mesh, ball, star, young }) {
+export default function wizard(
+  parent,
+  { group, mesh, ball, star, young },
+  night = false
+) {
   const hat = group(parent);
   hat.position.set(0, young ? 0.01 : -0.068, -0.065);
   hat.scale.y = young ? 1 : 0.884;
   hat.rotation.set(-0.077, 0.06, 0.087);
-  const brim = ball(hat, 0x514497, 0, 0, 0, 0.983, 0.084, 0.935);
+  const brim = ball(
+    hat,
+    night ? 0x242651 : 0x514497,
+    0,
+    0,
+    0,
+    0.983,
+    0.084,
+    0.935
+  );
   const p = brim.geometry.attributes.position;
   for (let i = 0; i < p.count; i++)
     p.setY(i, p.getY(i) + 1.14 * p.getX(i) ** 4);
@@ -27,7 +41,7 @@ export default function wizard(parent, { group, mesh, ball, star, young }) {
       profile.map((v) => new Vector2(...v)),
       40
     ),
-    0x6c5abb,
+    night ? 0x35427f : 0x6c5abb,
     0,
     0,
     0
@@ -49,12 +63,17 @@ export default function wizard(parent, { group, mesh, ball, star, young }) {
       ].map((v) => new Vector2(...v)),
       40
     ),
-    0xed8e62,
+    night ? 0x202042 : 0xed8e62,
     0,
     0,
     0
   );
-  star(hat, 0, 0.175, 0.603, 0.148, 0xffda57);
+  if (night) {
+    const badge = group(hat);
+    badge.position.set(0, 0.214, 0.608);
+    badge.scale.setScalar(0.61);
+    crescent(badge, { star, mesh });
+  } else star(hat, 0, 0.175, 0.603, 0.148, 0xffda57);
   star(hat, -0.371, 0.699, 0.155, 0.152, 0xffda57).rotation.z = 0.16;
   for (const [x, y, z, r] of [
     [0.17, 0.42, 0.363, 0.077],

@@ -20,13 +20,13 @@ type Props = {
 };
 
 export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
-    const { items, collections, collection, setCollection, cycle, look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall } = usePetCustomizer(preview, onPreview);
+    const { none, items, collections, collection, setCollection, cycle, look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall } = usePetCustomizer(preview, onPreview);
 
     return (
         <section className={styles.customizer} aria-label="Personalizar">
             <div className={styles.tabs} role="tablist" aria-label="O que personalizar">
                 {CATEGORIES.map(({ key, label }) => (
-                    <button key={key} type="button" role="tab" aria-selected={category === key} className={styles.tab} onClick={() => setCategory(key)}>
+                    <button key={key} type="button" role="tab" aria-selected={category === key} className={styles.tab} onClick={() => { onPreview(null); setCategory(key); }}>
                         <PomyoIcon name={key} /> {label}
                     </button>
                 ))}
@@ -39,6 +39,11 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
                         {collections.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
                     </select>
                     <button type="button" aria-label="Próxima coleção" onClick={() => cycle(1)}>›</button>
+                    {none && (
+                        <button className={styles.remove} type="button" disabled={shown[category] === "none"} onClick={() => choose(none)}>
+                            Remover
+                        </button>
+                    )}
                 </div>
             )}
 

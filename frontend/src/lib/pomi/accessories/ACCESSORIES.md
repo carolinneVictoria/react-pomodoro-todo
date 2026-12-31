@@ -88,9 +88,9 @@ Em `frontend`, rode `node --test scripts/*.test.mjs`, `npm run build` e `npm run
 
 Depois de gerar a peça, adicione o ID a uma única lista `head` ou `face` em
 `collections.ts`. Para um novo cenário, use o mesmo ID de `petLook.ts` e
-inclua pelo menos uma peça de cada tipo. Preserve a ordem de `catalog.ts`
-para manter os índices do motor. A opção `none` fica disponível em todas as
-coleções. O filtro do app e os grupos do Studio usam a mesma lista.
+associe uma peça em `scenePieces`, na coleção Cenários. Preserve a ordem de `catalog.ts`
+para manter os índices do motor. Use `retired` para arquivar um ID sem invalidar visuais salvos.
+O botão Remover aplica `none` fora da grade. O filtro do app e os grupos do Studio usam a mesma lista.
 
 Em `frontend`, rode `node --test scripts/*.test.mjs` com Node 24. O teste
 de coleções monta cada acessório de cenário nos seis estágios e verifica

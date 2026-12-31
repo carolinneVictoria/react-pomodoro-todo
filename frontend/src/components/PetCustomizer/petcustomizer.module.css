@@ -271,7 +271,7 @@
 
 .customizer .collection {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    grid-template-columns: 44px minmax(0, 1fr) 44px auto;
     gap: 8px;
     align-items: center;
 }
@@ -300,4 +300,22 @@
 .customizer .collection button:active {
     transform: translateY(2px);
     box-shadow: none;
+}
+
+.customizer .collection button.remove {
+    font-size: 0.8125rem;
+}
+
+.customizer .collection button.remove:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+@container (max-width: 340px) {
+    .customizer .collection {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+    }
+    .customizer .collection button.remove {
+        grid-column: 1 / -1;
+    }
 }

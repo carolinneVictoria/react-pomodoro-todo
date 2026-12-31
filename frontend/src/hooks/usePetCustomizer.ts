@@ -1,4 +1,4 @@
-import { collections, collectionFor } from "../lib/pomi/accessories/collections";
+import { collectionsFor, collectionFor } from "../lib/pomi/accessories/collections";
 import { useState } from "react";
 import { LOOK_ITEMS, DEFAULT_LOOK, isUnlocked, withItem, type LookCategory, type LookItem } from "../lib/petLook";
 import { usePro } from "./usePro";
@@ -14,11 +14,15 @@ export function usePetCustomizer(preview: LookItem | null, onPreview: (item: Loo
     const { openPaywall } = usePro();
     const [category, setCategory] = useState<LookCategory>("head");
 
-    const [collection, select] = useState(() => {
+    const [selectedCollection, select] = useState(() => {
         if (look.head !== "none") return collectionFor("head", look.head).id;
         if (look.face !== "none") return collectionFor("face", look.face).id;
-        return collections.find(group => group.id === look.scene)?.id ?? "classic";
+        return "basic";
     });
+    const slot = category === "face" ? "face" : "head";
+    const collections = collectionsFor(slot);
+    const active = collections.find(group => group.id === selectedCollection) ?? collections[0];
+    const collection = active.id;
     const setCollection = (id: string) => {
         onPreview(null);
         select(id);
@@ -27,8 +31,10 @@ export function usePetCustomizer(preview: LookItem | null, onPreview: (item: Loo
         const index = collections.findIndex(group => group.id === collection);
         setCollection(collections[(index + step + collections.length) % collections.length].id);
     };
-    const items = LOOK_ITEMS.filter(item => item.category === category &&
-        ((category !== "head" && category !== "face") || item.id === "none" || collectionFor(category, item.id).id === collection));
+    const choices = LOOK_ITEMS.filter(item => item.category === category);
+    const removable = category === "head" || category === "face";
+    const none = removable ? choices.find(item => item.id === "none") : undefined;
+    const items = removable ? choices.filter(item => active[slot].includes(item.id)) : choices;
 
     const shown = preview ? withItem(look, preview) : look;
     const customized = CATEGORY_KEYS.some((key) => saved[key] !== DEFAULT_LOOK[key]);
@@ -38,15 +44,14 @@ export function usePetCustomizer(preview: LookItem | null, onPreview: (item: Loo
         if (!isUnlocked(item, context)) return onPreview(item);
         onPreview(null);
         apply(item);
-        if (item.category === "scene") select(item.id === "none" ? "classic" : item.id);
     };
 
     const reset = () => {
         onPreview(null);
-        select("classic");
+        select("basic");
         update({ petLook: DEFAULT_LOOK });
     };
     const isLocked = (item: LookItem) => !isUnlocked(item, context);
 
-    return { items, collections, collection, setCollection, cycle, look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall };
+    return { none, items, collections, collection, setCollection, cycle, look, shown, category, setCategory, customized, missing, choose, reset, isLocked, openPaywall };
 }

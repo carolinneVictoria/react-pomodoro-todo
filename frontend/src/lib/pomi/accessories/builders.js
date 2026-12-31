@@ -1,3 +1,16 @@
+import plaster from "./face/plaster.js";
+import freckles from "./face/freckles.js";
+import oval from "./face/oval.js";
+import wheat from "./face/wheat.js";
+import ski from "./face/ski.js";
+import caramel from "./face/caramel.js";
+import bearband from "./head/bearband.js";
+import bucket from "./head/bucket.js";
+import antenna from "./head/antenna.js";
+import rainhat from "./head/rainhat.js";
+import chef from "./head/chef.js";
+import starmage from "./head/starmage.js";
+import wreath from "./head/wreath.js";
 import visor from "./face/visor.js";
 import saturn from "./head/saturn.js";
 import drops from "./face/drops.js";
@@ -52,6 +65,13 @@ import monocle from "./face/monocle.js";
 import patch from "./face/patch.js";
 import square from "./face/square.js";
 export const headBuilders = {
+  bearband,
+  bucket,
+  antenna,
+  rainhat,
+  chef,
+  starmage,
+  wreath,
   saturn,
   frog,
   donut,
@@ -82,6 +102,12 @@ export const headBuilders = {
   star,
 };
 export const faceBuilders = {
+  plaster,
+  freckles,
+  oval,
+  wheat,
+  ski,
+  caramel,
   visor,
   drops,
   sweet,

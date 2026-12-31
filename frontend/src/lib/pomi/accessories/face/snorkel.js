@@ -2,12 +2,12 @@ export default function snorkel(parent, { line, ball, young }) {
   const teal = 0x148f9c,
     aqua = 0x59e5dd;
   const loop = [
-    [0, 0.177],
-    [0.29, 0.227],
-    [0.536, 0.207],
-    [0.667, 0.108],
-    [0.643, -0.088],
-    [0.529, -0.185],
+    [0, 0.131],
+    [0.326, 0.262],
+    [0.559, 0.216],
+    [0.655, 0.093],
+    [0.632, -0.118],
+    [0.513, -0.21],
     [0.259, -0.194],
     [0.111, -0.126],
     [0, -0.051],
@@ -24,8 +24,8 @@ export default function snorkel(parent, { line, ball, young }) {
     y,
     0.051 - x * x * (young ? 0.54 : 0.46),
   ]);
-  line(parent, teal, 0.055, ...points);
-  line(parent, aqua, 0.033, ...points.map(([x, y, z]) => [x, y, z + 0.036]));
+  line(parent, teal, 0.069, ...points);
+  line(parent, aqua, 0.045, ...points.map(([x, y, z]) => [x, y, z + 0.036]));
   for (const s of [-1, 1]) {
     line(
       parent,

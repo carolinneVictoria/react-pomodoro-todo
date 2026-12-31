@@ -316,7 +316,7 @@ export function createPet(
           g,
           [0xb7cf50, 0x9bb643, 0xadbf42][j % 3],
           0,
-          0.034,
+          gear.lowBrim ? -0.104 : 0.034,
           0.431,
           0.25,
           0.146,
@@ -336,7 +336,9 @@ export function createPet(
     }
     if (young) face.scale.set(1.025, 1.025, 1);
     const {star, effects: details} = addDetails({body, root, ball, mesh, group});
+    const motions = [];
     const mounted = gear.attach(body, top, face, {
+      animate: fn => motions.push(fn),
       ball, line, mesh, group, dark, gold, rose, star,
     });
     ({ adjustHead, adjustFace } = mounted);
@@ -570,7 +572,12 @@ export function createPet(
         }
       }
     }
-    return poseModel;
+    if (!motions.length || still) return poseModel;
+    return (...args) => {
+      const time = reduced() ? 0 : Date.now() / 1000;
+      motions.forEach(fn => fn(time));
+      return poseModel(...args);
+    };
   }
   const W = size,
     H = Math.round(size / 1.24);
