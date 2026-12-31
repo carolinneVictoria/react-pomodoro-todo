@@ -1,26 +1,35 @@
-import { hoop } from "../details.js";
+import { cloth, cuff } from "../cloth.js";
 export default function chef(parent, { mesh, group, ball, young }) {
   const g = group(parent);
-  g.position.set(0, young ? 0.018 : -0.056, -0.073);
-  g.rotation.z = -0.068;
-  const white = 0xfff6df;
-  ball(g, white, 0, 0.178, 0, 0.684, 0.312, 0.682);
-  for (let i = 0; i < 10; i++) {
-    const a = (i * Math.PI) / 5;
+  g.position.set(0, young ? -0.042 : -0.117, -0.018);
+  g.rotation.set(-0.042, 0, -0.042);
+  const r = young ? 0.708 : 0.782;
+  const puff = cloth(
+    [
+      [0, 0.039, r - 0.146],
+      [0, 0.118, r - 0.077],
+      [0, 0.185, r + 0.019],
+      [0, 0.31, r + 0.077],
+      [0, 0.456, r + 0.061],
+      [0, 0.575, r - 0.042],
+      [0, 0.649, r - 0.229],
+      [0, 0.67, 0.278],
+      [0, 0.69, 0],
+    ],
+    () => 0,
+    0.088
+  );
+  mesh(g, puff, 0xfff9eb, 0, 0, 0);
+  cuff(g, mesh, 0xffebd1, r);
+  for (const s of [-1, 1])
     ball(
       g,
-      i % 2 ? white : 0xfffbea,
-      0.49 * Math.sin(a),
-      0.42 + 0.041 * Math.cos(3 * a),
-      0.49 * Math.cos(a),
-      0.304,
-      0.283,
-      0.299
-    );
-  }
-  ball(g, white, 0, 0.472, 0, 0.564, 0.323, 0.558);
-  hoop(g, mesh, white, 0.596, 0.119, 0.098);
-  for (const s of [-1, 1])
-    ball(g, 0xef5577, s * 0.044, 0.11, 0.719, 0.059, 0.099, 0.035).rotation.z =
-      -s * 0.66;
+      0xe95474,
+      s * 0.039,
+      0.021,
+      r + 0.009,
+      0.053,
+      0.083,
+      0.031
+    ).rotation.z = -s * 0.66;
 }
