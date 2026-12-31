@@ -1,6 +1,7 @@
 import { PomyoIcon } from "../Icons/PomyoIcon";
 import styles from "./petcustomizer.module.css";
 import { PetPortrait } from "../Pomi/PetPortrait";
+import { Select } from "../Select";
 import { usePetCustomizer } from "../../hooks/usePetCustomizer";
 import { withItem, type LookCategory, type LookItem } from "../../lib/petLook";
 
@@ -36,9 +37,13 @@ export const PetCustomizer = ({ stage, preview, onPreview }: Props) => {
             {(category === "head" || category === "face") && (
                 <div className={styles.collection}>
                     <button type="button" aria-label="Coleção anterior" onClick={() => cycle(-1)}>‹</button>
-                    <select aria-label="Coleção" value={collection} onChange={e => setCollection(e.target.value)}>
-                        {collections.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
-                    </select>
+                    <Select
+                        label="Coleção"
+                        hideLabel
+                        value={collection}
+                        options={collections.map(group => ({ value: group.id, label: group.name }))}
+                        onChange={setCollection}
+                    />
                     <button type="button" aria-label="Próxima coleção" onClick={() => cycle(1)}>›</button>
                     {none && (
                         <button className={styles.remove} type="button" disabled={shown[category] === "none"} onClick={() => choose(none)}>
